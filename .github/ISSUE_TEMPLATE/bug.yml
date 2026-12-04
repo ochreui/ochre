@@ -1,0 +1,49 @@
+name: Bug report
+description: Something in an Ochre component doesn't work as documented.
+labels: [bug]
+body:
+  - type: input
+    id: component
+    attributes:
+      label: Component
+      description: Its name, as in `npx ochreui add <name>`.
+      placeholder: select
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Ochre version
+      description: The component's `version` in your `ochre.json`.
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: dropdown
+    id: edited
+    attributes:
+      label: Have you edited your copy of the component?
+      description: Run `npx ochreui@latest diff <name>` to check.
+      options:
+        - "No, it's unchanged"
+        - "Yes, I changed it"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what you saw instead.
+    validations:
+      required: true
+  - type: input
+    id: repro
+    attributes:
+      label: Reproduction
+      description: A StackBlitz or a small repo that shows the bug.
+  - type: input
+    id: env
+    attributes:
+      label: Angular version and browser
+      placeholder: Angular 22.0.1, Safari 19
+    validations:
+      required: true

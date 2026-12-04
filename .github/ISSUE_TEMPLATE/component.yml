@@ -1,0 +1,21 @@
+name: Component request
+description: Suggest a new component, block, motion effect or illustration.
+labels: [request]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would it solve?
+      description: Where in your app you'd use it, and what you do today instead.
+    validations:
+      required: true
+  - type: textarea
+    id: shape
+    attributes:
+      label: What should it do?
+      description: The behaviour, states and keyboard support you'd expect. A sketch or a screenshot of your own app helps.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options: [Component, Block, Motion, Illustration, Not sure]

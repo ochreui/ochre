@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Docs and live examples
+    url: https://ochreui.dev
+    about: Check the component's page first. Every input, keyboard key and styling hook is documented there.
+  - name: Using Ochre with an AI coding agent
+    url: https://ochreui.dev/docs/ai
+    about: MCP server, llms.txt and the agent skill.
