@@ -1,14 +1,11 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Change Summary, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
  * Needs ochre.css (the --ui-* tokens), which `npx ochreui init` adds once.
  *
  * <ui-change-summary period="This week" [changes]="changes" />
- * A read-only card that says in words what moved since last time: one metric per row, a coloured arrow on a soft tile.
- * `tone` colours the tile (good, bad, neutral) and `direction` picks the arrow; left out, it follows the tone
- * (good up, bad down, neutral flat). Write the direction in the text too: the arrow is decorative.
- * Screen readers hear the tone after each change ("…, good"); rename those words with `labels`.
+ * A read-only card of what changed, one metric per row: `tone` colors the tile, `direction` picks the arrow
+ * (default from the tone). The arrow is decorative, so write the direction in the text too.
  *
  * Public styling hooks (set them on the element or any ancestor):
  *   --ui-change-summary-good / -good-bg        arrow and tile of a good change (default: green on a green wash)

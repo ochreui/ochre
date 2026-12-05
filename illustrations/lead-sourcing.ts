@@ -1,16 +1,12 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Lead Sourcing, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
  * Needs ochre.css (the --ui-* tokens), which `npx ochreui init` adds once.
  *
  * <ui-lead-sourcing />
  * <ui-lead-sourcing [logos]="[inbox, assistant, finder]" />
- * A small card illustration: an assistant tile in the middle, linked by one thin line to a source app on each
- * side, with four empty tiles fading away around them. Every 3.6s a coloured shine runs along the line from
- * left to right, then the line rests. A soft pink-to-violet glow sits under the centre tile.
- * The shine only runs on screen in a visible tab and starts over when it comes back. Under reduced motion
- * or --ui-motion-scale: 0 the line stays grey and still.
+ * A card illustration: an assistant tile linked by a thin line to a source app on each side, with a coloured
+ * shine running along the line every 3.6s. Still and grey under reduced motion.
  *
  * Public styling hooks (set them on the element or any ancestor):
  *   --ui-lead-sourcing-tile     tile face (default: the surface colour)
@@ -185,6 +181,7 @@ let nextId = 0;
       --_gb: var(--ui-lead-sourcing-glow-b, color-mix(in srgb, var(--ui-hue-purple) 55%, var(--ui-hue-blue)));
       box-sizing: border-box;
     }
+    :host::before { content: 'x x x x x x x x' / ''; display: block; block-size: 0; overflow: hidden; font-size: 0; word-spacing: 80px; }
     svg { display: block; inline-size: 100%; block-size: 100%; }
     .ds { flood-color: light-dark(color-mix(in srgb, var(--ui-gray-1000) 7%, transparent), color-mix(in srgb, var(--ui-gray-1000) 45%, transparent)); }
     .ga { stop-color: light-dark(color-mix(in srgb, var(--_ga) 20%, transparent), var(--_ga)); }

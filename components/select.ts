@@ -1,16 +1,13 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Select, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
- * Needs ochre.css (the --ui-* tokens and shared keyframes), which `npx ochreui init` adds once,
- * and overlay.ts (`npx ochreui add overlay`), which places the list and closes it.
+ * Needs ochre.css (`npx ochreui init`) and overlay.ts (`npx ochreui add overlay`).
  *
  * <ui-select label="Region"><button uiSelect [formField]="form.region"></button>
  *   @for (r of regions; track r.id) {<ui-option [value]="r.id" [description]="r.note">{{ r.name }}</ui-option>}
  * </ui-select>
- * Your own <button> is the field. The directive on it owns the value, so signal forms, reactive forms, ngModel
- * and [(value)] all work, and the shown label can differ from the value. The list opens in the top layer,
- * below the field or above it when there is no room, with type-ahead, icons and a quieter second line.
+ * Your own <button> is the field and owns the value, so signal forms, reactive forms, ngModel and [(value)] work.
+ * The list opens in the top layer, with type-ahead, icons and a quieter second line.
  *
  * Public styling hooks (set them on the element or any ancestor):
  *   --ui-text-field-edge              resting edge (default: the hairline), shared with Text Field
@@ -68,7 +65,7 @@ let nextId = 0;
   host: {
     class: 'ui-icon',
     'aria-hidden': 'true',
-    style: 'inline-size: var(--ui-icon-md); block-size: var(--ui-icon-md); color: var(--_ic, var(--ui-icon))',
+    style: 'inline-size: var(--ui-icon-md); block-size: var(--ui-icon-md); color: var(--_ic)',
   },
 })
 export class UiOptionIcon {
@@ -102,6 +99,7 @@ export class UiOptionIcon {
   styles: `
     :host {
       --_t: var(--ui-look-tray, 0);
+      --_ic: var(--ui-icon);
       position: relative;
       display: flex;
       align-items: center;
@@ -329,6 +327,7 @@ class SelectOverlay extends OverlayRef {
     :host {
       --_p: calc(var(--ui-space-1) + 1px * var(--_t));
       --_r: calc(var(--ui-radius-sm) + 3px * var(--_t));
+      --_y: 0;
       position: fixed;
       inset: auto;
       z-index: var(--ui-z-popover);
@@ -352,7 +351,7 @@ class SelectOverlay extends OverlayRef {
     :host(:not([data-open])) { display: none !important; }
     :host([data-side='top']) { --_y: var(--ui-space-1); }
     :host([data-side='bottom']) { --_y: calc(var(--ui-space-1) * -1); }
-    :host([data-enter]) { opacity: 0; scale: 0.98; translate: 0 var(--_y, 0); transition: none; }
+    :host([data-enter]) { opacity: 0; scale: 0.98; translate: 0 var(--_y); transition: none; }
     .glow {
       position: absolute;
       inset-inline: var(--_p);
@@ -415,6 +414,7 @@ export class UiSelectList {
       --_fill: var(--ui-bg-surface);
       --_s: calc(var(--ui-space-2-5) + 2px * var(--_t) - 1px);
       --_x: calc(var(--ui-space-2) + 2px * var(--_t) - 1px);
+      --_ic: var(--ui-icon);
       --_ps: var(--_s);
       --_pe: calc(var(--_x) + var(--ui-icon-md) + var(--ui-space-2));
       --_fg: var(--ui-text);

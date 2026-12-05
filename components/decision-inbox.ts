@@ -1,12 +1,10 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Decision Inbox, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
- * Needs ochre.css (the --ui-* tokens, .ui-sr, .ui-icon and the ui-rise keyframes), which `npx ochreui init` adds once.
+ * Needs ochre.css (the --ui-* tokens, .ui-sr, .ui-icon and ui-rise), which `npx ochreui init` adds once.
  *
  * <ui-decision-inbox [decisions]="decisions()" (decided)="save($event.decision.id, $event.answer)" />
- * Open decisions, each with two answers. A click shows the chosen answer in green, holds it for a moment,
- * then folds the decision away. When none are left, the card says so.
+ * Open decisions with two answers each. The chosen answer shows green for a moment, then the decision folds away.
  * You may drop the decision from your array inside (decided): the card still confirms and folds it.
  *
  * Public styling hooks (set them on the element or any ancestor):
@@ -76,12 +74,12 @@ const FOLD_MS = 460;
 const SIZE = 'flex: none; inline-size: var(--ui-icon-md); block-size: var(--ui-icon-md)';
 const LEDE = 'margin: 0; font-size: calc(var(--ui-text-base) + 1px * var(--_t)); font-weight: var(--ui-weight-medium); overflow-wrap: anywhere';
 const ANS =
-  'box-sizing: border-box; block-size: auto; min-block-size: var(--_bh); margin: 0; padding: var(--_bp); border: 1px solid var(--_bc, transparent); border-radius: calc(var(--ui-radius-sm) + 3px * var(--_t)); background: var(--_g, none) var(--_bg); box-shadow: var(--_sh); color: var(--_fg, var(--ui-text)); font: inherit; font-weight: calc(500 - 100 * var(--_t)); overflow-wrap: anywhere; cursor: pointer; -webkit-tap-highlight-color: transparent; --_d: calc((140ms + 20ms * var(--_t)) * var(--_ms)) var(--ui-ease-out); transition: background-color var(--_d), box-shadow var(--_d), transform calc(160ms * var(--_ms)) var(--ui-ease-out); ';
+  'box-sizing: border-box; block-size: auto; min-block-size: var(--_bh); margin: 0; padding: var(--_bp); border: 1px solid var(--_bc); border-radius: calc(var(--ui-radius-sm) + 3px * var(--_t)); background: var(--_g) var(--_bg); box-shadow: var(--_sh); color: var(--_fg); font: inherit; font-weight: calc(500 - 100 * var(--_t)); overflow-wrap: anywhere; cursor: pointer; -webkit-tap-highlight-color: transparent; --_d: calc((140ms + 20ms * var(--_t)) * var(--_ms)) var(--ui-ease-out); transition: background-color var(--_d), box-shadow var(--_d), transform calc(160ms * var(--_ms)) var(--ui-ease-out); ';
 
-/** Inline styles: static layout lives here, so the stylesheet keeps only states and media. */
+/** Static layout lives inline so the stylesheet keeps only states and media. */
 const S = {
-  head: 'display: flex; align-items: center; gap: var(--ui-space-2); box-sizing: border-box; min-block-size: calc(44px - 3px * var(--_t)); padding: calc(11px * var(--_t)) var(--_hx) calc(10px * var(--_t)); border-block-end: calc(1px * var(--_f)) solid var(--ui-border); color: color-mix(in srgb, var(--_hc, var(--_pt)) calc(100% * var(--_t)), var(--ui-text)); font-size: calc(var(--ui-text-base) + 1px * var(--_t)); font-weight: var(--ui-weight-medium); transition: color calc(300ms * var(--_ms))',
-  icon: `${SIZE}; fill: var(--_ic, var(--_pc))`,
+  head: 'display: flex; align-items: center; gap: var(--ui-space-2); box-sizing: border-box; min-block-size: calc(44px - 3px * var(--_t)); padding: calc(11px * var(--_t)) var(--_hx) calc(10px * var(--_t)); border-block-end: calc(1px * var(--_f)) solid var(--ui-border); color: color-mix(in srgb, var(--_hc) calc(100% * var(--_t)), var(--ui-text)); font-size: calc(var(--ui-text-base) + 1px * var(--_t)); font-weight: var(--ui-weight-medium); transition: color calc(300ms * var(--_ms))',
+  icon: `${SIZE}; fill: var(--_ic)`,
   okIcon: `${SIZE}; fill: currentColor`,
   mark: 'fill: none; stroke: var(--ui-bg-surface); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round',
   panel: 'overflow: clip; border: calc(1px * var(--_t)) solid color-mix(in srgb, var(--ui-border) calc(100% * var(--_t)), transparent); border-radius: calc(var(--_r) * var(--_t)) calc(var(--_r) * var(--_t)) var(--_r) var(--_r); background: var(--ui-bg-surface); box-shadow: 0 calc(1px * var(--_t)) calc(2px * var(--_t)) var(--_s)',
@@ -89,7 +87,7 @@ const S = {
   fold: 'display: grid; transition: grid-template-rows calc(460ms * var(--_ms)) var(--ui-ease-out), opacity calc(300ms * var(--_ms)) var(--ui-ease-out)',
   clip: 'min-block-size: 0; overflow: hidden',
   row: 'padding: var(--_rp)',
-  toggle: `${LEDE}; display: flex; justify-content: space-between; gap: var(--ui-space-2); inline-size: 100%; block-size: auto; padding: 0; border: 0; background: none; color: var(--_tc, var(--ui-text-muted)); font-family: inherit; line-height: inherit; text-align: start; cursor: pointer; transition: color var(--ui-duration-2)`,
+  toggle: `${LEDE}; display: flex; justify-content: space-between; gap: var(--ui-space-2); inline-size: 100%; block-size: auto; padding: 0; border: 0; background: none; color: var(--_tc); font-family: inherit; line-height: inherit; text-align: start; cursor: pointer; transition: color var(--ui-duration-2)`,
   chevron: `${SIZE}; margin-block: 2px; transition: rotate calc(460ms * var(--_ms)) var(--ui-ease-out)`,
   title: LEDE,
   body: 'display: grid; transition: grid-template-rows calc(460ms * var(--_ms)) var(--ui-ease-out)',
@@ -98,11 +96,11 @@ const S = {
   acts: 'display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-2); min-block-size: var(--_bh); margin-block-start: var(--ui-space-3)',
   primary:
     ANS +
-    '--_fg: var(--ui-text-on-neutral); --_bg: color-mix(in srgb, var(--ui-bg-neutral-solid) calc(var(--_a, 96%) + (100% - var(--_a, 96%)) * var(--_t)), transparent); --_g: linear-gradient(color-mix(in srgb, var(--ui-gray-0) calc(var(--_hi, 12%) * var(--_t)), transparent), color-mix(in srgb, var(--ui-gray-1000) calc(5% * var(--_t)), transparent)); --_sh: 0 0 0 calc(1px * var(--_t)) var(--ui-gray-1000), 0 calc(2px * var(--_t)) calc(4px * var(--_t)) color-mix(in srgb, var(--ui-gray-1000) calc(16% * var(--_t)), transparent), inset 0 calc(1px * var(--_t)) color-mix(in srgb, var(--ui-gray-0) calc(14% * var(--_t)), transparent)',
+    '--_fg: var(--ui-text-on-neutral); --_bg: color-mix(in srgb, var(--ui-bg-neutral-solid) calc(var(--_a) + (100% - var(--_a)) * var(--_t)), transparent); --_g: linear-gradient(color-mix(in srgb, var(--ui-gray-0) calc(var(--_hi) * var(--_t)), transparent), color-mix(in srgb, var(--ui-gray-1000) calc(5% * var(--_t)), transparent)); --_sh: 0 0 0 calc(1px * var(--_t)) var(--ui-gray-1000), 0 calc(2px * var(--_t)) calc(4px * var(--_t)) color-mix(in srgb, var(--ui-gray-1000) calc(16% * var(--_t)), transparent), inset 0 calc(1px * var(--_t)) color-mix(in srgb, var(--ui-gray-0) calc(14% * var(--_t)), transparent)',
   secondary:
     ANS +
-    '--_bg: color-mix(in srgb, var(--_tb, light-dark(var(--ui-bg-surface), color-mix(in srgb, var(--ui-text) 5%, var(--ui-bg-surface)))) calc(100% * var(--_t)), var(--ui-bg-surface)); --_sh: 0 0 0 calc(.5px + .5px * var(--_t)) color-mix(in srgb, var(--ui-border) calc(100% * var(--_t)), var(--_e)), 0 var(--_y) var(--_y) calc(-1 * var(--_y)) var(--_s), 0 1px var(--_bl, 2px) var(--_s)',
-  ok: 'display: inline-flex; align-items: center; gap: var(--ui-space-1-5); padding: calc(3px * var(--_f)) calc(9px * var(--_f)); padding-inline-start: calc(7px * var(--_f)); border: calc(1px * var(--_f)) solid var(--_bc, transparent); border-radius: var(--ui-radius-sm); background: color-mix(in srgb, var(--ui-decision-inbox-confirm-bg, var(--ui-success-soft)) calc(100% * var(--_f)), transparent); color: var(--_ok); font-weight: var(--ui-weight-medium); overflow-wrap: anywhere; outline: none; --ui-rise-distance: 3px; animation: ui-rise calc(360ms * var(--_ms)) var(--ui-ease-out)',
+    '--_bg: color-mix(in srgb, var(--_tb) calc(100% * var(--_t)), var(--ui-bg-surface)); --_sh: 0 0 0 calc(.5px + .5px * var(--_t)) color-mix(in srgb, var(--ui-border) calc(100% * var(--_t)), var(--_e)), 0 var(--_y) var(--_y) calc(-1 * var(--_y)) var(--_s), 0 1px var(--_bl) var(--_s)',
+  ok: 'display: inline-flex; align-items: center; gap: var(--ui-space-1-5); padding: calc(3px * var(--_f)) calc(9px * var(--_f)); padding-inline-start: calc(7px * var(--_f)); border: calc(1px * var(--_f)) solid var(--_bc); border-radius: var(--ui-radius-sm); background: color-mix(in srgb, var(--ui-decision-inbox-confirm-bg, var(--ui-success-soft)) calc(100% * var(--_f)), transparent); color: var(--_ok); font-weight: var(--ui-weight-medium); overflow-wrap: anywhere; outline: none; --ui-rise-distance: 3px; animation: ui-rise calc(360ms * var(--_ms)) var(--ui-ease-out)',
   empty: 'margin: 0; padding: calc(14px + 4px * var(--_t)) calc(var(--_hx) + 2px * var(--_t)); color: var(--ui-text-muted); overflow-wrap: anywhere; outline: none; --ui-rise-distance: 3px',
   enter: 'ui-rise calc(420ms * var(--_ms)) var(--ui-ease-out) calc(300ms * var(--_ms)) both',
 } as const;
@@ -176,6 +174,7 @@ let nextId = 0;
     <span class="ui-sr" aria-live="polite" aria-atomic="true">{{ said() }}</span>
   `,
   styles: `
+    :host { --_a: 96%; --_bc: transparent; --_bl: 2px; --_fg: var(--ui-text); --_g: none; --_hc: var(--_pt); --_hi: 12%; --_ic: var(--_pc); --_tb: light-dark(var(--ui-bg-surface), color-mix(in srgb, var(--ui-text) 5%, var(--ui-bg-surface))); --_tc: var(--ui-text-muted); }
     :host::before { content: 'x x x x x x x x' / ''; display: block; block-size: 0; overflow: hidden; font-size: 0; word-spacing: calc(440px / 7); }
     .q { container-type: inline-size; }
     .head[data-done] { --_hc: var(--_ok); --_ic: var(--_ok); }

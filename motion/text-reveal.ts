@@ -1,18 +1,16 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Text Reveal, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
  * Needs ochre.css (the --ui-* tokens and the .ui-sr class), which `npx ochreui init` adds once.
  *
  * <h2 uiTextReveal text="Ship interfaces that feel calm."></h2>
- * Put it on your own heading, paragraph or span and leave the element empty. When it scrolls into view,
- * each word (or letter, with by="char") fades in out of a soft blur while rising into place, one after
- * another. Font, size, colour and wrapping come from your element. Screen readers hear the sentence once.
+ * Put it on your own empty element. When it scrolls into view, each word (or letter, with by="char") rises
+ * out of a soft blur, one after another. Screen readers hear the sentence once.
  *
  * Public styling hooks (set them on the element or any ancestor):
  *   --ui-text-reveal-rise   how far below its place each piece starts (default 0.35em)
  *   --ui-text-reveal-blur   how blurred each piece starts (default 8px)
- *   --ui-text-reveal-ease   the curve shared by fade, blur and rise (default: a strong ease-out with a long landing)
+ *   --ui-text-reveal-ease   the curve shared by fade, blur and rise (default: a strong ease-out)
  */
 import {
   Component,
@@ -66,11 +64,11 @@ function graphemes(word: string): string[] {
     .ui-sr { user-select: none; }
     .p, .w { display: inline-block; }
     .w { white-space: nowrap; }
+    :host {
+      --_r: var(--ui-text-reveal-rise, 0.35em);
+      --_b: blur(var(--ui-text-reveal-blur, 8px));
+    }
     @media (prefers-reduced-motion: no-preference) {
-      :host {
-        --_r: var(--ui-text-reveal-rise, 0.35em);
-        --_b: blur(var(--ui-text-reveal-blur, 8px));
-      }
       :host([data-wait]) .p { opacity: 0; filter: var(--_b); translate: 0 var(--_r); }
       :host([data-shown]:not([data-done])) .p {
         will-change: opacity, filter, translate;
@@ -92,7 +90,7 @@ export class UiTextReveal {
   readonly delay = input(0, { transform: numberAttribute });
   /** Milliseconds each piece takes to arrive. */
   readonly duration = input(700, { transform: numberAttribute });
-  /** Reveal only the first time it comes into view. Set it to false to hide it again once it has left the view, and replay on return. */
+  /** Reveal only the first time it comes into view. When false, it hides on leaving and replays on return. */
   readonly once = input(true, { transform: booleanAttribute });
 
   protected readonly phase = signal<Phase>('static');
@@ -164,7 +162,7 @@ export class UiTextReveal {
     this.play();
   }
 
-  /** Timings that aren't finite numbers make the animation invalid, so it would never end: show the text at rest instead. */
+  /** Non-finite timings would make the animation never end, so show the text at rest instead. */
   private play(): void {
     const playable = [this.duration(), this.delay(), this.stagger()].every(Number.isFinite);
     this.phase.set(playable ? 'shown' : 'done');

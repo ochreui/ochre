@@ -1,15 +1,11 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Team Invite, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
- * Needs ochre.css (the --ui-* tokens), which `npx ochreui init` adds once.
+ * Needs ochre.css (`npx ochreui init`).
  *
  * <ui-team-invite [avatars]="[{ name: 'Ines' }, { name: 'Bruno' }, { name: 'Clara' }]" />
- * A decorative card scene that loops by itself: two linked teammates, a dashed line to an empty slot, and a cursor
- * that picks up a third avatar and drops it in. The slot dissolves, the line turns solid and the newcomer comes
- * online. It holds, fades back and starts over. It scales as one picture (3 : 2, at most 560px wide), pauses
- * off-screen and in hidden tabs, and shows the waiting scene, still, with reduced motion or --ui-motion-scale: 0
- * (also when it is set after the page has loaded).
+ * A decorative looping scene: a cursor drags a third avatar into an empty slot next to two linked teammates.
+ * It scales as one picture (3 : 2, at most 560px wide) and stays still with reduced motion.
  *
  * Public styling hooks (set them on the element or any ancestor):
  *   --ui-team-invite-surface       avatar ring (default: the surface)

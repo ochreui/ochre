@@ -1,13 +1,11 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Toggle Group, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
- * Needs ochre.css (the --ui-* tokens), which `npx ochreui init` adds once.
+ * Needs ochre.css (the --ui-* tokens), added once by `npx ochreui init`.
  *
  * <ui-toggle-group aria-label="Show runs" [(value)]="status"><button uiToggle value="running">Running</button>…</ui-toggle-group>
- * A row of pressed / not-pressed buttons with one tab stop. `multiple` keeps a list in item order;
- * `single` keeps one value or null, and pressing the one that is on turns it off.
- * Arrow keys only move focus; Space and Enter toggle. Works with [formField], formControl and ngModel.
+ * A row of toggle buttons with one tab stop. `multiple` keeps a list in item order; `single` keeps one value
+ * or null. Works with [formField], formControl and ngModel.
  *
  * Public styling hooks (set them on the element or any ancestor):
  *   --ui-toggle-group-radius   item corners (default 6px; Classic 9px chips, 7px track items)
@@ -19,6 +17,7 @@ import {
   Component,
   Directive,
   ElementRef,
+  OnInit,
   afterNextRender,
   booleanAttribute,
   computed,
@@ -77,6 +76,8 @@ const SIZES: Record<ToggleGroupSize, Record<string, string>> = {
       --_e: color-mix(in srgb, var(--ui-border) calc(var(--_t) * 100%), var(--_e1));
       --_drop: 0 1px 2px color-mix(in srgb, var(--ui-gray-1000) calc(6% * var(--_t)), transparent);
       --_on: var(--ui-toggle-group-on, color-mix(in srgb, var(--ui-text) 8%, transparent));
+      --_b: transparent;
+      --_f: var(--ui-text-muted);
       position: relative;
       isolation: isolate;
       display: inline-flex;
@@ -92,9 +93,9 @@ const SIZES: Record<ToggleGroupSize, Record<string, string>> = {
       padding: 0 calc(var(--_p) + 2px * var(--_t));
       border: 0;
       border-radius: var(--ui-toggle-group-radius, calc(var(--ui-radius-sm) + 3px * var(--_t)));
-      background: var(--_b, transparent);
+      background: var(--_b);
       box-shadow: inset 0 0 0 var(--_w) var(--_e), var(--_drop);
-      color: var(--_f, var(--ui-text-muted));
+      color: var(--_f);
       font: var(--ui-weight-medium) calc(var(--_fs) + .5px * var(--_t)) / var(--_lh) var(--ui-font-sans);
       white-space: nowrap;
       cursor: pointer;
@@ -153,13 +154,15 @@ const SIZES: Record<ToggleGroupSize, Record<string, string>> = {
     }
   `,
 })
-export class UiToggle {
+export class UiToggle implements OnInit {
   /** What this item stands for in the group's value. */
   readonly value = input.required<string>();
   /** Its accessible name and tooltip. Required when the item is only an icon. */
   readonly label = input<string>();
   /** Turns this item off; arrow keys skip it. */
   readonly disabled = input(false, { transform: booleanAttribute });
+  /** False until the inputs are in: `@for` sets each item's value after the previous item has rendered. */
+  readonly ready = signal(false);
 
   protected readonly group: UiToggleGroup = inject(UiToggleGroup);
   protected readonly sizes = SIZES;
@@ -167,6 +170,10 @@ export class UiToggle {
   readonly pressed = computed(() => this.group.selected().has(this.value()));
   readonly off = computed(() => this.disabled() || this.group.isDisabled());
   protected readonly iconOnly = signal(false);
+
+  ngOnInit() {
+    this.ready.set(true);
+  }
 
   constructor() {
     afterNextRender(() => {
@@ -248,7 +255,8 @@ export class UiToggleGroup<V extends ToggleGroupValue = ToggleGroupValue> implem
   /** Emitted when focus leaves the group, which marks a form field as touched. */
   readonly touch = output<void>();
 
-  readonly items = contentChildren(UiToggle, { descendants: true });
+  private readonly options = contentChildren(UiToggle, { descendants: true });
+  readonly items = computed(() => this.options().filter((i) => i.ready()));
   readonly active = signal<UiToggle | null>(null);
   private readonly formDisabled = signal(false);
   readonly isDisabled = computed(() => this.disabled() || this.formDisabled());

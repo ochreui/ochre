@@ -1,12 +1,11 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Smart Recommendation, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
- * Needs ochre.css (the --ui-* tokens, .ui-sr, .ui-icon and the ui-rise keyframes), which `npx ochreui init` adds once.
+ * Needs ochre.css (tokens, .ui-sr, .ui-icon and ui-rise), added once by `npx ochreui init`.
  *
  * <ui-smart-recommendation [options]="modes" (accept)="save($event.id)" (undo)="revert($event.id)" />
- * A suggestion card: what to do, why, and how sure the app is. The first option is the recommendation;
- * the others are one menu away. Accept commits the option shown and offers Undo. The header folds the reason.
+ * A suggestion card: what to do, why, and how sure the app is. The first option is the recommendation,
+ * the others are one menu away; Accept commits the option shown and offers Undo.
  * For a reason with markup, add <ng-template uiRecommendationReason let-o>…</ng-template> inside.
  *
  * Public styling hooks (set them on the element or any ancestor):
@@ -81,20 +80,20 @@ export class UiRecommendationReason {
 
 const ICON = 'flex: none; inline-size: var(--ui-icon-md); block-size: var(--ui-icon-md)';
 const BTN =
-  'position: relative; display: inline-flex; align-items: center; gap: var(--ui-space-1-5); box-sizing: border-box; block-size: var(--_bh); margin: 0; padding: 0 calc(9px + 2px * var(--_t) + var(--_bt, 0px)); border: 1px solid var(--_bc, transparent); border-radius: calc(var(--ui-radius-sm) + 4px * var(--_t)); background: var(--_g, none) var(--_bg); box-shadow: var(--_sh); color: var(--_fg, var(--ui-text)); font: inherit; font-weight: calc(500 - 100 * var(--_t)); white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; --_d: calc((140ms + 20ms * var(--_t)) * var(--_ms)) var(--ui-ease-out); transition: background-color var(--_d), box-shadow var(--_d), transform calc(160ms * var(--_ms)) var(--ui-ease-out);';
+  'position: relative; display: inline-flex; align-items: center; gap: var(--ui-space-1-5); box-sizing: border-box; block-size: var(--_bh); margin: 0; padding: 0 calc(9px + 2px * var(--_t) + var(--_bt)); border: 1px solid var(--_bc); border-radius: calc(var(--ui-radius-sm) + 4px * var(--_t)); background: var(--_g) var(--_bg); box-shadow: var(--_sh); color: var(--_fg); font: inherit; font-weight: calc(500 - 100 * var(--_t)); white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; --_d: calc((140ms + 20ms * var(--_t)) * var(--_ms)) var(--ui-ease-out); transition: background-color var(--_d), box-shadow var(--_d), transform calc(160ms * var(--_ms)) var(--ui-ease-out);';
 const SEC =
   BTN +
-  ' flex: none; --_bg: color-mix(in srgb, var(--_tb, light-dark(var(--ui-bg-surface), color-mix(in srgb, var(--ui-text) 5%, var(--ui-bg-surface)))) calc(100% * var(--_t)), var(--ui-bg-surface)); --_sh: 0 0 0 calc(.5px + .5px * var(--_t)) color-mix(in srgb, var(--ui-border) calc(100% * var(--_t)), var(--_e)), 0 var(--_y) var(--_y) calc(-1 * var(--_y)) var(--_s), 0 1px var(--_bl, 2px) var(--_s)';
+  ' flex: none; --_bg: color-mix(in srgb, var(--_tb) calc(100% * var(--_t)), var(--ui-bg-surface)); --_sh: 0 0 0 calc(.5px + .5px * var(--_t)) color-mix(in srgb, var(--ui-border) calc(100% * var(--_t)), var(--_e)), 0 var(--_y) var(--_y) calc(-1 * var(--_y)) var(--_s), 0 1px var(--_bl) var(--_s)';
 const BADGE = 'flex: none; font-weight: var(--ui-weight-medium); white-space: nowrap';
 
 const S = {
   card: 'box-sizing: border-box; padding: calc(6px * var(--_t)) calc(8px * var(--_t)) calc(8px * var(--_t)); border: calc(1px * var(--_t)) solid color-mix(in srgb, var(--ui-border) calc(100% * var(--_t)), transparent); border-radius: var(--_r); background: var(--ui-bg-surface); box-shadow: 0 calc(1px * var(--_t)) calc(2px * var(--_t)) var(--_s)',
-  head: 'display: flex; align-items: center; gap: calc(var(--ui-space-2) + 2px * var(--_t)); box-sizing: border-box; inline-size: 100%; block-size: var(--_hh); margin: 0; padding: 0 calc(12px - 2px * var(--_t)) 0 calc(16px - 6px * var(--_t)); border: 0; border-radius: calc(var(--_r) - 4px * var(--_t)) calc(var(--_r) - 4px * var(--_t)) calc(12px * var(--_t)) calc(12px * var(--_t)); background: var(--_hb, transparent); color: var(--ui-text); font: inherit; font-size: calc(var(--ui-text-base) + 2px * var(--_t)); font-weight: var(--ui-weight-medium); text-align: start; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color calc(140ms * var(--_ms)) var(--ui-ease-out)',
+  head: 'display: flex; align-items: center; gap: calc(var(--ui-space-2) + 2px * var(--_t)); box-sizing: border-box; inline-size: 100%; block-size: var(--_hh); margin: 0; padding: 0 calc(12px - 2px * var(--_t)) 0 calc(16px - 6px * var(--_t)); border: 0; border-radius: calc(var(--_r) - 4px * var(--_t)) calc(var(--_r) - 4px * var(--_t)) calc(12px * var(--_t)) calc(12px * var(--_t)); background: var(--_hb); color: var(--ui-text); font: inherit; font-size: calc(var(--ui-text-base) + 2px * var(--_t)); font-weight: var(--ui-weight-medium); text-align: start; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color calc(140ms * var(--_ms)) var(--ui-ease-out)',
   spark: `${ICON}; fill: var(--ui-hue-blue)`,
   box: `${ICON}; color: light-dark(color-mix(in oklab, color-mix(in srgb, var(--ui-hue-blue), var(--ui-hue-cyan)) 75%, var(--ui-bg-surface)), var(--ui-hue-blue))`,
   title: 'flex: 0 1 auto; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap',
   alt: `${BADGE}; padding: calc(1px * var(--_t)) calc(6px + 2px * var(--_t)); border-radius: calc(5px + 99px * var(--_t)); background: var(--ui-purple-soft); color: var(--_pu); font-size: calc(var(--ui-text-sm) - .5px * var(--_t)); line-height: calc(20px - 1.43px * var(--_t)); --ui-rise-distance: 2px`,
-  chev: 'display: grid; place-items: center; flex: none; inline-size: calc(20px - 4px * var(--_t)); block-size: calc(20px - 4px * var(--_t)); margin-inline-start: auto; color: var(--_cc, var(--_ic)); transition: color calc(140ms * var(--_ms)), rotate calc(280ms * var(--_ms)) var(--ui-ease-out)',
+  chev: 'display: grid; place-items: center; flex: none; inline-size: calc(20px - 4px * var(--_t)); block-size: calc(20px - 4px * var(--_t)); margin-inline-start: auto; color: var(--_cc); transition: color calc(140ms * var(--_ms)), rotate calc(280ms * var(--_ms)) var(--ui-ease-out)',
   chevIcon: `${ICON}; stroke-width: 1.25px`,
   body: 'display: grid; transition: grid-template-rows calc(340ms * var(--_ms)) var(--ui-ease-out), visibility 0s',
   clip: 'min-block-size: 0; overflow: hidden',
@@ -105,16 +104,16 @@ const S = {
   acts: 'display: flex; flex: 0 1 auto; align-items: center; gap: calc(var(--ui-space-2) - 2px * var(--_t)); min-inline-size: 0; margin-inline-start: auto',
   anchor: 'position: relative; display: flex; flex: none',
   sec: SEC,
-  secIcon: `${SEC}; padding-inline-start: calc(7px + 4px * var(--_t) + var(--_bt, 0px))`,
+  secIcon: `${SEC}; padding-inline-start: calc(7px + 4px * var(--_t) + var(--_bt))`,
   icon: `${ICON}; color: var(--_ic); stroke-width: 1.25px`,
   pri:
     BTN +
-    ' flex: 0 1 auto; min-inline-size: 0; --_fg: var(--ui-text-on-neutral); --_bg: color-mix(in srgb, var(--ui-bg-neutral-solid) calc(var(--_a, 100%) + (100% - var(--_a, 100%)) * var(--_t)), var(--ui-bg-surface)); --_g: linear-gradient(color-mix(in srgb, var(--ui-gray-0) calc(var(--_hi, 12%) * var(--_t)), transparent), color-mix(in srgb, var(--ui-gray-1000) calc(5% * var(--_t)), transparent)); --_sh: 0 0 0 calc(1px * var(--_t)) var(--ui-gray-1000), 0 calc(2px * var(--_t)) calc(4px * var(--_t)) color-mix(in srgb, var(--ui-gray-1000) calc(16% * var(--_t)), transparent), inset 0 calc(1px * var(--_t)) color-mix(in srgb, var(--ui-gray-0) calc(14% * var(--_t)), transparent)',
+    ' flex: 0 1 auto; min-inline-size: 0; --_fg: var(--ui-text-on-neutral); --_bg: color-mix(in srgb, var(--ui-bg-neutral-solid) calc(var(--_a) + (100% - var(--_a)) * var(--_t)), var(--ui-bg-surface)); --_g: linear-gradient(color-mix(in srgb, var(--ui-gray-0) calc(var(--_hi) * var(--_t)), transparent), color-mix(in srgb, var(--ui-gray-1000) calc(5% * var(--_t)), transparent)); --_sh: 0 0 0 calc(1px * var(--_t)) var(--ui-gray-1000), 0 calc(2px * var(--_t)) calc(4px * var(--_t)) color-mix(in srgb, var(--ui-gray-1000) calc(16% * var(--_t)), transparent), inset 0 calc(1px * var(--_t)) color-mix(in srgb, var(--ui-gray-0) calc(14% * var(--_t)), transparent)',
   cut: 'min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap',
   ok: 'display: inline-flex; align-items: center; gap: var(--ui-space-1-5); box-sizing: border-box; min-inline-size: 0; block-size: calc(28px - 9.43px * var(--_t)); padding: 0 calc(10px - 6px * var(--_t)) 0 calc(8px - 8px * var(--_t)); border-radius: var(--ui-radius-sm); background: color-mix(in srgb, var(--ui-success-soft) calc(100% * var(--_f)), transparent); color: var(--_ok); font-weight: var(--ui-weight-medium); white-space: nowrap; --ui-rise-distance: 2px',
   okIcon: 'flex: none; inline-size: calc(16px - 2px * var(--_t)); block-size: calc(16px - 2px * var(--_t))',
   menu: 'position: absolute; z-index: var(--ui-z-popover); display: flex; flex-direction: column; gap: 2px; box-sizing: border-box; inline-size: calc(248px + 12px * var(--_t)); padding: var(--ui-space-1); border-radius: calc(10px + 2px * var(--_t)); background: color-mix(in srgb, var(--ui-bg-overlay) calc(100% * var(--_t)), var(--ui-bg-surface)); box-shadow: 0 0 0 calc(.5px + .5px * var(--_t)) color-mix(in srgb, var(--ui-border) calc(100% * var(--_t)), var(--_e)), 0 12px calc(28px + 2px * var(--_t)) calc(-10px + 2px * var(--_t)) var(--_md), 0 1px 2px color-mix(in srgb, var(--_s) calc(100% * var(--_f)), transparent)',
-  item: 'display: flex; align-items: center; gap: 10px; box-sizing: border-box; inline-size: 100%; block-size: var(--_ih); margin: 0; padding: 0 10px 0 calc(8px + 2px * var(--_t)); border: 0; border-radius: calc(var(--ui-radius-sm) + 2px * var(--_t)); background: var(--_ib, transparent); box-shadow: var(--_ik, none); color: var(--ui-text); font: inherit; text-align: start; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color calc(90ms * var(--_f) * var(--_ms))',
+  item: 'display: flex; align-items: center; gap: 10px; box-sizing: border-box; inline-size: 100%; block-size: var(--_ih); margin: 0; padding: 0 10px 0 calc(8px + 2px * var(--_t)); border: 0; border-radius: calc(var(--ui-radius-sm) + 2px * var(--_t)); background: var(--_ib); box-shadow: var(--_ik); color: var(--ui-text); font: inherit; text-align: start; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color calc(90ms * var(--_f) * var(--_ms))',
   lab: 'display: flex; flex: 1; align-items: center; gap: var(--ui-space-2); min-inline-size: 0',
   rec: `${BADGE}; padding: 0 calc(5px + 1px * var(--_t)); border-radius: calc(5px + 99px * var(--_t)); background: var(--_rb); color: var(--_rc); font-size: calc(var(--ui-text-xs) - .5px * var(--_t)); line-height: calc(18px - 2px * var(--_t))`,
 } as const;
@@ -218,7 +217,7 @@ let nextId = 0;
     </ng-template>
   `,
   styles: `
-    :host { --_dir: -1; }
+    :host { --_dir: -1; --_a: 100%; --_bc: transparent; --_bl: 2px; --_bt: 0px; --_cc: var(--_ic); --_fg: var(--ui-text); --_g: none; --_hb: transparent; --_hi: 12%; --_ib: transparent; --_ik: none; --_tb: light-dark(var(--ui-bg-surface), color-mix(in srgb, var(--ui-text) 5%, var(--ui-bg-surface))); }
     :host(:dir(rtl)) { --_dir: 1; }
     .cl { display: none; }
     @container style(--ui-look-tray: 1) {

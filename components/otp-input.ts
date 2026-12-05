@@ -1,18 +1,16 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * OTP Input, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
  * Needs ochre.css (the --ui-* tokens and shared keyframes), which `npx ochreui init` adds once.
  *
  * <ui-otp-input separator [status]="status()" [resendIn]="30" (completed)="verify($event)" (resend)="send()">
  *   <input uiOtp [formField]="form.code" />
  * </ui-otp-input>
- * One real <input> holds the whole code, so SMS autofill, paste, password managers and every kind of
- * Angular form work on it directly. The boxes only draw it. Your app owns the status: the field calls
- * `completed` when the last box fills, then follows `verifying`, `error` and `success`.
+ * One real <input> holds the code, so autofill, paste, password managers and Angular forms work; the boxes only draw it.
+ * `completed` fires when the last box fills; your app then sets `status` to `verifying`, `error` or `success`.
  *
  * Public styling hooks (set them on the element or any ancestor):
- *   --ui-otp-input-box          widest box (default 40px; Classic 48px). Boxes shrink to fit; digits stay 12px or more
+ *   --ui-otp-input-box          widest box (default 40px; Classic 48px); boxes shrink to fit
  *   --ui-otp-input-radius       corners (default a fifth of the box width)
  *   --ui-otp-input-ring         focus ring and caret (default: the focus colour)
  *   --ui-text-field-edge        resting edge, shared with Text Field
@@ -288,7 +286,7 @@ export class UiOtp {
       inline-size: var(--_w);
       block-size: var(--_h);
       overflow: hidden;
-      border: var(--_bw, 1px) solid transparent;
+      border: var(--_bw) solid transparent;
       border-radius: var(--_rad);
       background: color-mix(in srgb, var(--ui-bg-subtle) calc(var(--_t) * 55%), var(--_fill));
       box-shadow: 0 0 0 var(--_ew) var(--_eb, var(--_e)), 0 1px 1px -0.5px var(--_sh), 0 1px 3px var(--_sh);
@@ -322,7 +320,7 @@ export class UiOtp {
       outline: 2px solid transparent;
       box-shadow: 0 0 0 calc(1px - var(--_t) * 1px) var(--_r), inset 0 0 0 calc(var(--_t) * 1.5px) var(--_r),
         0 0 0 calc(3px + var(--_t) * 1px) color-mix(in srgb, var(--_r) calc(30% - 20% * var(--_t)), transparent);
-      opacity: calc(var(--_ro, 0) * var(--_on));
+      opacity: calc(var(--_ro) * var(--_on));
       translate: calc(var(--a) * (var(--_w) + var(--_g)) + var(--p) * (8px + var(--_g)));
       transition: translate calc(260ms * var(--_m)) var(--ui-ease-out), opacity var(--ui-duration-3);
     }
@@ -337,7 +335,7 @@ export class UiOtp {
       left: 50%;
       grid-auto-flow: column;
       gap: var(--ui-space-1-5);
-      inline-size: var(--_cw, 100%);
+      inline-size: var(--_cw);
       block-size: calc(var(--_h) - var(--_t) * (var(--_h) - 36px));
       padding-inline: calc(14px + 2px * var(--_t));
       border-radius: calc(var(--_rad) + var(--_t) * 99px);
@@ -485,6 +483,9 @@ class UiOtpFoot {
       --_r: var(--_r0);
       --_m: var(--ui-motion-scale);
       --_on: 1;
+      --_bw: 1px;
+      --_ro: 0;
+      --_cw: 100%;
       display: block;
       align-items: flex-start;
       color: var(--ui-text);

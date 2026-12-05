@@ -34,7 +34,7 @@ Every component you can add today, by category. Read `<name>.md` in this folder 
 ## Data display
 
 - **avatar**: A person's picture or initials on their own soft color, a rounded square for workspaces, an agent's pixel mark, a status dot, and a group that overlaps and ends in +N.
-- **badge**: A small status label that carries color: six soft tones, a leading dot or icon, a softly pulsing live dot, and a round count up to 99+.
+- **badge**: A small status label that carries color: seven soft tones, a leading dot or icon, a softly pulsing live dot, and a round count up to 99+.
 - **change-summary**: A small read-only card that says in words what moved since last time: one metric per row, each with a green, red or grey arrow on a soft tile, and the tone spoken for screen readers.
 - **hover-card**: A preview card for what a link or a name points to. It opens after the pointer rests or keyboard focus stays, keeps open while the pointer travels into it, never opens on touch, and flips to stay on screen.
 - **resizable**: Panes side by side or stacked with a line between them to drag. Sizes in percent with a min and a max, panes that fold away and come back, and full keyboard control on the line.

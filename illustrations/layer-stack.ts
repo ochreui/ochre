@@ -1,19 +1,15 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Layer Stack, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
  * Needs ochre.css (the --ui-* tokens), which `npx ochreui init` adds once.
  *
  * <ui-layer-stack [items]="layers" [(index)]="layer" (picked)="track($event)" />
- * An isometric stack of up to five plates beside a vertical list. The chosen entry lifts its plate out of the stack
- * in the accent colour, with its icon and a soft glow, while a card glides behind it in the list. It steps through
- * the entries by itself, pauses on hover and focus, and stays put once someone picks an entry. It scales as one
- * picture (3 : 2, at most 560px wide), pauses off-screen and in hidden tabs, and with reduced motion it stays still
- * and changes at once.
+ * An isometric stack of up to five plates beside a list; the chosen entry lifts its plate in the accent color.
+ * It steps through entries by itself, pausing on hover, focus and off-screen, and stops once someone picks one.
  *
  * Public styling hooks (set them on the element or any ancestor):
  *   --ui-layer-stack-accent   chosen plate, icon, glow and title (default: the accent)
- *   --ui-layer-stack-face     unchosen plate faces (default: 60 % surface light, 4 % ink dark)
+ *   --ui-layer-stack-face     unchosen plate faces (default: 60% surface light, 4% ink dark)
  *   --ui-layer-stack-edge     unchosen plate edges (default: a faint ink wash, half opaque in dark mode)
  *   --ui-layer-stack-tray     list tray (default: a step off the page)
  *   --ui-layer-stack-card     card behind the chosen entry (default: the surface)

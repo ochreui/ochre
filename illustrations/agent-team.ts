@@ -1,14 +1,11 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Agent Team, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
- * Needs ochre.css (the --ui-* tokens), which `npx ochreui init` adds once.
+ * Needs ochre.css (`npx ochreui init`).
  *
  * <ui-agent-team prompt="Set up a crew to clear my support queue" [members]="members" />
- * A decorative card scene that loops by itself: a prompt types into a pill, the send button presses, a soft glow
- * blooms, three dashed lines draw down and three agents pop in, each with a status dot, a role and up to two tools.
- * It holds, fades back and starts over. It scales as one picture (3 : 2, at most 560px wide), pauses off-screen
- * and in hidden tabs, and shows the finished scene, still, with reduced motion.
+ * A decorative looping scene: a prompt types itself, then three agents pop in with a role and tools.
+ * It scales as one picture (3 : 2, at most 560px wide) and stays still with reduced motion.
  *
  * Public styling hooks (set them on the element or any ancestor):
  *   --ui-agent-team-surface   pill, avatar ring and chip fill (default: the surface)
@@ -203,6 +200,8 @@ let uid = 0;
       --_gb: light-dark(color-mix(in srgb, var(--ui-hue-purple) 26%, transparent), color-mix(in srgb, var(--ui-hue-purple) 14%, transparent));
       --_dot: var(--ui-agent-team-dot, var(--ui-hue-green));
       --_sp: var(--ui-ease-spring);
+      --_on: 0;
+      --_o: 0ms;
       box-sizing: border-box;
       color: var(--ui-agent-team-ink, var(--ui-text));
       font-family: var(--ui-font-sans);
@@ -210,9 +209,9 @@ let uid = 0;
     :host::before { content: 'x x x x x x x x' / ''; display: block; block-size: 0; overflow: hidden; font-size: 0; word-spacing: 80px; }
     :host([data-phase='sent']), :host([data-phase='team']) { --_on: 1; }
     .l { stroke: var(--ui-agent-team-line, light-dark(var(--ui-border), var(--ui-border-strong))); }
-    .m { stroke-dashoffset: calc(1 - var(--_on, 0)); transition: stroke-dashoffset calc(700ms * var(--_m)) var(--ui-ease-in-out); }
+    .m { stroke-dashoffset: calc(1 - var(--_on)); transition: stroke-dashoffset calc(700ms * var(--_m)) var(--ui-ease-in-out); }
     .g {
-      opacity: var(--_on, 0); scale: calc(0.9 + 0.1 * var(--_on, 0));
+      opacity: var(--_on); scale: calc(.9 + .1 * var(--_on));
       transition: opacity calc(700ms * var(--_m)) var(--ui-ease-out), scale calc(900ms * var(--_m)) var(--ui-ease-out);
     }
     .g:dir(rtl) { rotate: 180deg; }
@@ -221,7 +220,7 @@ let uid = 0;
     :host([data-phase='exit']) .x { opacity: 0; transition: opacity calc(400ms * var(--_m)) var(--ui-ease-out); }
     .b { background: var(--ui-agent-team-accent, var(--ui-accent)); color: var(--ui-text-on-accent); }
     :host([data-phase='sent']) .b { animation: p calc(380ms * var(--_m)) var(--ui-ease-in-out); }
-    .a, .h { --_d: calc((var(--_o, 0ms) + 160ms * var(--i)) * var(--_m)); opacity: 0; translate: 0 10em; scale: 0.92; }
+    .a, .h { --_d: calc((var(--_o) + 160ms * var(--i)) * var(--_m)); opacity: 0; translate: 0 10em; scale: .92; }
     .h { --_o: 120ms; }
     :host([data-phase='team']) .a, :host([data-phase='team']) .h {
       opacity: 1; translate: none; scale: none;
@@ -230,9 +229,9 @@ let uid = 0;
     :host([data-phase='exit']) .a, :host([data-phase='exit']) .h { opacity: 0; translate: none; scale: none; transition: opacity calc(500ms * var(--_m)) var(--ui-ease-out); }
     .d { scale: 0; background: var(--_dot); box-shadow: 0 0 0 6.5em color-mix(in srgb, var(--_dot) 20%, var(--_s)), 0 0 0 8.5em var(--_s); }
     :host([data-phase='team']) .d { scale: 1; transition: scale calc(420ms * var(--_m)) var(--_sp) calc((360ms + 160ms * var(--i)) * var(--_m)); }
-    :host([data-phase='exit']) .d { transition: scale calc(420ms * var(--_m)) cubic-bezier(0.5, 0, 0.75, -0.4); }
+    :host([data-phase='exit']) .d { transition: scale calc(420ms * var(--_m)) cubic-bezier(.5, 0, .75, -.4); }
     @keyframes k { 50% { opacity: 0; } }
-    @keyframes p { 26%, 42% { scale: 0.86; } }
+    @keyframes p { 26%, 42% { scale: .86; } }
     @media (forced-colors: active) {
       .p, .a, .h { outline: 1px solid CanvasText; }
       .b { forced-color-adjust: none; background: ButtonText; color: ButtonFace; }

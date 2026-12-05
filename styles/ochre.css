@@ -1,7 +1,6 @@
 /* Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file. */
 /*
- * ochreui design tokens.
- * Source: specs/design-system.md §16.
+ * Ochre design tokens (https://ochreui.dev).
  *
  * Layers
  *   1. Primitives (--ui-gray-*, --ui-<hue>-light|dark): private to this file, never used by components.

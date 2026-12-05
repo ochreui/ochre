@@ -1,12 +1,10 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Text Area, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
  * Needs ochre.css (the --ui-* tokens and shared keyframes), which `npx ochreui init` adds once.
  *
  * <ui-text-area label="Notes" hint="…" counter expandable><textarea uiTextarea [formField]="form.notes"></textarea></ui-text-area>
- * Your own <textarea> goes inside, so signal forms, reactive forms and ngModel all work on it directly.
- * The field grows with the text between minRows and maxRows, then scrolls; the corner button gives it more room.
+ * Your own <textarea> goes inside, so any Angular forms API works on it. It grows between minRows and maxRows.
  *
  * Public styling hooks (set them on the element or any ancestor):
  *   --ui-text-field-edge         resting edge (default: the hairline), shared with Text Field
@@ -368,7 +366,7 @@ export class UiTextArea {
     this.done();
   }
 
-  /** After typing: an insertion can only add lines, so it grows straight to the text; anything else measures from scratch. */
+  /** An insertion can only add lines, so it grows straight to the text; anything else measures from scratch. */
   typed() {
     const el = this.control()?.el;
     const m = this.metrics;

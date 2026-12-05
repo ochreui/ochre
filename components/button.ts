@@ -1,12 +1,10 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Button, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
- * Needs ochre.css (the --ui-* tokens and the ui-spin and ui-shimmer keyframes), which `npx ochreui init` adds once.
+ * Needs ochre.css (tokens and the ui-spin / ui-shimmer keyframes), added once by `npx ochreui init`.
  *
  * <button uiButton> is a native button in four variants and three sizes, with an icon before the label
  * (<svg uiButtonIcon>) or after it (<svg uiButtonIconEnd>), and a loading state that stays focusable.
- * When the label or an icon changes, the width glides to the new size and the new content fades in.
  *
  * Public styling hooks (set them on the element or any ancestor):
  *   --ui-button-radius   corners (default 6px; Classic 10, 12 and 14px)
@@ -65,6 +63,15 @@ const SIZES: Record<ButtonSize, Record<string, string>> = {
       --_a: 96%;
       --_f0: var(--ui-text-on-neutral);
       --_b0: color-mix(in srgb, var(--ui-bg-neutral-solid) calc(var(--_a) + (100% - var(--_a)) * var(--_t)), transparent);
+      --_f: var(--_f0);
+      --_b: var(--_b0);
+      --_f1: var(--_f0);
+      --_b1: var(--_b0);
+      --_edge: transparent;
+      --_img: none;
+      --_sh: none;
+      --_ic: currentColor;
+      --_hi: 14%;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -72,11 +79,11 @@ const SIZES: Record<ButtonSize, Record<string, string>> = {
       box-sizing: border-box;
       block-size: var(--_hh);
       padding: 0 var(--_pad);
-      border: 1px solid var(--_edge, transparent);
+      border: 1px solid var(--_edge);
       border-radius: var(--ui-button-radius, calc(var(--ui-radius-sm) + var(--_rx) * var(--_t)));
-      background: var(--_img, none) var(--_b, var(--_b0));
-      box-shadow: var(--_sh, none);
-      color: var(--_f, var(--_f0));
+      background: var(--_img) var(--_b);
+      box-shadow: var(--_sh);
+      color: var(--_f);
       font: var(--ui-weight-medium) calc(var(--_fs) + var(--_fx) * var(--_t)) / calc(var(--_lh) * (1 - var(--_t)) + 1em * var(--_t)) var(--ui-font-sans);
       letter-spacing: calc(-0.01em * var(--_t));
       white-space: nowrap;
@@ -88,7 +95,7 @@ const SIZES: Record<ButtonSize, Record<string, string>> = {
     }
     :host([data-variant='primary']) {
       --_sh: 0 calc(2px * var(--_t)) calc(4px * var(--_t)) color-mix(in srgb, var(--ui-gray-1000) calc(16% * var(--_t)), transparent);
-      --_img: linear-gradient(color-mix(in srgb, var(--ui-gray-0) calc(var(--_hi, 14%) * var(--_t)), transparent), transparent);
+      --_img: linear-gradient(color-mix(in srgb, var(--ui-gray-0) calc(var(--_hi) * var(--_t)), transparent), transparent);
     }
     :host([data-variant='secondary']) {
       --_f0: var(--ui-text);
@@ -111,8 +118,8 @@ const SIZES: Record<ButtonSize, Record<string, string>> = {
     }
     @media (hover: hover) {
       :host(:hover:not(:disabled, [aria-busy])) {
-        --_f: var(--_f1, var(--_f0));
-        --_b: var(--_b1, var(--_b0));
+        --_f: var(--_f1);
+        --_b: var(--_b1);
         --_ic: currentColor;
         --_a: 88%;
         --_hi: 22%;
@@ -122,7 +129,7 @@ const SIZES: Record<ButtonSize, Record<string, string>> = {
       :host(:active:not(:disabled, [aria-busy])) { transform: scale(var(--ui-button-press, 0.97)); }
       .spin { animation: ui-spin 900ms linear infinite; }
       :host([aria-busy]) .label {
-        background: linear-gradient(100deg, #0000 40%, var(--_f, var(--_f0)) 50%, #0000 60%) 0 0 / 250% 100%;
+        background: linear-gradient(100deg, #0000 40%, var(--_f) 50%, #0000 60%) 0 0 / 250% 100%;
         -webkit-background-clip: text;
         background-clip: text;
         animation: ui-shimmer 1040ms linear infinite;
@@ -139,11 +146,11 @@ const SIZES: Record<ButtonSize, Record<string, string>> = {
     :host(:disabled) { opacity: var(--ui-disabled-opacity); }
     :host(:is(:disabled, [aria-busy])) { cursor: default; }
     :host(:has(> .label:empty)) { inline-size: var(--_hh); padding: 0; --_m: 0; }
-    .lead, .trail { display: inline-flex; color: var(--_ic, inherit); }
+    .lead, .trail { display: inline-flex; color: var(--_ic); }
     .lead { margin-inline-start: var(--_m); }
     .trail { margin-inline-end: var(--_m); }
     span:empty { display: none; }
-    :host([aria-busy]) .label { color: color-mix(in srgb, var(--_f, var(--_f0)) 70%, transparent); }
+    :host([aria-busy]) .label { color: color-mix(in srgb, var(--_f) 70%, transparent); }
     @media (forced-colors: active) {
       :host(:disabled) { color: GrayText; border-color: GrayText; }
     }

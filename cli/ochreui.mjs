@@ -1,11 +1,14 @@
 #!/usr/bin/env node
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
+import { homedir } from 'node:os';
+import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const REGISTRY = process.env.OCHREUI_REGISTRY ?? join(dirname(fileURLToPath(import.meta.url)), '..', 'registry');
 const CONFIG = 'ochre.json';
+const API = (process.env.OCHREUI_API ?? 'https://ochreui.dev').replace(/\/+$/, '');
+const KEY_FILE = join(process.env.XDG_CONFIG_HOME || join(homedir(), '.config'), 'ochreui', 'key');
 const tty = process.stdout.isTTY && !process.env.NO_COLOR;
 const paint = (code) => (s) => (tty ? `\x1b[${code}m${s}\x1b[0m` : s);
 const bold = paint(1);
@@ -33,6 +36,10 @@ ${bold('Options')}
   --force             update: replace files you have edited
   --dry-run           Show what would change, write nothing
   --cwd <dir>         Run in another directory
+
+${bold('Pro components')}
+  Set OCHRE_KEY to your access key, or save it in ~/.config/ochreui/key.
+  Create a key at https://ochreui.dev/account.
 
 Docs: https://ochreui.dev/docs/installation`;
 
@@ -105,6 +112,53 @@ function distance(a, b) {
   }
   return prev[b.length];
 }
+
+/** The access key: OCHRE_KEY, else the key file. Never written to ochre.json, which gets committed. */
+function accessKey() {
+  const fromEnv = process.env.OCHRE_KEY?.trim();
+  if (fromEnv) return fromEnv;
+  return existsSync(KEY_FILE) ? readFileSync(KEY_FILE, 'utf8').trim() || null : null;
+}
+
+const SAFE_FILE = /^[a-z0-9][a-z0-9/_.-]*$/;
+
+/** Downloads a Pro item with its file contents. Null when the server has no such item. */
+async function fetchPro(name) {
+  const key = accessKey();
+  if (!key) throw new CliError(`${name} is a Pro component. Set OCHRE_KEY to your access key, or save it in ${KEY_FILE}. Create one at https://ochreui.dev/account.`);
+  let res;
+  try {
+    res = await fetch(`${API}/api/pro/registry/${encodeURIComponent(name)}`, { headers: { authorization: `Bearer ${key}`, accept: 'application/json' }, signal: AbortSignal.timeout(20_000) });
+  } catch (e) {
+    throw new CliError(`Could not reach ${API} to download ${name}: ${e.cause?.message ?? e.message}`);
+  }
+  const body = await res.json().catch(() => null);
+  if (res.status === 401) throw new CliError(`Your access key was refused: ${body?.error?.message ?? 'check it on https://ochreui.dev/account.'}`);
+  if (res.status === 403) throw new CliError(`${name} is a Pro component, and the account behind your key has no active Pro licence. See https://ochreui.dev/pricing.`);
+  if (res.status === 404) return null;
+  if (!res.ok || !Array.isArray(body?.item?.files)) throw new CliError(`Downloading ${name} failed (HTTP ${res.status}). Try again later.`);
+  for (const f of body.item.files) {
+    if (typeof f.name !== 'string' || !SAFE_FILE.test(f.name) || f.name.includes('..') || isAbsolute(f.name) || typeof f.content !== 'string') {
+      throw new CliError(`Downloading ${name} failed: the server sent an unexpected file.`);
+    }
+  }
+  return { ...body.item, pro: true };
+}
+
+/** Puts the Pro items among `names` into the registry, downloaded with the key. Unknown names are tried too when a key is set. */
+async function withPro(registry, names) {
+  for (const name of names) {
+    const local = registry.byName.get(name);
+    if (local && !local.pro) continue;
+    if (!local && !accessKey()) continue;
+    const item = await fetchPro(name);
+    if (item) registry.byName.set(name, item);
+    else if (local) throw new CliError(`${local.title ?? name} is not available for download yet.`);
+  }
+}
+
+/** A registry file's text: inline for downloaded Pro items, else from the bundled registry. */
+const fileText = (file) => file.content ?? readFileSync(join(REGISTRY, file.name), 'utf8');
 
 function findItem(registry, name) {
   const item = registry.byName.get(name);
@@ -239,7 +293,7 @@ function writeItem(ctx, config, item, version, flags) {
   for (const file of item.files) {
     const target = itemTarget(config, item, file);
     const abs = join(ctx.root, target);
-    const next = readFileSync(join(REGISTRY, file.name), 'utf8');
+    const next = fileText(file);
     if (existsSync(abs)) {
       const current = readFileSync(abs, 'utf8');
       if (normalize(current) === normalize(next)) {
@@ -285,15 +339,14 @@ function resolveWithDeps(registry, names) {
   return order;
 }
 
-function add(names, flags) {
+async function add(names, flags) {
   if (!names.length) throw new CliError('Name at least one component, e.g. ochreui add progress-tracker. Run ochreui list to see them all.');
   const registry = loadRegistry();
+  await withPro(registry, names);
   const items = resolveWithDeps(registry, names);
   const ctx = context(flags);
   ctx.wasConfigured = !!ctx.config;
   for (const item of items) checkAngular(ctx.root, item);
-  const pro = items.find((i) => i.pro);
-  if (pro) throw new CliError(`${pro.title} is a Pro component. Pro installs open with the Pro release.`);
   const config = items.every((i) => i.type === 'skill') ? (ctx.config ?? freshConfig(ctx, flags)) : init(ctx, registry, flags);
   for (const item of items) if (item.name !== 'tokens') writeItem(ctx, config, item, registry.index.version, flags);
   if (!flags.dryRun) writeJson(ctx.configFile, config);
@@ -365,9 +418,10 @@ function printDiff(ops, context = 3) {
   });
 }
 
-function diff(names, flags) {
+async function diff(names, flags) {
   if (names.length !== 1) throw new CliError('Name one component, e.g. ochreui diff progress-tracker.');
   const registry = loadRegistry();
+  await withPro(registry, names);
   const item = findItem(registry, names[0]);
   const ctx = context(flags);
   if (!ctx.config?.installed?.[item.name]) throw new CliError(`${item.name} isn't installed here. Add it with ochreui add ${item.name}.`);
@@ -379,7 +433,7 @@ function diff(names, flags) {
       continue;
     }
     const mine = normalize(readFileSync(abs, 'utf8'));
-    const theirs = normalize(readFileSync(join(REGISTRY, file.name), 'utf8'));
+    const theirs = normalize(fileText(file));
     if (mine === theirs) {
       console.log(`${green('✓')} ${target} matches Ochre ${registry.index.version}`);
       continue;
@@ -389,7 +443,7 @@ function diff(names, flags) {
   }
 }
 
-function update(names, flags) {
+async function update(names, flags) {
   const registry = loadRegistry();
   const ctx = context(flags);
   if (!ctx.config) throw new CliError('Nothing to update: no ochre.json here. Start with ochreui add <component>.');
@@ -397,7 +451,18 @@ function update(names, flags) {
   const targets = names.length ? names : installed;
   const missing = targets.filter((n) => !installed.includes(n));
   if (missing.length) throw new CliError(`Not installed here: ${missing.join(', ')}.`);
-  for (const name of targets) writeItem(ctx, ctx.config, findItem(registry, name), registry.index.version, { ...flags, update: true });
+  const ready = [];
+  for (const name of targets) {
+    try {
+      await withPro(registry, [name]);
+      ready.push(name);
+    } catch (e) {
+      // When updating everything, a Pro item that can't be downloaded is skipped, not fatal.
+      if (names.length || !(e instanceof CliError)) throw e;
+      say(`${yellow('!')} Skipped ${name}: ${e.message}`, flags);
+    }
+  }
+  for (const name of ready) writeItem(ctx, ctx.config, findItem(registry, name), registry.index.version, { ...flags, update: true });
   if (!flags.dryRun) writeJson(ctx.configFile, ctx.config);
 }
 
@@ -405,7 +470,7 @@ try {
   const { command, names, flags } = parseArgs(process.argv.slice(2));
   switch (command) {
     case 'add':
-      add(names, flags);
+      await add(names, flags);
       break;
     case 'init': {
       const ctx = context(flags);
@@ -417,10 +482,10 @@ try {
       list();
       break;
     case 'diff':
-      diff(names, flags);
+      await diff(names, flags);
       break;
     case 'update':
-      update(names, flags);
+      await update(names, flags);
       break;
     case 'help':
       console.log(HELP);

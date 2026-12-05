@@ -1,14 +1,12 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Tree View, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
  * Needs ochre.css (the --ui-* tokens), which `npx ochreui init` adds once.
  *
  * <ui-tree-view aria-label="Project files" [items]="files" [(expanded)]="open" [(value)]="selectedId" (picked)="openFile($event.node)">
  *   <ng-template uiTreeIcon let-node let-open="open"><svg class="ui-icon" viewBox="0 0 16 16">…</svg></ng-template>
  * </ui-tree-view>
- * Folders and files, or any hierarchy, where one row is picked. Branches open with a height glide,
- * guides mark open branches, and the arrow keys, Home/End, Enter, Space, * and typeahead work as in a desktop tree.
+ * A hierarchy where one row is picked, with desktop-tree keyboard support (arrows, Home/End, Enter, Space, *, typeahead).
  * The picked id works with [(value)], signal forms, reactive forms and ngModel.
  *
  * Public styling hooks (set them on the element or any ancestor):
@@ -135,20 +133,20 @@ export class UiTreeIcon {
           [attr.aria-selected]="selected" [attr.aria-expanded]="node.children ? open : null" [attr.aria-disabled]="node.disabled || null"
           [attr.aria-labelledby]="n + 'l'" [attr.aria-describedby]="node.meta ? n + 'm' : null" [tabIndex]="node.id === stop() ? 0 : -1">
           <div class="row" [style.--_d]="depth - 1" (click)="pick(node)" (mousedown)="node.disabled && $event.preventDefault()" (pointerenter)="tip($event, node)"
-            style="display: flex; align-items: center; gap: var(--_g); box-sizing: border-box; block-size: var(--_h); padding-inline: var(--_x) var(--_p); border-radius: calc(var(--ui-radius-sm) + 2px * var(--_t)); background: var(--_s, var(--_v, #0000)); cursor: var(--_cur, pointer); user-select: none; -webkit-tap-highlight-color: transparent; scroll-margin-block: var(--ui-space-1-5); transition: background-color var(--_k)">
-            <span class="chev" aria-hidden="true" (click)="chevron($event, node)" style="color: var(--_c, var(--_f)); transition: color var(--_k)">
+            style="display: flex; align-items: center; gap: var(--_g); box-sizing: border-box; block-size: var(--_h); padding-inline: var(--_x) var(--_p); border-radius: calc(var(--ui-radius-sm) + 2px * var(--_t)); background: var(--_tsel, var(--_thov, #0000)); cursor: var(--_tcur, pointer); user-select: none; -webkit-tap-highlight-color: transparent; scroll-margin-block: var(--ui-space-1-5); transition: background-color var(--_k)">
+            <span class="chev" aria-hidden="true" (click)="chevron($event, node)" style="color: var(--_tfg, var(--_f)); transition: color var(--_k)">
               @if (node.children) {
-                <svg class="ui-icon" viewBox="0 0 16 16" style="inline-size: calc(var(--ui-icon-xs) + 2px * var(--_t)); stroke-width: 2; scale: var(--_r, 1) 1; rotate: calc(var(--_o, 0) * 90deg * var(--_r, 1)); transition: rotate calc(200ms * var(--ui-motion-scale)) var(--ui-ease-out)"><path d="M6 3.5 10.5 8 6 12.5" /></svg>
+                <svg class="ui-icon" viewBox="0 0 16 16" style="inline-size: calc(var(--ui-icon-xs) + 2px * var(--_t)); stroke-width: 2; scale: var(--_tdir, 1) 1; rotate: calc(var(--_topen, 0) * 90deg * var(--_tdir, 1)); transition: rotate calc(200ms * var(--ui-motion-scale)) var(--ui-ease-out)"><path d="M6 3.5 10.5 8 6 12.5" /></svg>
               }
             </span>
-            <span class="ico" aria-hidden="true" style="margin-inline-end: var(--ui-space-1); color: var(--_ic, var(--_n))">
+            <span class="ico" aria-hidden="true" style="margin-inline-end: var(--ui-space-1); color: var(--_tic, var(--_n))">
               @if (icon(); as t) {
                 <ng-container *ngTemplateOutlet="t.template; context: { $implicit: node, open, selected }" />
               } @else {
                 <svg class="ui-icon" viewBox="0 0 16 16"><path [attr.d]="node.children ? (open ? folderOpen : folder) : file" /></svg>
               }
             </span>
-            <span class="label" [id]="n + 'l'" style="flex: 1; min-inline-size: 0; font-weight: var(--_w, var(--ui-weight-regular))"><span dir="auto">{{ node.label }}</span></span>
+            <span class="label" [id]="n + 'l'" style="flex: 1; min-inline-size: 0; font-weight: var(--_tw, var(--ui-weight-regular))"><span dir="auto">{{ node.label }}</span></span>
             @if (node.meta) {
               <span class="meta" [id]="n + 'm'" dir="auto" style="flex: none; max-inline-size: 45%; margin-inline-start: var(--ui-space-2); color: var(--_mc, color-mix(in srgb, var(--ui-text-muted) 90%, transparent)); line-height: var(--ui-leading-xs); font-variant-numeric: tabular-nums">{{ node.meta }}</span>
             }
@@ -189,18 +187,18 @@ export class UiTreeIcon {
     }
     :host::before { content: 'x x x x x x x x' / ''; display: block; block-size: 0; overflow: hidden; font-size: 0; word-spacing: calc(360px / 7); }
     :host([aria-disabled]) { opacity: var(--ui-disabled-opacity); pointer-events: none; }
-    :host(:dir(rtl)) { --_r: -1; }
+    :host(:dir(rtl)) { --_tdir: -1; }
     .row, .empty { --_x: min(calc(var(--_p) + var(--_i) * var(--_d)), 45%); }
     @media (hover: hover) {
-      li:not([aria-disabled]) > .row:hover { --_c: var(--_n); --_v: var(--ui-tree-hover-bg, rgb(from var(--ui-text) r g b / calc(0.028 + 0.012 * var(--_t) + 0.017 * r / 255))); }
+      li:not([aria-disabled]) > .row:hover { --_tfg: var(--_n); --_thov: var(--ui-tree-hover-bg, rgb(from var(--ui-text) r g b / calc(0.028 + 0.012 * var(--_t) + 0.017 * r / 255))); }
     }
     [aria-selected='true'] > .row {
-      --_s: var(--ui-tree-selected-bg, rgb(from var(--ui-text) r g b / calc(0.059 + 0.033 * r / 255)));
-      --_ic: var(--ui-icon-active);
-      --_w: calc(var(--ui-weight-regular) + 100 * var(--_t));
+      --_tsel: var(--ui-tree-selected-bg, rgb(from var(--ui-text) r g b / calc(0.059 + 0.033 * r / 255)));
+      --_tic: var(--ui-icon-active);
+      --_tw: calc(var(--ui-weight-regular) + 100 * var(--_t));
     }
-    [aria-expanded='true'] > .row { --_o: 1; }
-    [aria-disabled] > .row { --_cur: not-allowed; opacity: var(--ui-disabled-opacity); }
+    [aria-expanded='true'] > .row { --_topen: 1; }
+    [aria-disabled] > .row { --_tcur: not-allowed; opacity: var(--ui-disabled-opacity); }
     li:focus-visible > .row { outline: var(--ui-focus-width) solid var(--ui-focus-ring); outline-offset: var(--ui-focus-offset-inset); }
     .chev, .ico { display: grid; place-items: center; flex: none; inline-size: var(--ui-icon-md); block-size: var(--ui-icon-md); }
     .ico ::ng-deep svg { inline-size: 100%; block-size: 100%; }
@@ -221,7 +219,7 @@ export class UiTreeIcon {
     @container (inline-size < 140px) { .meta { display: none; } }
     @media (pointer: coarse) { :host { --_i: var(--ui-tree-indent, calc(var(--ui-space-4) + 2px)); } }
     @media (forced-colors: active) {
-      [aria-selected='true'] > .row { forced-color-adjust: none; --_s: SelectedItem; --_c: SelectedItemText; --_ic: SelectedItemText; --_mc: SelectedItemText; color: SelectedItemText; }
+      [aria-selected='true'] > .row { forced-color-adjust: none; --_tsel: SelectedItem; --_tfg: SelectedItemText; --_tic: SelectedItemText; --_mc: SelectedItemText; color: SelectedItemText; }
       @media (hover: hover) { .row:hover { outline: 1px dashed CanvasText; outline-offset: -1px; } }
       [aria-disabled] > .row { color: GrayText; }
     }

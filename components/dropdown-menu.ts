@@ -1,9 +1,7 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Dropdown Menu, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
- * Needs ochre.css (the --ui-* tokens and the .ui-menu-* row classes), which `npx ochreui init` adds once,
- * and overlay.ts (`npx ochreui add overlay`), which places the menu, closes it and returns focus.
+ * Needs ochre.css (`npx ochreui init`) and overlay.ts (`npx ochreui add overlay`).
  *
  * <button uiButton [uiMenuTrigger]="actions">Actions</button>
  * <ui-menu #actions align="end">
@@ -12,9 +10,8 @@
  *   <ui-menu-separator />
  *   <button uiMenuItem danger (selected)="remove()">Delete</button>
  * </ui-menu>
- * Your own buttons and links are the rows, so click handlers, router links and icons stay yours.
- * Checkbox rows bind [(checked)], radio rows sit in a <ui-menu-group [(value)]>; both also take forms.
- * Arrow keys, Home/End, typeahead, submenus, Escape and Tab work as in a desktop menu.
+ * A desktop-style menu whose rows are your own buttons and links, with checkbox, radio and submenu rows.
+ * While open, the panel carries --ui-menu-trigger-w, its trigger's width.
  *
  * Public styling hooks (set them on the element or any ancestor):
  *   --ui-menu-bg          panel fill (default: the overlay surface, a step lighter in dark mode)
@@ -23,9 +20,6 @@
  *   --ui-menu-pad         space around the rows (default 4px; Classic 5px)
  *   --ui-menu-min-width   narrowest the panel gets (default 168px; Classic 180px)
  *   --ui-menu-max-width   widest the panel gets (default 320px)
- * With `fade`, each row fades its own wash in and out instead of one highlight gliding between rows;
- * the pointer only washes the row under it (focus stays put) and letters do not jump.
- * While open, the panel carries --ui-menu-trigger-w, its trigger's width.
  */
 import {
   Component,
@@ -353,6 +347,7 @@ export class UiMenuItemRadio extends MenuItem {
       --_t: var(--ui-look-tray, 0);
       --_p: var(--ui-menu-pad, calc(var(--ui-space-1) + 1px * var(--_t)));
       --_d: var(--ui-space-1);
+      --_y: 0;
       position: fixed;
       inset: auto;
       z-index: var(--ui-z-popover);
@@ -384,7 +379,7 @@ export class UiMenuItemRadio extends MenuItem {
     :host([data-side='top']) { --_y: var(--_d); }
     :host([data-side='bottom']) { --_y: calc(var(--_d) * -1); }
     :host([data-sub]) { --_y: 0px; margin-block-start: calc(var(--_p) * -1); transition-duration: calc(160ms * var(--ui-motion-scale)); }
-    :host([data-enter]) { opacity: 0; scale: 0.96; translate: 0 var(--_y, 0); transition: none; }
+    :host([data-enter]) { opacity: 0; scale: 0.96; translate: 0 var(--_y); transition: none; }
     :host([data-sub][data-enter]) { scale: 0.98; }
     :host([data-sub]:not([data-side='left'], [data-side='right'])) { margin-inline-start: var(--ui-space-2); }
     .list {

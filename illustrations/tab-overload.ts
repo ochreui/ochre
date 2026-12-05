@@ -1,23 +1,17 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Tab Overload, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
  * Needs ochre.css (the --ui-* tokens), which `npx ochreui init` adds once.
  *
  * <ui-tab-overload />
- * A small card illustration: three browser windows stacked in a rising staircase, full of grey
- * placeholder blocks that pulse softly. The front window is lit (coloured dots, a warm glow on its
- * top-left edge); hovering a window behind moves the light to it. The scene fades out on the right
- * and bottom so it melts into the card. It scales with its width (3:2, up to 560px).
- * Screen readers hear one image with `label`. The pulse pauses while the picture is off-screen or in a
- * hidden tab and carries on from where it stopped. With reduced motion (or --ui-motion-scale: 0, even set
- * later) it is still and hover is instant.
+ * A card illustration of three stacked browser windows with softly pulsing placeholder blocks; hovering a
+ * window lights it. Screen readers hear one image with `label`. Still under reduced motion.
  *
  * Public styling hooks (set them on the element or any ancestor):
  *   --ui-tab-overload-bar     title bar (default: the subtle background, a near-black in dark mode)
  *   --ui-tab-overload-panel   page inside each window (default: the surface)
  *   --ui-tab-overload-edge    window and page outlines (default: the hairline)
- *   --ui-tab-overload-dot     grey title-bar dots (default: the text colour at 20%)
+ *   --ui-tab-overload-dot     grey title-bar dots (default: the text color at 20%)
  *   --ui-tab-overload-block   placeholder blocks (default: the placeholder background)
  *   --ui-tab-overload-pulse   the darker end of the pulse (default: the block a step darker)
  */

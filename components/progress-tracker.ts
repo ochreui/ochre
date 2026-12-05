@@ -1,13 +1,10 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Progress Tracker, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
- * Needs ochre.css (the --ui-* tokens and the ui-rise / ui-fade-in keyframes), which `npx ochreui init` adds once.
+ * Needs ochre.css (tokens and the ui-rise / ui-fade-in keyframes), added once by `npx ochreui init`.
  *
  * <ui-progress-tracker title="Set up your workspace" [(steps)]="steps" />
  * An onboarding checklist: a title, a "done/total" count, a thin bar and one checkbox row per step.
- * Ticking a step pops its dot, draws the tick, strikes the label, fills the bar and rolls the count.
- * `autoPlay` ticks the open steps one by one, holds, and starts over; any click, key or focus inside stops it.
  * Icons go in an `<ng-template uiProgressStepIcon let-step>`, shown between the dot and the label.
  *
  * Public styling hooks (set them on the element or any ancestor):
@@ -215,7 +212,7 @@ export class UiProgressTracker {
   readonly title = input('Getting started');
   /** The heading level of the title. */
   readonly level = input(3, { transform: numberAttribute });
-  /** Ticks the open steps one by one, holds when all are done, then goes back to the starting state. Waits while off-screen or in a hidden tab. A click, a key or focus inside stops it. */
+  /** Ticks the open steps one by one, holds, then starts over. A click, a key or focus inside stops it. */
   readonly autoPlay = input(false, { transform: booleanAttribute });
   /** The pause between two automatic ticks, in ms. The hold at the end lasts two of them. */
   readonly interval = input(2200, { transform: numberAttribute });

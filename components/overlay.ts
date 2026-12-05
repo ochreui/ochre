@@ -1,16 +1,12 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Overlay layer, from Ochre (https://ochreui.dev).
- * The shared base of Ochre's floating components: popover, dropdown menu, select, the date, time and color
- * pickers, hover card and dialog. The CLI adds it next to them as overlay.ts and they import it from './overlay'.
- * It is yours like the rest: a change here reaches every overlay. No styles and no dependencies.
+ * Shared base of the floating components (popover, menus, select, pickers, hover card, dialog), which import
+ * it from './overlay'. A change here reaches every overlay. No styles and no dependencies.
  *
- * - placeOverlay(): where a layer goes. Flips, caps its height, switches its alignment, stays 8px inside.
- * - overlayStack(): one stack per document (Symbol.for, so copies in other files share it): one set of listeners
- *   for presses outside, Escape and Tab-out, innermost layer first. They go on with the first open layer and
- *   come off with the last.
- * - OverlayRef: the top layer, enter motion, following on scroll and resize, hiding while the anchor
- *   is out of view, focus on open and focus return on close. Create it in the browser only.
+ * - placeOverlay(): where a layer goes; flips, caps its height, switches alignment, stays 8px inside.
+ * - overlayStack(): one stack per document handling outside presses, Escape and Tab-out, innermost first.
+ * - OverlayRef: top layer, enter motion, follows scroll and resize, focus on open and return on close. Browser only.
  * Hosts carry popover="manual" and these styles: position: fixed; inset: auto; margin: 0; z-index: var(--ui-z-popover);
  * and :host(:not([data-open])) { display: none !important } for engines without the Popover API.
  */

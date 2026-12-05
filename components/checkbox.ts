@@ -1,18 +1,16 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Checkbox, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
  * Needs ochre.css (the --ui-* tokens and shared keyframes), which `npx ochreui init` adds once.
  *
  * <ui-checkbox label="Mentions" description="…" [error]="…"><input type="checkbox" uiCheckbox [formField]="form.mentions" /></ui-checkbox>
- * Your own checkbox goes inside, so signal forms, reactive forms, ngModel, reset and native submission all work on it.
- * The look follows its checked, indeterminate and disabled state, with no code in between.
+ * Your own checkbox goes inside, so Angular forms, reset and native submission all work on it.
  *
  * Public styling hooks (set them on the element or any ancestor):
- *   --ui-checkbox-edge        unchecked edge (default: the strong border, or the input border under prefers-contrast: more; var(--ui-border-input) gives 3:1)
+ *   --ui-checkbox-edge        unchecked edge (default: the strong border; var(--ui-border-input) gives 3:1)
  *   --ui-checkbox-edge-hover  unchecked edge on hover (default: a step darker)
  *   --ui-checkbox-fill        checked and indeterminate fill (default: ink)
- *   --ui-checkbox-check       the check and the dash (default: the text colour on ink)
+ *   --ui-checkbox-check       the check and the dash (default: the text color on ink)
  *   --ui-checkbox-radius      box corners (default 4.5px; Classic 5px)
  */
 import {
@@ -84,7 +82,7 @@ export class UiCheckboxInput {
       <span class="ctl" style="position: relative; display: grid; place-items: center; block-size: var(--_lh)">
         <ng-content select="input" />
         <span class="box" aria-hidden="true" [attr.data-nudge]="nudge() || null" (animationend)="nudge.set(false)" (animationcancel)="nudge.set(false)">
-          <svg viewBox="0 0 16 16" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; inset: 50% auto auto 50%; translate: -50% -50%; inline-size: var(--_g, var(--ui-space-4)); block-size: var(--_g, var(--ui-space-4)); stroke: var(--ui-checkbox-check, var(--ui-text-on-neutral))">
+          <svg viewBox="0 0 16 16" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; inset: 50% auto auto 50%; translate: -50% -50%; inline-size: var(--_g); block-size: var(--_g); stroke: var(--ui-checkbox-check, var(--ui-text-on-neutral))">
             <path class="tick" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" opacity="0" d="M4.6 8.4l2.3 2.3 4.5-5.2" />
             <path pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" opacity="0" d="M8 8h3" />
             <path pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" opacity="0" d="M8 8H5" />
@@ -110,6 +108,9 @@ export class UiCheckboxInput {
       --_bg: var(--ui-bg-surface);
       --_x: var(--ui-space-2-5);
       --_d: color-mix(in srgb, var(--ui-gray-1000) 6%, transparent);
+      --_cb: var(--ui-bg-surface);
+      --_g: var(--ui-space-4);
+      --_l: 0 0 transparent;
       display: flex;
       flex-direction: column;
       gap: var(--ui-space-1);
@@ -147,8 +148,8 @@ export class UiCheckboxInput {
       inline-size: auto;
       padding: calc(var(--ui-space-2-5) + 2px * var(--_t)) calc(var(--ui-space-3) + 2px * var(--_t));
       border-radius: calc(var(--ui-radius-md) + 4px * var(--_t));
-      background: var(--_cb, var(--ui-bg-surface));
-      box-shadow: 0 0 0 calc(0.5px + 0.5px * var(--_t)) var(--_ce, var(--ui-hairline)), 0 1px 2px var(--_d), var(--_l, 0 0 transparent);
+      background: var(--_cb);
+      box-shadow: 0 0 0 calc(0.5px + 0.5px * var(--_t)) var(--_ce, var(--ui-hairline)), 0 1px 2px var(--_d), var(--_l);
       transition: var(--ui-duration-3) var(--ui-ease-out);
     }
     @media (pointer: coarse) {

@@ -1,14 +1,12 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Shimmer Loader, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
- * Needs ochre.css (the --ui-* tokens), which `npx ochreui init` adds once.
+ * Needs ochre.css (`npx ochreui init`).
  *
  * <div aria-busy="true"><span uiShimmerBlock circle [width]="36"></span><span uiShimmerBlock [width]="120" [height]="10"></span></div>
  * <p uiShimmerText>Generating summary…</p>
- * Blocks are gray placeholders on your own elements. Their light is pinned to the viewport, so one wide band
- * sweeps across every block on the page at once. Shimmer text keeps your real text and runs a band through it.
- * Both pause off-screen and in hidden tabs, and stand still with reduced motion or --ui-motion-scale: 0.
+ * Blocks are gray placeholders on your own elements, swept by one band of light across the page.
+ * Shimmer text keeps your real text and runs a band through it. Still with reduced motion.
  *
  * Public styling hooks (set them on the element or any ancestor):
  *   --ui-shimmer-loader-bg      block fill        (default: a step from the surface, about 1.18:1)

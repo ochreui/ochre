@@ -1,15 +1,14 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Segmented Control, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
- * Needs ochre.css (the --ui-* tokens and the .ui-icon and .ui-badge classes), which `npx ochreui init` adds once.
+ * Needs ochre.css (the --ui-* tokens, .ui-icon and .ui-badge), which `npx ochreui init` adds once.
  *
  * <ui-segmented-control aria-label="Layout" [(value)]="layout">
  *   <button uiSegment value="list">List</button>
  *   <button uiSegment value="board">Board <span uiSegmentCount>3</span></button>
  * </ui-segmented-control>
- * Two to six options, one picked. One indicator glides to the picked option, its leading edge a little ahead,
- * and can be dragged along the row. Works with [(value)], signal forms, reactive forms and ngModel.
+ * Two to six options, one picked, with a gliding indicator you can also drag.
+ * Works with [(value)], signal forms, reactive forms and ngModel.
  *
  * Public styling hooks (set them on the element or any ancestor):
  *   --ui-segmented-track   tray track (default: ink at 6% over the page)
@@ -23,6 +22,7 @@ import {
   DestroyRef,
   Directive,
   ElementRef,
+  OnInit,
   afterNextRender,
   afterRenderEffect,
   booleanAttribute,
@@ -50,7 +50,7 @@ export type SegmentedKind = 'radio' | 'tabs';
   host: {
     type: 'button',
     style:
-      'position: relative; display: inline-flex; flex: none; align-items: center; justify-content: center; gap: var(--ui-space-1-5); box-sizing: border-box; block-size: max(var(--_oh, var(--_H)), var(--_min, 0px)); margin: 0; padding: 0 var(--_px, calc(var(--_sp) + 2px * var(--_t))); border: 0; border-radius: var(--_rad); font: inherit; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color var(--ui-duration-1), background-color var(--ui-duration-1)',
+      'position: relative; display: inline-flex; flex: none; align-items: center; justify-content: center; gap: var(--ui-space-1-5); box-sizing: border-box; block-size: max(var(--_oh), var(--_min)); margin: 0; padding: 0 var(--_px); border: 0; border-radius: var(--_rad); font: inherit; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color var(--ui-duration-1), background-color var(--ui-duration-1)',
     '[attr.role]': 'group.kind() === "tabs" ? "tab" : "radio"',
     '[attr.aria-checked]': 'group.kind() === "radio" ? active() : null',
     '[attr.aria-selected]': 'group.kind() === "tabs" ? active() : null',
@@ -59,14 +59,20 @@ export type SegmentedKind = 'radio' | 'tabs';
     '[disabled]': 'off()',
   },
 })
-export class UiSegment<T = string> {
+export class UiSegment<T = string> implements OnInit {
   readonly value = input.required<T>();
   readonly disabled = input(false, { transform: booleanAttribute });
+  /** False until the inputs are in: `@for` sets each option's value after the previous option has rendered. */
+  readonly ready = signal(false);
 
   readonly el = inject<ElementRef<HTMLButtonElement>>(ElementRef).nativeElement;
   protected readonly group = inject<UiSegmentedControl<T>>(forwardRef(() => UiSegmentedControl));
   readonly active = computed(() => Object.is(this.group.current(), this.value()));
   readonly off = computed(() => this.disabled() || this.group.off());
+
+  ngOnInit() {
+    this.ready.set(true);
+  }
 }
 
 /** A small count after the label: `<span uiSegmentCount>3</span>`. It is part of the option's name. */
@@ -124,6 +130,7 @@ const SIZES: Record<SegmentedSize, Record<string, string>> = {
       --_lead: calc((150ms + 120ms * var(--_t)) * var(--ui-motion-scale));
       --_trail: calc((220ms + 180ms * var(--_t)) * var(--ui-motion-scale));
       --_wash: color-mix(in srgb, var(--ui-text) calc(5% - 5% * var(--_t)), transparent);
+      --_p: 0; --_g: 0; --_bg: none; --_base: none; --_fl: 0px; --_fr: 0px; --_rd: flex; --_it: 0; --_ih: auto; --_im: 0; --_ir: var(--_rad); --_is: none; --_ib: none; --_oh: var(--_H); --_min: 0px; --_px: calc(var(--_sp) + 2px * var(--_t)); --_dl: var(--ui-duration-3); --_dr: var(--ui-duration-3); --_fo: var(--ui-focus-offset-inset); --_do: var(--ui-disabled-opacity);
       display: block;
       inline-size: fit-content;
       min-inline-size: 0;
@@ -134,7 +141,7 @@ const SIZES: Record<SegmentedSize, Record<string, string>> = {
     .row { grid-auto-flow: column; grid-auto-columns: 1fr; }
     :host([aria-disabled]) { opacity: var(--ui-disabled-opacity); }
     .ind[data-ready] {
-      transition: left var(--_dl, var(--ui-duration-3)) var(--ui-ease-out), right var(--_dr, var(--ui-duration-3)) var(--ui-ease-out),
+      transition: left var(--_dl) var(--ui-ease-out), right var(--_dr) var(--ui-ease-out),
         scale var(--ui-duration-1), opacity var(--ui-duration-1);
     }
     .ind[data-dir='r'] { --_dl: var(--_trail); --_dr: var(--_lead); }
@@ -171,8 +178,8 @@ const SIZES: Record<SegmentedSize, Record<string, string>> = {
     :host([data-variant='buttons']) ::ng-deep [uiSegment] { box-shadow: inset 0 0 0 0.5px var(--ui-hairline); }
     :host ::ng-deep [data-active] { color: var(--ui-text); }
     :host ::ng-deep .ui-seg-n { background: color-mix(in srgb, var(--ui-text) 6%, transparent); }
-    :host ::ng-deep :focus-visible { outline: var(--ui-focus-width) solid var(--ui-focus-ring); outline-offset: var(--_fo, var(--ui-focus-offset-inset)); }
-    :host ::ng-deep :disabled { opacity: var(--_do, var(--ui-disabled-opacity)); cursor: not-allowed; }
+    :host ::ng-deep :focus-visible { outline: var(--ui-focus-width) solid var(--ui-focus-ring); outline-offset: var(--_fo); }
+    :host ::ng-deep :disabled { opacity: var(--_do); cursor: not-allowed; }
     :host([aria-disabled]) { --_do: 1; }
     @media (hover: hover) {
       :host ::ng-deep [uiSegment]:not(:disabled, [data-active]):hover { color: var(--ui-text); background: var(--_wash); }
@@ -209,11 +216,12 @@ export class UiSegmentedControl<T = string> implements ControlValueAccessor, For
 
   protected readonly sizes = SIZES;
   protected readonly scStyle =
-    'display: flex; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; touch-action: pan-x; padding: var(--_p, 0); border-radius: calc(var(--ui-radius-md) + 3px * var(--_t)); background: var(--_bg, none); box-shadow: var(--_base, none); mask: linear-gradient(to right, #0000, #000 var(--_fl, 0px), #000 calc(100% - var(--_fr, 0px)), #0000)';
-  protected readonly rowStyle = 'position: relative; display: var(--_rd, flex); flex: none; gap: var(--_g, 0); min-inline-size: 100%; user-select: none';
+    'display: flex; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; touch-action: pan-x; padding: var(--_p); border-radius: calc(var(--ui-radius-md) + 3px * var(--_t)); background: var(--_bg); box-shadow: var(--_base); mask: linear-gradient(to right, #0000, #000 var(--_fl), #000 calc(100% - var(--_fr)), #0000)';
+  protected readonly rowStyle = 'position: relative; display: var(--_rd); flex: none; gap: var(--_g); min-inline-size: 100%; user-select: none';
   protected readonly indStyle =
-    'position: absolute; inset-block: var(--_it, 0) 0; block-size: var(--_ih, auto); margin-inline: var(--_im, 0); border-radius: var(--_ir, var(--_rad)); background: var(--_ib); box-shadow: var(--_is, none); pointer-events: none';
-  protected readonly segments = contentChildren<UiSegment<T>>(UiSegment, { descendants: true });
+    'position: absolute; inset-block: var(--_it) 0; block-size: var(--_ih); margin-inline: var(--_im); border-radius: var(--_ir); background: var(--_ib); box-shadow: var(--_is); pointer-events: none';
+  private readonly options = contentChildren<UiSegment<T>>(UiSegment, { descendants: true });
+  protected readonly segments = computed(() => this.options().filter((s) => s.ready()));
   protected readonly pressed = signal(false);
   private readonly preview = signal<UiSegment<T> | null>(null);
   private readonly formDisabled = signal(false);
@@ -284,11 +292,12 @@ export class UiSegmentedControl<T = string> implements ControlValueAccessor, For
       return;
     }
     const r = seg.getBoundingClientRect();
-    const left = r.left - row.left;
+    const k = this.row().nativeElement.offsetWidth / row.width || 1;
+    const left = (r.left - row.left) * k;
     if (this.lastLeft !== undefined && Math.abs(left - this.lastLeft) > 0.5) ind.dataset['dir'] = left > this.lastLeft ? 'r' : 'l';
     this.lastLeft = left;
     ind.style.left = `${left}px`;
-    ind.style.right = `${row.right - r.right}px`;
+    ind.style.right = `${(row.right - r.right) * k}px`;
     ind.style.opacity = '';
     if (!ind.hasAttribute('data-ready')) {
       this.reveal(seg, true);
@@ -317,7 +326,7 @@ export class UiSegmentedControl<T = string> implements ControlValueAccessor, For
     const d = a.left < b.left + pad ? a.left - b.left - pad : a.right > b.right - pad ? a.right - b.right + pad : 0;
     const view = this.doc.defaultView;
     const still = now || view?.matchMedia?.('(prefers-reduced-motion: reduce)').matches || parseFloat(view?.getComputedStyle(sc).getPropertyValue('--ui-motion-scale') ?? '') === 0;
-    if (d) sc.scrollBy({ left: d, behavior: still ? 'instant' : 'smooth' });
+    if (d) sc.scrollBy({ left: (d * sc.offsetWidth) / b.width || d, behavior: still ? 'instant' : 'smooth' });
   }
 
   private select(seg: UiSegment<T>, focus = false) {

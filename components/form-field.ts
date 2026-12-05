@@ -1,18 +1,15 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Form Field, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
  * Needs ochre.css (the --ui-* tokens and the .ui-icon and .ui-sr classes), which `npx ochreui init` adds once.
  *
  * <ui-form-field label="Region" hint="Where the runs execute."><select uiFieldControl [formField]="form.region">…</select></ui-form-field>
- * The label, a required mark or "Optional", and one line under the control for the hint, the error or a count,
- * for any control that has none of its own: a native select, a date input, a segmented control, a rating.
- * Your control stays yours, so signal forms, reactive forms and ngModel bind it as usual. Native inputs,
- * selects and textareas get the Text Field look; anything else is left as it is and named with aria-labelledby.
+ * Label, required mark or "Optional", and a hint, error or count line for any control without its own.
+ * Native inputs, selects and textareas get the Text Field look; others are named with aria-labelledby.
  *
  * Public styling hooks (set them on the element or any ancestor):
  *   --ui-form-field-gap          space between the label, the control and the line under it (default 6px; Classic 7px)
- *   --ui-form-field-required     colour of the required mark (default: muted text)
+ *   --ui-form-field-required     color of the required mark (default: muted text)
  *   --ui-text-field-edge         resting edge of native controls, shared with Text Field
  *   --ui-text-field-edge-hover   edge on hover
  *   --ui-text-field-edge-focus   edge while focused (default: the input border, 3:1 or more)

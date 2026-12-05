@@ -1,14 +1,12 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Popover, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
- * Needs ochre.css (the --ui-* tokens), which `npx ochreui init` adds once,
- * and overlay.ts (`npx ochreui add overlay`), which places the card, closes it and returns focus.
+ * Needs ochre.css (`npx ochreui init`) and overlay.ts (`npx ochreui add overlay`).
  *
  * <button uiButton [uiPopoverTrigger]="pop">Share</button>
  * <ui-popover #pop [(open)]="sharing" title="Share the report" description="…"> your form </ui-popover>
- * A small card in the top layer, attached to its trigger. It flips and shortens to stay on screen, follows on
- * scroll, closes on a press outside, Escape or Tab, and gives focus back to the trigger.
+ * A small card attached to its trigger. It stays on screen, closes on a press outside, Escape or Tab,
+ * and gives focus back to the trigger.
  *
  * Public styling hooks (set them on the element or any ancestor):
  *   --ui-popover-bg        fill (default: the overlay surface, a step lighter in dark mode)
@@ -90,6 +88,8 @@ export class UiPopoverContent {
     :host {
       --_t: var(--ui-look-tray, 0);
       --_d: var(--ui-popover-drift, 4px);
+      --_x: 0;
+      --_y: 0;
       position: fixed;
       inset: auto;
       z-index: var(--ui-z-popover);
@@ -117,7 +117,7 @@ export class UiPopoverContent {
     :host([data-side='bottom']) { --_y: calc(var(--_d) * -1); }
     :host([data-side='left']) { --_x: var(--_d); }
     :host([data-side='right']) { --_x: calc(var(--_d) * -1); }
-    :host([data-enter]) { opacity: 0; scale: var(--ui-popover-from, 0.96); translate: var(--_x, 0) var(--_y, 0); transition: none; }
+    :host([data-enter]) { opacity: 0; scale: var(--ui-popover-from, 0.96); translate: var(--_x) var(--_y); transition: none; }
     :host([data-unstyled]) { padding: 0; border-radius: 0; background: none; box-shadow: none; color: inherit; font: inherit; }
     .head { display: grid; gap: var(--ui-space-0-5); margin-block-end: calc(var(--ui-space-3) + 2px * var(--_t)); }
     p { margin: 0; overflow-wrap: anywhere; }

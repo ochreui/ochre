@@ -1,15 +1,13 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Tool Call Card, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
- * Needs ochre.css (the --ui-* tokens and shared classes), which `npx ochreui init` adds once.
+ * Needs ochre.css (`npx ochreui init`).
  *
  * <ui-tool-call-group>
  *   <ui-tool-call-card name="search_docs" icon="search" status="success" summary="Searched the docs" [args]="{ q: 'sso' }" [result]="hits" />
  * </ui-tool-call-group>
- * One line per agent tool call: icon, name, summary, a live timer and the status. The header folds open to the
- * arguments and the result as highlighted JSON, each with a copy button. A failed call opens itself and can offer Retry.
- * The group sums up every call of one assistant turn and folds too.
+ * One line per agent tool call: icon, name, summary, live timer and status. It folds open to the arguments
+ * and result as highlighted JSON. The group sums up every call of one assistant turn and folds too.
  *
  * Public styling hooks (set them on the element or any ancestor):
  *   --ui-tool-call-radius        card corners (default 10px; Classic 12px)
@@ -272,7 +270,7 @@ class ToolCallSection {
     <span class="ui-sr" role="status" aria-live="polite">{{ live() }}</span>
     <div class="q">
       <button #head type="button" class="head" [attr.aria-expanded]="open()" [attr.aria-controls]="uid" (click)="toggle()"
-        style="display: flex; align-items: center; gap: var(--_g, 10px); box-sizing: border-box; inline-size: 100%; min-block-size: var(--_hh, 44px); margin: 0; padding: calc(8px * var(--_t)) calc(var(--_px, 14px) * var(--_f) + 10px * var(--_t)) calc(8px * var(--_t)) calc(var(--_px, 14px) * var(--_f) + 9px * var(--_t)); border: 0; color: inherit; font: inherit; text-align: start; cursor: pointer; -webkit-tap-highlight-color: transparent">
+        style="display: flex; align-items: center; gap: var(--_g); box-sizing: border-box; inline-size: 100%; min-block-size: var(--_hh); margin: 0; padding: calc(8px * var(--_t)) calc(var(--_px) * var(--_f) + 10px * var(--_t)) calc(8px * var(--_t)) calc(var(--_px) * var(--_f) + 9px * var(--_t)); border: 0; color: inherit; font: inherit; text-align: start; cursor: pointer; -webkit-tap-highlight-color: transparent">
         <span aria-hidden="true" style="display: grid; place-items: center; flex: none; inline-size: calc(16px + 10px * var(--_t)); aspect-ratio: 1; border-radius: 7px; background: color-mix(in srgb, var(--ui-bg-subtle) calc(100% * var(--_t)), transparent); box-shadow: inset 0 0 0 calc(1px * var(--_t)) var(--ui-hairline); color: color-mix(in srgb, var(--ui-text) calc(45% + 55% * var(--_t)), var(--ui-text-muted))">
           <svg viewBox="0 0 24 24" [style]="svg + '; inline-size: calc(16px - 2px * var(--_t)); stroke-width: 2.1'"><path [attr.d]="iconPath()" /></svg>
         </span>
@@ -305,7 +303,7 @@ class ToolCallSection {
       </button>
       <div class="body" [id]="uid" [attr.inert]="open() ? null : ''">
         <div style="overflow: hidden; min-block-size: 0">
-          <div class="pad" style="display: grid; gap: calc(14px - 2px * var(--_t)); padding: 12px calc(var(--_px, 14px) * var(--_f) + 12px * var(--_t)) calc(14px - 2px * var(--_t)); border-block-start: 1px solid var(--_e)">
+          <div class="pad" style="display: grid; gap: calc(14px - 2px * var(--_t)); padding: 12px calc(var(--_px) * var(--_f) + 12px * var(--_t)) calc(14px - 2px * var(--_t)); border-block-start: 1px solid var(--_e)">
             @if (status() === 'error' && (error() || retryable())) {
               <div class="err" style="display: flex; align-items: center; gap: 8px; padding: calc(8px + 1px * var(--_t)) calc(8px + 2px * var(--_t)) calc(8px + 1px * var(--_t)) calc(12px - 1px * var(--_t)); border-radius: 8px; background: color-mix(in srgb, var(--ui-hue-red) calc(5% + 3% * var(--_t)), var(--ui-bg-surface)); box-shadow: inset 0 0 0 calc(.5px + .5px * var(--_t)) color-mix(in srgb, var(--ui-hue-red) 22%, transparent); color: var(--_red); font-size: calc(13px + .5px * var(--_t)); line-height: calc(20px - 1.15px * var(--_t))">
                 <svg viewBox="0 0 16 16" aria-hidden="true" [style]="svg + '; align-self: flex-start; inline-size: calc(16px - 2px * var(--_t)); margin-block-start: calc(6px - 2px * var(--_t)); stroke-width: 2'"><circle cx="8" cy="8" r="7" [style]="disc" /><path [attr.d]="alert" [style]="glyph" /></svg>
@@ -330,7 +328,7 @@ class ToolCallSection {
     </div>
   `,
   styles: `
-    :host { display: block; background: var(--ui-bg-surface); box-shadow: 0 0 0 calc(.5px * var(--_f)) var(--_e), 0 calc(1px * var(--_f)) 1px calc(-1px * var(--_f)) var(--_sh), 0 1px 2px var(--_sh); }
+    :host { --_g: 10px; --_hh: 44px; --_px: 14px; display: block; background: var(--ui-bg-surface); box-shadow: 0 0 0 calc(.5px * var(--_f)) var(--_e), 0 calc(1px * var(--_f)) 1px calc(-1px * var(--_f)) var(--_sh), 0 1px 2px var(--_sh); }
     :host::before { content: 'x x x x x x x x' / ''; display: block; block-size: 0; overflow: hidden; font-size: 0; word-spacing: calc(460px / 7); }
     .q { container-type: inline-size; }
     :host::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 calc(1px * var(--_t)) var(--_e); pointer-events: none; }

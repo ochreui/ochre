@@ -1,17 +1,14 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Logo Marquee, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
- * Needs ochre.css (the --ui-* tokens and the .ui-sr class), which `npx ochreui init` adds once.
+ * Needs ochre.css (tokens and the .ui-sr class), added once by `npx ochreui init`.
  *
  * <ui-logo-marquee [rows]="2" labels="beside" label="Companies that use the product">
  *   <ng-template uiLogo name="Fernway" color="var(--ui-hue-green)"><svg viewBox="0 0 24 24" fill="currentColor">…</svg></ng-template>
  *   <ng-template uiLogo name="Tessel" src="/logos/tessel.svg" href="/customers/tessel" />
  * </ui-logo-marquee>
- * An endless strip of logos at a steady pace. It eases to a stop while hovered or focused, can be dragged
- * or swiped with inertia, and lifts the hovered logo to its colour. A tap on a touch screen pauses it until
- * the next tap. It only runs while on screen, and stands still as a centred list under reduced motion
- * or --ui-motion-scale: 0.
+ * An endless strip of logos that stops on hover or focus, can be dragged, and lifts the hovered logo to its
+ * colour. Under reduced motion it is a still, centred list.
  *
  * Public styling hooks (set them on the element or any ancestor):
  *   --ui-logo-marquee-ink    marks and names at rest (default: the muted text colour)
@@ -140,6 +137,7 @@ const DOWN = 0.33;
       --_p: var(--ui-space-2);
       --_r: var(--ui-space-1-5);
       --_d: 240ms;
+      --_o: var(--ui-focus-offset-inset);
       --_f: var(--ui-logo-marquee-fade, min(20%, 168px));
       box-sizing: border-box;
       display: grid;
@@ -149,7 +147,7 @@ const DOWN = 0.33;
       outline: 0;
     }
     :host(:not([role])) { display: none; }
-    :host(:focus-visible), .logo:focus-visible { outline: var(--ui-focus-width) solid var(--ui-focus-ring); outline-offset: var(--_o, var(--ui-focus-offset-inset)); }
+    :host(:focus-visible), .logo:focus-visible { outline: var(--ui-focus-width) solid var(--ui-focus-ring); outline-offset: var(--_o); }
     @container ui-logo-marquee (width <= 520px) {
       .row, .static { --_s: calc(var(--ui-space-5) + 2px * var(--_t)); --_g: calc(var(--_gap) * 0.62); }
     }
@@ -330,12 +328,14 @@ export class UiLogoMarquee {
     const probe = this.doc.createElement('div');
     probe.style.cssText = 'inline-size: var(--_f); block-size: 0';
     row.append(probe);
-    const fade = probe.getBoundingClientRect().width + 8;
+    const k = row.offsetWidth / box.width || 1;
+    const fade = probe.getBoundingClientRect().width * k + 8;
     probe.remove();
     const coast = this.state[i].v * DOWN;
-    const left = r.left + coast;
-    const right = r.right + coast;
-    const delta = left < box.left + fade ? box.left + fade - left : right > box.right - fade ? box.right - fade - right : 0;
+    const left = (r.left - box.left) * k + coast;
+    const right = (r.right - box.left) * k + coast;
+    const end = box.width * k;
+    const delta = left < fade ? fade - left : right > end - fade ? end - fade - right : 0;
     if (delta) this.impulse(this.state[i], delta / 0.13, 0.13, 0);
   }
 
@@ -415,8 +415,8 @@ export class UiLogoMarquee {
     const els = this.rowEls();
     let need = 3;
     els.forEach(({ nativeElement: row }, i) => {
-      const real = row.firstElementChild?.children[1];
-      const set = real?.getBoundingClientRect().width ?? 0;
+      const real = row.firstElementChild?.children[1] as HTMLElement | undefined;
+      const set = real ? parseFloat(this.doc.defaultView?.getComputedStyle(real).width ?? '') || real.offsetWidth : 0;
       if (!set) return;
       const r = (this.state[i] ??= { x: 0, v: 0, fv: 0, tau: 0.65, lin: 0, set: 0 });
       if (!r.set) {

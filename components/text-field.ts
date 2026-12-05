@@ -1,18 +1,16 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Text Field, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
- * Needs ochre.css (the --ui-* tokens and shared keyframes), which `npx ochreui init` adds once.
+ * Needs ochre.css (tokens and shared keyframes), added once by `npx ochreui init`.
  *
  * <ui-text-field label="Name" hint="…" [error]="…"><input uiInput [formField]="form.name" /></ui-text-field>
- * Your own <input> goes inside, so signal forms, reactive forms, ngModel, autofill and password managers
- * all work on it directly. The field adds the label, hint or error, prefix and suffix, and the clear,
- * show-password and copy buttons.
+ * Your own <input> goes inside, so every kind of form, autofill and password managers work on it directly.
+ * The field adds the label, hint or error, prefix and suffix, and the clear, show-password and copy buttons.
  *
  * Public styling hooks (set them on the element or any ancestor):
  *   --ui-text-field-edge         resting edge (default: the hairline)
  *   --ui-text-field-edge-hover   edge on hover
- *   --ui-text-field-edge-focus   edge while focused (default: the input border, 3:1 or more)
+ *   --ui-text-field-edge-focus   edge while focused (default: the input border)
  *   --ui-text-field-radius       corners (default 7px; Classic 10px)
  */
 import {

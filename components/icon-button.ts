@@ -1,12 +1,10 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Icon Button, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
- * Needs ochre.css (the --ui-* tokens), which `npx ochreui init` adds once.
+ * Needs ochre.css (`npx ochreui init`).
  *
- * <button uiIconButton label="…"> is a square native button holding one icon (<svg uiIconButtonIcon>).
- * The label is its accessible name and its tooltip. Bind [(pressed)] to make it a toggle.
- * On touch screens an invisible ring around it takes the tap; the look stays the same.
+ * <button uiIconButton label="…"><svg uiIconButtonIcon …/></button>
+ * A square native button holding one icon. The label is its accessible name and tooltip; bind [(pressed)] for a toggle.
  *
  * Public styling hooks (set them on the element or any ancestor):
  *   --ui-icon-button-press   scale while held (default 0.94; Classic 0.95)
@@ -39,6 +37,11 @@ export type IconButtonSize = 'sm' | 'md';
       --_b0: transparent;
       --_b1: color-mix(in srgb, var(--ui-text) 5%, transparent);
       --_on: color-mix(in srgb, var(--ui-text) 8%, transparent);
+      --_f: var(--_f0);
+      --_b: var(--_b0);
+      --_edge: transparent;
+      --_img: none;
+      --_sh: none;
       position: relative;
       display: inline-grid;
       place-items: center;
@@ -48,11 +51,11 @@ export type IconButtonSize = 'sm' | 'md';
       block-size: var(--_s);
       margin: 0;
       padding: 0;
-      border: 1px solid var(--_edge, transparent);
+      border: 1px solid var(--_edge);
       border-radius: calc(var(--ui-radius-sm) + var(--_rx) * var(--_t));
-      background: var(--_img, none) var(--_b, var(--_b0));
-      box-shadow: var(--_sh, none);
-      color: var(--_f, var(--_f0));
+      background: var(--_img) var(--_b);
+      box-shadow: var(--_sh);
+      color: var(--_f);
       cursor: pointer;
       transition: var(--ui-duration-2) var(--ui-ease-out);
       transition-property: background, color, box-shadow, opacity, transform;

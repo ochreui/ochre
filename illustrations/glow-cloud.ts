@@ -1,16 +1,11 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Glow Cloud, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
- * Needs ochre.css (the --ui-* tokens), which `npx ochreui init` adds once.
+ * Needs ochre.css (`npx ochreui init`).
  *
  * <ui-glow-cloud color="blue" label="Your assistant" />
- * A small living mascot: a soft five-lobed cloud with a bright body inside a white glow and two pill eyes,
- * on a red-to-orange or blue-to-cyan sky. It floats and breathes, looks around now and then, blinks,
- * follows the mouse with its eyes and bounces with a wink when pressed. Square, up to 380px wide, by default;
- * give it your own width and height and the sky fills the box while the cloud stays centred.
- * The motion runs only while it is on screen in a visible tab, and carries on from the same pose when it
- * comes back. With reduced motion or --ui-motion-scale: 0 it keeps still.
+ * A small living mascot: a glowing cloud with pill eyes on a red or blue sky. It floats, blinks and follows
+ * the mouse; square up to 380px by default. It runs only while visible and keeps still with reduced motion.
  *
  * Public styling hooks (set them on the element or any ancestor):
  *   --ui-glow-cloud-sky-top      sky colour at the top (default: deep red, or deep blue; deeper in dark mode)
@@ -283,10 +278,7 @@ export class UiGlowCloud {
     return !!scale && parseFloat(scale) === 0;
   }
 
-  /**
-   * Runs the loop only on screen, in a visible tab, without reduced motion. Off-screen or hidden it freezes and later
-   * carries on from the same pose; reduced motion sends it back to the rest pose, and the next run starts from there.
-   */
+  /** Runs the loop only when visible and motion is allowed; hidden, it freezes and later resumes from the same pose. */
   private sync() {
     this.still = this.reduced();
     const run = this.seen && !this.still && this.doc.visibilityState !== 'hidden' && !!this.win?.requestAnimationFrame;

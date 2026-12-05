@@ -1,19 +1,15 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Integration Beam, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
  * Needs ochre.css (the --ui-* tokens), which `npx ochreui init` adds once.
  *
  * <ui-integration-beam [left]="[{ name: 'Forms' }]" [right]="[{ name: 'Ledger' }]" [center]="{ name: 'Relay' }" [(paused)]="paused">
  *   <ng-template uiBeamLogo="Relay"><svg viewBox="0 0 36 36">…</svg></ng-template>
  *   <ng-template uiBeamLogo="Forms"><svg viewBox="0 0 28 28">…</svg></ng-template>
  * </ui-integration-beam>
- * Your product as a dark hub, the tools that feed it on one side and the tools it feeds on the other,
- * joined by curved beams. Pulses run in from the senders, the hub glows, and a second wave runs out to
- * the receivers. Hover or focus a tool to bring its beam forward; click or tap it to pause it.
- * Below 460px of its own width the senders sit above the hub and the receivers below.
- * The loop only runs on screen in a visible tab and restarts when it comes back. Under reduced motion
- * or --ui-motion-scale: 0 the beams stand still and every change is instant.
+ * Your product as a hub, joined by curved beams to the tools that feed it and the tools it feeds, with pulses
+ * running in and out. Hover or focus a tool to highlight its beam; click it to pause it.
+ * Below 460px wide it stacks vertically. Still under reduced motion.
  *
  * Public styling hooks (set them on the element or any ancestor):
  *   --ui-integration-beam-line   resting beam colour (default: the text colour at 12%, 7% in dark mode)
@@ -239,8 +235,8 @@ let nextId = 0;
     :host([data-focus]) .ln:not([data-f]) { opacity: 0.5; }
     .ln[data-f] { stroke: light-dark(color-mix(in srgb, var(--ui-accent) 42%, transparent), color-mix(in srgb, var(--ui-accent) 58%, transparent)); }
     .ln[data-off] { stroke: var(--ui-border-strong); stroke-dasharray: 3.5; }
-    .pg { opacity: 0; }
-    .pg[data-on] { opacity: var(--_d, 1); }
+    .pg { --_d: 1; opacity: 0; }
+    .pg[data-on] { opacity: var(--_d); }
     :host([data-focus]) .pg:not([data-f]) { --_d: 0.33; }
     @keyframes ui-ib-dot { 50% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-accent) 28%, transparent); } }
     @container (width < 460px) {
@@ -452,11 +448,12 @@ export class UiIntegrationBeam {
     const tiles = this.tiles().map((t) => t.nativeElement);
     const hr = this.host.getBoundingClientRect();
     if (!hr.width || tiles.length !== this.tools().length) return;
+    const k = this.host.offsetWidth / hr.width || 1;
     const c = (el: Element): Pt => {
       const r = el.getBoundingClientRect();
-      return [r.left + r.width / 2 - hr.left, r.top + r.height / 2 - hr.top];
+      return [(r.left + r.width / 2 - hr.left) * k, (r.top + r.height / 2 - hr.top) * k];
     };
-    const v = hr.width < 460;
+    const v = this.host.offsetWidth < 460;
     const els = [...tiles, this.hub().nativeElement];
     if (!gliding && this.stacked !== null && v !== this.stacked && !this.still() && this.centers.length === els.length) {
       const old = this.centers;
@@ -475,7 +472,7 @@ export class UiIntegrationBeam {
     if (!gliding) this.centers = pts;
     const hub = pts[pts.length - 1];
     const n = this.left().length;
-    this.geo.set({ w: Math.round(hr.width), h: Math.round(hr.height), d: tiles.map((_, i) => (i < n ? curve(pts[i], hub, v) : curve(hub, pts[i], v))) });
+    this.geo.set({ w: this.host.offsetWidth, h: this.host.offsetHeight, d: tiles.map((_, i) => (i < n ? curve(pts[i], hub, v) : curve(hub, pts[i], v))) });
   }
 
   private start() {

@@ -1,15 +1,12 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Testimonial Wall, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
  * Needs ochre.css (the --ui-* tokens), which `npx ochreui init` adds once.
  *
  * <ui-testimonial-wall [items]="quotes" [speed]="26" label="What our customers say" />
- * Quotes in up to three columns that scroll endlessly, neighbours in opposite directions at slightly
- * different speeds. A column eases to a stop under the pointer, on keyboard focus and on a touch hold,
- * and the mouse can drag it and fling it. Columns follow the wall's own width: 3 from 740px, 2 from 480px, then 1.
- * It only runs while on screen in a visible tab. With reduced motion, or --ui-motion-scale: 0, it is a still masonry of every quote, once.
- * Bind `[(paused)]` to give people your own pause control.
+ * Quotes in up to three endlessly scrolling columns (3 from 740px, 2 from 480px, then 1), neighbours in opposite
+ * directions. A column stops on hover, focus or touch hold, and can be dragged. With reduced motion it is a still
+ * masonry. Bind `[(paused)]` for your own pause control.
  *
  * Public styling hooks (set them on the element or any ancestor):
  *   --ui-testimonial-wall-height             wall height (default 600px)
@@ -398,14 +395,15 @@ export class UiTestimonialWall {
     if (!l.key) return this.kick();
     const wall = this.host.getBoundingClientRect();
     const box = el.getBoundingClientRect();
-    const h = wall.height;
+    const z = this.host.offsetHeight / wall.height || 1;
+    const h = wall.height * z;
     const r = this.reals()[c] ?? 1;
     let best = { k: 0, n: Infinity };
     for (const k of [0, -1, 1]) {
       const off = l.off + k * l.len;
       if (k && (!l.len || off < h - (r + 1) * l.len || off > r * l.len)) continue;
-      const top = box.top - wall.top + k * l.len;
-      const bottom = top + box.height;
+      const top = (box.top - wall.top) * z + k * l.len;
+      const bottom = top + box.height * z;
       const n = top < 0 ? NUDGE - top : bottom > h ? Math.max(h - NUDGE - bottom, NUDGE - top) : 0;
       if (Math.abs(n) < Math.abs(best.n)) best = { k, n };
     }

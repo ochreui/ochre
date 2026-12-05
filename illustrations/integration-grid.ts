@@ -1,27 +1,24 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Integration Grid, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
  * Needs ochre.css (the --ui-* tokens), which `npx ochreui init` adds once.
  *
  * <ui-integration-grid [logos]="logos" [columns]="7" label="Works with the tools your team uses">
  *   <img uiIntegrationGridMark src="/mark.svg" alt="" width="40" height="40" />
  * </ui-integration-grid>
- * A still wall of rounded app tiles in three rows (7 / 9 / 7 by default) around a larger, brighter centre tile
- * that carries your product mark. Tiles fade gently toward the sides; the logos keep their colour. Hovering a
- * tile grows its logo. One image to screen readers, named after the integrations it shows.
- * It looks the same in Clean and Classic, so it has no Classic rules.
+ * A still wall of app tiles in three rows (7 / 9 / 7 by default) around a larger center tile with your mark.
+ * Screen readers hear one image named after the integrations it shows.
  *
  * Public styling hooks (set them on the element or any ancestor):
- *   --ui-integration-grid-face          tile face (default: the surface colour, fading toward the sides)
- *   --ui-integration-grid-line          tile outline (default: a hairline of the text colour)
- *   --ui-integration-grid-centre-face   centre tile face (default: the raised surface)
- *   --ui-integration-grid-centre-line   centre tile outline
- *   --ui-integration-grid-ink           logos without a colour, and the default centre mark (default: the text colour)
+ *   --ui-integration-grid-face          tile face (default: the surface color, fading toward the sides)
+ *   --ui-integration-grid-line          tile outline (default: a hairline of the text color)
+ *   --ui-integration-grid-centre-face   center tile face (default: the raised surface)
+ *   --ui-integration-grid-centre-line   center tile outline
+ *   --ui-integration-grid-ink           logos without a color, and the default center mark (default: the text color)
  */
 import { Component, Directive, computed, input } from '@angular/core';
 
-/** One logo: a filled path drawn in a 24 × 24 box. Without `color` it follows the ink colour. */
+/** One logo: a filled path drawn in a 24 × 24 box. Without `color` it follows the ink color. */
 export interface IntegrationGridLogo {
   name: string;
   path: string;
@@ -70,7 +67,7 @@ export const INTEGRATION_GRID_LOGOS: readonly IntegrationGridLogo[] = [
   { name: 'Orrin', path: ring(11.25, true) + ring(8.57, false) + ring(5.9, true) + ring(3.2, false), color: 'var(--ui-hue-blue)' },
 ];
 
-/** Put it on your own centre mark (an `<img>` or an `<svg>`) to size it to the centre tile. */
+/** Put it on your own center mark (an `<img>` or an `<svg>`) to size it to the center tile. */
 @Directive({
   selector: '[uiIntegrationGridMark]',
   host: { style: 'display: block; inline-size: 40.5%; block-size: auto; aspect-ratio: 1; object-fit: contain' },
@@ -169,7 +166,7 @@ const M = 50;
   `,
 })
 export class UiIntegrationGrid {
-  /** The logos, filled row by row around the centre. Extra logos beyond the outer tiles are dropped. */
+  /** The logos, filled row by row around the center. Extra logos beyond the outer tiles are dropped. */
   readonly logos = input<readonly IntegrationGridLogo[]>(INTEGRATION_GRID_LOGOS);
   /** Tiles in the middle row; the rows above and below hold two fewer. Fewer columns make larger tiles. */
   readonly columns = input<IntegrationGridColumns>(9);

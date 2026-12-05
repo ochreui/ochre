@@ -1,16 +1,12 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Frost Cloud, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
- * Needs ochre.css (the --ui-* tokens), which `npx ochreui init` adds once.
+ * Needs ochre.css (the --ui-* tokens), added once by `npx ochreui init`.
  *
  * <ui-frost-cloud />
  * <ui-frost-cloud color="orange" [background]="false" label="Your assistant" />
- * A frosted white cloud with two cut-out eyes on a blue or red-orange sky. It floats and breathes, glances
- * around now and then, blinks, follows the pointer and gives a squishy bounce with a wink when pressed.
- * Square and up to 380px wide by default; give it a width and a height and the sky fills the box while the
- * cloud stays centred, up to 380px. It runs only while on screen in a visible tab and carries on from the same
- * pose when it comes back; with reduced motion or --ui-motion-scale: 0 it is still.
+ * A frosted cloud with two eyes on a blue or red-orange sky. It floats, blinks, follows the pointer and
+ * bounces when pressed. Square and up to 380px wide; give it a width and height and the sky fills the box.
  *
  * Public styling hooks (set them on the element or any ancestor):
  *   --ui-frost-cloud-sky-top      sky at the top

@@ -1,15 +1,13 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Switch, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
- * Needs ochre.css (the --ui-* tokens), which `npx ochreui init` adds once.
+ * Needs ochre.css (the --ui-* tokens), added once by `npx ochreui init`.
  *
  * <ui-switch label="Daily digest" description="…" placement="end"><input type="checkbox" uiSwitch [formField]="form.digest" /></ui-switch>
- * Your own checkbox goes inside, so signal forms, reactive forms, ngModel, reset and native submission all work on it.
- * The look follows its checked and disabled state, with no code in between.
+ * Your own checkbox goes inside, so every kind of form, reset and native submission work on it.
  *
  * Public styling hooks (set them on the element or any ancestor):
- *   --ui-switch-track        off track (default: pale, or the input border under prefers-contrast: more; var(--ui-border-input) gives 3:1)
+ *   --ui-switch-track        off track (default: pale; the input border under prefers-contrast: more)
  *   --ui-switch-track-hover  off track on hover (default: a step darker)
  *   --ui-switch-track-on     on track (default: ink)
  *   --ui-switch-thumb        off thumb (default: light in both themes)

@@ -1,14 +1,11 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Time Picker, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
- * Needs ochre.css (the --ui-* tokens and shared keyframes), which `npx ochreui init` adds once,
- * and overlay.ts (`npx ochreui add overlay`), which places the list and closes it.
+ * Needs ochre.css (`npx ochreui init`) and overlay.ts (`npx ochreui add overlay`).
  *
  * <ui-time-picker label="Send at" hint="…"><input uiTimePicker [formField]="form.sendAt" /></ui-time-picker>
- * Your own <input> is the field. It shows "9:30 AM" or "09:30" by locale, while the form gets "09:30",
- * with signal forms, reactive forms, ngModel or [(value)]. Type "930", "9:30 pm" or "21.30", or pick from a
- * list every `step` minutes that opens in the top layer, centred on the chosen time.
+ * Your own <input> shows "9:30 AM" or "09:30" by locale; the form gets "09:30" (signal forms, reactive forms,
+ * ngModel or [(value)]). Type "930", "9:30 pm" or "21.30", or pick from a list every `step` minutes.
  *
  * Public styling hooks (set them on the element or any ancestor):
  *   --ui-text-field-edge              resting edge (default: the hairline), shared with Text Field
@@ -92,10 +89,7 @@ function periods(locale: string) {
   return found;
 }
 
-/**
- * Reads a typed time as "HH:mm": "930", "9:30 pm", "21.30", "9h30", "9.30p", "0", "2400".
- * Returns null when it is not a whole time. With `partial`, reads what has been typed so far ("9:3" is 09:30).
- */
+/** Reads a typed time ("930", "9:30 pm", "21.30", "9h30") as "HH:mm", else null; `partial` accepts "9:3" as 09:30. */
 export function parseTime(text: string, opts: { locale?: string; partial?: boolean } = {}): string | null {
   const partial = !!opts.partial;
   const m = /^(\D*?)(\d(?:[\d\s:.h]*\d)?)(\D*)$/.exec(text.normalize('NFKC').toLowerCase().trim());
@@ -410,6 +404,7 @@ class TimeOverlay extends OverlayRef {
     :host {
       --_p: calc(var(--ui-space-1) + 1px * var(--_t));
       --_r: calc(var(--ui-radius-sm) + 3px * var(--_t));
+      --_y: 0;
       position: fixed;
       inset: auto;
       z-index: var(--ui-z-popover);
@@ -436,7 +431,7 @@ class TimeOverlay extends OverlayRef {
     :host(:not([data-open])) { display: none !important; }
     :host([data-side='top']) { --_y: var(--ui-space-1); }
     :host([data-side='bottom']) { --_y: calc(var(--ui-space-1) * -1); }
-    :host([data-enter]) { opacity: 0; scale: 0.98; translate: 0 var(--_y, 0); transition: none; }
+    :host([data-enter]) { opacity: 0; scale: 0.98; translate: 0 var(--_y); transition: none; }
     .glow {
       position: absolute;
       inset-inline: var(--_p);
@@ -799,7 +794,7 @@ export class UiTimePicker {
     this.overlay.show(false);
   }
 
-  /** Slides the soft highlight to the active row and keeps it in view; centred on open. */
+  /** Slides the soft highlight to the active row and keeps it in view; centered on open. */
   private glide(i: number) {
     const panel = this.panel().nativeElement;
     const glow = panel.firstElementChild as HTMLElement;

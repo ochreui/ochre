@@ -1,16 +1,11 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Side Folder, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
  * Needs ochre.css (the --ui-* tokens), which `npx ochreui init` adds once.
  *
  * <ui-side-folder />
- * A glassy blue folder standing on its side, three pages peeking out past its frosted front pocket.
- * Point at the folder and the pocket swings toward you on its hinge while each page slides further out;
- * move away and it all eases back. Pure CSS: no timers, no loops, nothing runs while it sits still.
- * It is 3 : 2 and up to 560px wide; every detail scales with its width. Touch screens see it closed.
- * Screen readers hear one image named by `label`; an empty label hides it as pure decoration.
- * The drawing is made for light surfaces and looks the same in dark mode.
+ * A glassy folder on its side with three pages peeking out; on hover the pocket swings open and the pages slide out.
+ * Pure CSS, 3 : 2 and up to 560px wide. Screen readers hear one image named by `label`.
  *
  * Public styling hooks (set them on the element or any ancestor):
  *   --ui-side-folder-back          back cover (default: sky blue)

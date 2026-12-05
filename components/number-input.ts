@@ -1,13 +1,10 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Number Input, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
- * Needs ochre.css (the --ui-* tokens and shared keyframes), which `npx ochreui init` adds once.
+ * Needs ochre.css (`npx ochreui init`).
  *
  * <ui-number-input label="Replicas" unit="pods"><input uiNumberInput [formField]="form.replicas" min="1" max="20" /></ui-number-input>
- * Your own <input> goes inside. The directive owns the number: it shows "32,000" but the form gets 32000,
- * with signal forms, reactive forms, ngModel or [(value)]. − and + step it and repeat while held;
- * arrows, Page Up/Down and Home/End work from the keyboard.
+ * Your own <input> goes inside. It shows "32,000" but the form gets 32000; − and + step it and repeat while held.
  *
  * Public styling hooks (set them on the element or any ancestor):
  *   --ui-text-field-edge         resting edge (default: the hairline), shared with Text Field

@@ -1,8 +1,7 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Separator, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
- * Needs ochre.css (the --ui-* tokens), which `npx ochreui init` adds once.
+ * Needs ochre.css (`npx ochreui init`).
  *
  * Public styling hooks (set them on the element or any ancestor):
  *   --ui-separator-color    line color        (default --ui-hairline; --ui-border with data-ui-look="tray")

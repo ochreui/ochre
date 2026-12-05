@@ -1,12 +1,10 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Tooltip, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
- * Needs ochre.css (the --ui-* tokens), which `npx ochreui init` adds once.
+ * Needs ochre.css (the --ui-* tokens), added once by `npx ochreui init`.
  *
- * <button uiTooltip="Search" uiTooltipShortcut="⌘K"> shows a small label after a short rest of the pointer,
- * and at once under keyboard focus. Neighbours follow without the wait. It flips and shifts to stay on screen,
- * Escape hides it, and touch screens never show it.
+ * <button uiTooltip="Search" uiTooltipShortcut="⌘K"> shows a small label after a short pointer rest, and at
+ * once on keyboard focus. It stays on screen, Escape hides it, and touch screens never show it.
  *
  * Public styling hooks (set them on the element or any ancestor):
  *   --ui-tooltip-bg          fill (default: the inverted neutral, dark on light pages)
@@ -126,6 +124,8 @@ let nextId = 0;
     :host {
       --_t: var(--ui-look-tray, 0);
       --_d: calc(var(--ui-tooltip-drift, 2px) + 1px * var(--_t));
+      --_x: 0;
+      --_y: 0;
       position: fixed;
       inset: auto;
       z-index: var(--ui-z-popover);
@@ -154,7 +154,7 @@ let nextId = 0;
     :host([data-side='bottom']) { --_y: calc(var(--_d) * -1); }
     :host([data-side='left']) { --_x: var(--_d); }
     :host([data-side='right']) { --_x: calc(var(--_d) * -1); }
-    :host([data-enter]) { opacity: 0; translate: var(--_x, 0) var(--_y, 0); transition: none; }
+    :host([data-enter]) { opacity: 0; translate: var(--_x) var(--_y); transition: none; }
     kbd {
       flex: none;
       padding: 0 calc(5px * var(--_t));

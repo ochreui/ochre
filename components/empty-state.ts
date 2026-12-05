@@ -1,16 +1,14 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Empty State, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
- * Needs ochre.css (the --ui-* tokens), which `npx ochreui init` adds once.
+ * Needs ochre.css (`npx ochreui init`).
  *
  * <ui-empty-state heading="No webhooks yet" text="Endpoints you add get a POST when a run finishes.">
  *   <svg uiEmptyStateIcon viewBox="0 0 24 24">…</svg>
  *   <button uiButton variant="secondary" size="sm">Add endpoint</button>
  * </ui-empty-state>
- * What a list, table or panel shows while it has nothing: an icon on a soft tile, a title, one quiet line
- * and the first step. Framed by default; `bare` drops the frame, `tall` fills the parent's height.
- * Anything you put inside that is not the icon, heading or text becomes the row of actions.
+ * What a list, table or panel shows while it has nothing: an icon, a title, one quiet line and the first step.
+ * Anything else you put inside becomes the row of actions. `bare` drops the frame, `tall` fills the parent.
  *
  * Public styling hooks (set them on the element or any ancestor):
  *   --ui-empty-state-bg       frame fill   (default: the subtle well; with data-ui-look="tray" none in light, a faint surface wash in dark)

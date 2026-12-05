@@ -1,16 +1,11 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Region Map, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
- * Needs ochre.css (the --ui-* tokens), which `npx ochreui init` adds once.
+ * Needs ochre.css (the --ui-* tokens), added once by `npx ochreui init`.
  *
  * <ui-region-map />  ·  <ui-region-map [(region)]="market" />  ·  <ui-region-map region="jp" [showSwitcher]="false" />
- * A quiet territory map: Morocco (or the United States, China, India, Brazil or Japan) among fading neighbour
- * outlines, with a pastel band of light running around the border every 14 seconds.
- * A small menu in the top-left corner switches the region; it scales down with the map to 62% at narrow widths.
- * The box keeps a 540 : 440 ratio and is 560 px wide at most; set your own width with a class.
- * The band pauses while the map is off-screen or the tab is hidden and carries on from where it stopped.
- * With reduced motion (or --ui-motion-scale: 0, even set later) the band rests at its start and every change is instant.
+ * A territory map (Morocco, the United States, China, India, Brazil or Japan) among fading neighbours, with a
+ * band of light running around the border. A corner menu switches region. 540 : 440, 560px wide at most.
  * Outlines: simplified from Natural Earth (public domain); Morocco from its Moroccan point-of-view data.
  *
  * Public styling hooks (set them on the element or any ancestor):

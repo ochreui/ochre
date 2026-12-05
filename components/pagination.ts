@@ -1,13 +1,11 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Pagination, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
  * Needs ochre.css (the --ui-* tokens and .ui-icon), which `npx ochreui init` adds once.
  *
  * <ui-pagination [(page)]="page" [(pageSize)]="size" [total]="1284" [pageSizes]="[25, 50, 100]" aria-label="Runs" />
- * Rows per page, the range ("1–25 of 1,284"), page numbers with … between them, and Previous / Next.
- * Tabular numbers and a fixed number of equal slots keep the row still from page 1 to 10,000.
- * When the container is too narrow for the numbers, only the range and the arrows stay.
+ * Rows per page, the range ("1–25 of 1,284"), page numbers with … gaps, and Previous / Next.
+ * Fixed slots and tabular numbers keep the row still; when narrow, only the range and arrows stay.
  *
  * Public styling hooks (set them on the element or any ancestor):
  *   --ui-pagination-current-bg   the current page's pill (default: a soft wash of ink)
@@ -73,7 +71,9 @@ const HOST = `
   --_soft: color-mix(in srgb, var(--ui-text-muted) 75%, var(--ui-bg-surface));
   --_wash: rgb(from var(--ui-text) r g b / calc(0.041 + 0.015 * var(--_t) + 0.022 * r / 255));
   --_fade: calc(120ms * var(--ui-motion-scale)) var(--ui-ease-out);
-  --_e: var(--ui-text-field-edge, var(--ui-hairline))
+  --_e: var(--ui-text-field-edge, var(--ui-hairline));
+  --_cur: pointer;
+  --_o: 1
 `;
 const PRESS = `
   box-sizing: border-box;
@@ -83,7 +83,7 @@ const PRESS = `
   margin: 0;
   border-radius: var(--_r);
   font: inherit;
-  cursor: var(--_cur, pointer);
+  cursor: var(--_cur);
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
   transition: color var(--_fade), background-color var(--_fade), border-color var(--_fade)
@@ -93,18 +93,18 @@ const NUM = `
   inline-size: 100%;
   padding: 0 var(--_px);
   border: 0;
-  background: var(--_bg, transparent);
-  color: var(--_fg, var(--_ink));
-  font-weight: var(--_fw, var(--ui-weight-regular))
+  background: var(--_bg);
+  color: var(--_fg);
+  font-weight: var(--_fw)
 `;
 const ARROW = `
   ${PRESS};
   inline-size: var(--_h);
   padding: 0;
-  border: 1px solid var(--_bc, color-mix(in srgb, var(--ui-hairline) calc(100% * var(--_t)), transparent));
-  background: var(--_bg, rgb(from var(--ui-text) r g b / calc(0.05 * var(--_t) * r / 255)));
-  box-shadow: var(--_sh, 0 1px 2px color-mix(in srgb, var(--ui-gray-1000) calc(6% * var(--_t)), transparent));
-  color: var(--_fg, color-mix(in srgb, var(--ui-icon) calc(50% * var(--_t)), var(--_soft)))
+  border: 1px solid var(--_bc);
+  background: var(--_bg);
+  box-shadow: var(--_sh);
+  color: var(--_fg)
 `;
 const SELECT = `
   appearance: none;
@@ -113,7 +113,7 @@ const SELECT = `
   margin: 0;
   padding-block: 0;
   padding-inline: calc(var(--ui-space-2) + 1px + 2px * var(--_t)) calc(var(--ui-space-6) + 1px + 3px * var(--_t));
-  border: 1px solid var(--_sb, color-mix(in srgb, var(--_e) calc(100% * var(--_t)), transparent));
+  border: 1px solid var(--_sb);
   border-radius: var(--_r);
   background: linear-gradient(var(--_well), var(--_well)) var(--ui-bg-surface);
   --_well: rgb(from var(--ui-text) r g b / calc((0.033 + 0.022 * var(--_t)) * r / 255));
@@ -121,10 +121,10 @@ const SELECT = `
   color: inherit;
   font: inherit;
   font-weight: var(--ui-weight-medium);
-  cursor: var(--_cur, pointer);
+  cursor: var(--_cur);
   transition: box-shadow calc(140ms * var(--ui-motion-scale)) var(--ui-ease-out), border-color calc(140ms * var(--ui-motion-scale)) var(--ui-ease-out)
 `;
-const CHEVRON = '<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" style="inline-size: calc(var(--ui-icon-sm) + 2px * var(--_t)); stroke-width: 1.75; opacity: var(--_o, 1)"><path d="m15 18-6-6 6-6" /></svg>';
+const CHEVRON = '<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" style="inline-size: calc(var(--ui-icon-sm) + 2px * var(--_t)); stroke-width: 1.75; opacity: var(--_o)"><path d="m15 18-6-6 6-6" /></svg>';
 
 @Component({
   selector: 'ui-pagination',
@@ -158,13 +158,13 @@ const CHEVRON = '<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" sty
         </div>
         <ul style="gap: var(--_g); margin: 0; margin-inline-start: auto; padding: 0; list-style: none">
           <li class="prev">
-            <button type="button" style="${ARROW}" [attr.aria-label]="t().previous" [attr.aria-disabled]="disabled() || current() <= 1 || null" (click)="go(current() - 1)">${CHEVRON}</button>
+            <button type="button" class="arr" style="${ARROW}" [attr.aria-label]="t().previous" [attr.aria-disabled]="disabled() || current() <= 1 || null" (click)="go(current() - 1)">${CHEVRON}</button>
           </li>
           @if (!compact()) {
             @for (s of slots(); track s) {
               <li [attr.data-num]="s > 0 || null" [attr.data-gap]="s < 0 || null" [attr.aria-hidden]="s < 0 || null" style="place-items: center; min-inline-size: var(--_slot); font-weight: var(--ui-weight-medium)">
                 @if (s > 0) {
-                  <button type="button" style="${NUM}" [attr.data-page]="s" [attr.aria-label]="fill(t().page, { page: s })"
+                  <button type="button" class="num" style="${NUM}" [attr.data-page]="s" [attr.aria-label]="fill(t().page, { page: s })"
                     [attr.aria-current]="s === current() ? 'page' : null" [attr.aria-disabled]="disabled() || null" (click)="go(s)">{{ fmt().format(s) }}</button>
                 } @else {
                   <span style="color: rgb(from var(--ui-text-muted) r g b / calc(0.45 + var(--_t) * (0.265 - 0.32 * r / 255))); font-weight: var(--ui-weight-regular)">…</span>
@@ -173,7 +173,7 @@ const CHEVRON = '<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" sty
             }
           }
           <li class="next">
-            <button type="button" style="${ARROW}" [attr.aria-label]="t().next" [attr.aria-disabled]="disabled() || current() >= last() || null" (click)="go(current() + 1)">${CHEVRON}</button>
+            <button type="button" class="arr" style="${ARROW}" [attr.aria-label]="t().next" [attr.aria-disabled]="disabled() || current() >= last() || null" (click)="go(current() + 1)">${CHEVRON}</button>
           </li>
         </ul>
       </div>
@@ -191,7 +191,10 @@ const CHEVRON = '<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" sty
     }
     :host([data-disabled]) .row { opacity: var(--ui-disabled-opacity); }
     .start, .size, ul { display: flex; }
-    li { display: grid; }
+    li { --_k: 100%; display: grid; }
+    .num { --_bg: transparent; --_fg: var(--_ink); --_fw: var(--ui-weight-regular); }
+    .arr { --_bc: color-mix(in srgb, var(--ui-hairline) calc(100% * var(--_t)), transparent); --_bg: rgb(from var(--ui-text) r g b / calc(0.05 * var(--_t) * r / 255)); --_sh: 0 1px 2px color-mix(in srgb, var(--ui-gray-1000) calc(6% * var(--_t)), transparent); --_fg: color-mix(in srgb, var(--ui-icon) calc(50% * var(--_t)), var(--_soft)); }
+    select { --_sb: color-mix(in srgb, var(--_e) calc(100% * var(--_t)), transparent); }
     [aria-current] {
       --_bg: var(--ui-pagination-current-bg, rgb(from var(--ui-text) r g b / calc(0.062 + 0.016 * var(--_t) + 0.033 * r / 255)));
       --_fg: var(--ui-text);
@@ -206,7 +209,7 @@ const CHEVRON = '<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" sty
     }
     @media (hover: hover) {
       button:not([aria-disabled], [aria-current]):hover {
-        --_bg: color-mix(in srgb, var(--_wash) var(--_k, 100%), transparent);
+        --_bg: color-mix(in srgb, var(--_wash) var(--_k), transparent);
         --_fg: var(--ui-text);
         --_bc: color-mix(in srgb, var(--ui-text) calc(15% * var(--_t)), transparent);
       }

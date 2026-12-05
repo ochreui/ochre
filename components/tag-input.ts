@@ -1,18 +1,16 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Tag Input, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
- * Needs ochre.css (the --ui-* tokens and shared keyframes), which `npx ochreui init` adds once.
+ * Needs ochre.css (tokens and shared keyframes), added once by `npx ochreui init`.
  *
  * <ui-tag-input label="Invite people" avatar><input uiTagInput [formField]="form.emails" splitOnSpace [validate]="isEmail" /></ui-tag-input>
- * Your own <input> goes inside. The directive owns the list: what you type is a draft, and Enter, a comma,
- * a semicolon or Tab (Space with `splitOnSpace`) turns it into a chip. Pasting a list adds every piece at once.
- * Works with signal forms, reactive forms, ngModel or [(value)].
+ * Your own <input> goes inside. Enter, comma, semicolon or Tab (Space with `splitOnSpace`) turns the typed text
+ * into a chip; a pasted list adds every piece. Works with signal forms, reactive forms, ngModel or [(value)].
  *
  * Public styling hooks (set them on the element or any ancestor):
  *   --ui-text-field-edge         resting edge (default: the hairline), shared with Text Field
  *   --ui-text-field-edge-hover   edge on hover
- *   --ui-text-field-edge-focus   edge while focused (default: the input border, 3:1 or more)
+ *   --ui-text-field-edge-focus   edge while focused (default: the input border)
  *   --ui-text-field-radius       corners (default 7px; Classic 10px)
  *   --ui-tag-input-max-height    height after which the chips scroll (default: about six rows)
  */
@@ -425,6 +423,7 @@ export class UiTag implements ControlValueAccessor {
       --_row: var(--ui-space-6);
       --_e: var(--ui-text-field-edge, var(--ui-hairline));
       --_w: calc(0.5px + 0.5px * var(--_t));
+      --_cw: calc(0.5px + 0.5px * var(--_t));
       --_d: calc(140ms * var(--ui-motion-scale));
       --_well: light-dark(var(--ui-bg-surface), color-mix(in srgb, var(--ui-text) calc(3.5% * (1 - var(--_t))), var(--ui-bg-surface)));
       --_fill: var(--_well);
@@ -456,7 +455,7 @@ export class UiTag implements ControlValueAccessor {
     :host([data-disabled]) .box { cursor: not-allowed; --_e: var(--ui-hairline); }
     .chip {
       background: var(--_chip);
-      box-shadow: inset 0 0 0 var(--_cw, calc(0.5px + 0.5px * var(--_t))) var(--_cr, light-dark(var(--ui-border), color-mix(in srgb, var(--ui-border-strong) calc(100% * (1 - var(--_t))), var(--ui-border))));
+      box-shadow: inset 0 0 0 var(--_cw) var(--_cr, light-dark(var(--ui-border), color-mix(in srgb, var(--ui-border-strong) calc(100% * (1 - var(--_t))), var(--ui-border))));
       font-size: calc(var(--ui-text-code) + 0.5px * var(--_t));
       transition: var(--_d) var(--ui-ease-out);
       transition-property: background-color, box-shadow;

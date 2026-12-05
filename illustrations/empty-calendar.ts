@@ -1,15 +1,11 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Empty Calendar, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
- * Needs ochre.css (the --ui-* tokens), which `npx ochreui init` adds once.
+ * Needs ochre.css (the --ui-* tokens), added once by `npx ochreui init`.
  *
  * <ui-empty-calendar class="art" />
- * A small drawing of three calendar cards marked empty, fanned out with a soft coloured glow
- * underneath. The placeholder lines pulse and the glow breathes; hovering a card lifts it or slides
- * it further out. It is 3 : 2 and up to 560px wide, never wider than its container: size it with your own class.
- * Screen readers hear one image named by `label`; an empty label hides it as pure decoration.
- * The loops wait while it is off-screen or in a hidden tab, and stop with reduced motion.
+ * Three fanned calendar cards marked empty, over a soft coloured glow. 3 : 2 and up to 560px wide.
+ * Screen readers hear one image named by `label`; an empty label makes it decorative.
  *
  * Public styling hooks (set them on the element or any ancestor):
  *   --ui-empty-calendar-card        card fill (default: the surface)
@@ -110,6 +106,7 @@ let nextId = 0;
       --_o: var(--ui-hue-orange);
       box-sizing: border-box;
     }
+    :host::before { content: 'x x x x x x x x' / ''; display: block; block-size: 0; overflow: hidden; font-size: 0; word-spacing: 80px; }
     svg { display: block; inline-size: 100%; block-size: 100%; font-family: var(--ui-font-sans); }
     .cg {
       transform-box: fill-box;

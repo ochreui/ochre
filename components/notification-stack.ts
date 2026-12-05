@@ -1,13 +1,11 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Notification Stack, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
- * Needs ochre.css (the --ui-* tokens and .ui-btn-icon / .ui-sr), which `npx ochreui init` adds once.
+ * Needs ochre.css (tokens and .ui-btn-icon / .ui-sr), added once by `npx ochreui init`.
  *
  * <ui-notification-stack [(notices)]="notices" (dismissed)="markRead($event)" (action)="open($event)" />
- * A small deck of notice cards, front first. Only the front card is readable and focusable; the next two
- * peek out below it as blank edges. Its × flicks it aside, the deck settles forward, and the list is written
- * back without it. Nothing times out: place the stack where it should live, such as a corner of your app.
+ * A small deck of notice cards; only the front one is readable, the next two peek out below it.
+ * Dismissing writes the list back without it. Nothing times out: place the stack where it should live.
  *
  * Public styling hooks (set them on the element or any ancestor):
  *   --ui-notification-stack-width    widest the stack gets (default 380px; it shrinks to its container)
@@ -90,7 +88,7 @@ let nextId = 0;
       @for (c of cards(); track c.n.id) {
         <article [attr.aria-labelledby]="uid + c.n.id" [attr.data-depth]="c.d" [attr.data-leaving]="c.out || null"
           [attr.aria-hidden]="c.d || c.out ? 'true' : null" [attr.inert]="c.d || c.out ? '' : null" [style.--_d]="c.d"
-          style="position: absolute; inset: 0 0 auto; z-index: var(--_z, calc(10 - var(--_d))); box-sizing: border-box; overflow: hidden; border: calc(1px * var(--_t)) solid var(--ui-border); border-radius: var(--ui-notification-stack-radius, calc(var(--ui-radius-md) + 2px + 10px * var(--_t))); background: var(--ui-bg-surface); box-shadow: 0 0 0 calc(.5px * var(--_f)) color-mix(in srgb, var(--ui-bg-muted) 88%, var(--ui-bg-surface)), 0 calc(1px * var(--_f)) calc(1px * var(--_f)) calc(-1px * var(--_f)) var(--_s), 0 1px 2px var(--_s), 0 calc(8px * var(--_t)) calc(24px * var(--_t)) var(--_s); opacity: var(--_o, 1); transform: var(--_tf, translateY(calc(var(--_d) * var(--_p))) scale(calc(1 - var(--_d) * var(--ui-notification-stack-scale, .05)))); transform-origin: 50% 100%; transition: transform var(--_tt, calc(460ms * var(--_ms))) var(--ui-ease-out), opacity calc(240ms * var(--_ms)) ease">
+          style="position: absolute; inset: 0 0 auto; z-index: var(--_z); box-sizing: border-box; overflow: hidden; border: calc(1px * var(--_t)) solid var(--ui-border); border-radius: var(--ui-notification-stack-radius, calc(var(--ui-radius-md) + 2px + 10px * var(--_t))); background: var(--ui-bg-surface); box-shadow: 0 0 0 calc(.5px * var(--_f)) color-mix(in srgb, var(--ui-bg-muted) 88%, var(--ui-bg-surface)), 0 calc(1px * var(--_f)) calc(1px * var(--_f)) calc(-1px * var(--_f)) var(--_s), 0 1px 2px var(--_s), 0 calc(8px * var(--_t)) calc(24px * var(--_t)) var(--_s); opacity: var(--_o); transform: var(--_tf); transform-origin: 50% 100%; transition: transform var(--_tt) var(--ui-ease-out), opacity calc(240ms * var(--_ms)) ease">
           @if (c.n.pattern && c.n.pattern !== 'none') {
             <svg class="pattern" viewBox="0 0 220 160" aria-hidden="true"
               style="position: absolute; inset-block-start: 0; inset-inline-end: 0; inline-size: 220px; block-size: 160px; fill: none; stroke: color-mix(in srgb, var(--ui-border) 80%, transparent); mask: radial-gradient(farthest-corner at 100% 0, black 15%, transparent 75%); --_dot: color-mix(in srgb, color-mix(in srgb, var(--ui-hue-blue) 54%, transparent) calc(100% * var(--_f)), var(--ui-border-strong))">
@@ -118,7 +116,7 @@ let nextId = 0;
                 <span class="badge" dir="auto" style="overflow: hidden; padding: 2px calc(6px + 3px * var(--_t)); border-radius: calc(5px + 20px * var(--_t)); background: color-mix(in srgb, var(--ui-bg-muted) calc(75% * var(--_f)), transparent); box-shadow: inset 0 0 0 calc(1px * var(--_t)) var(--ui-border); color: color-mix(in srgb, var(--ui-text) calc(25% * var(--_t)), var(--ui-text-muted)); font: var(--ui-weight-medium) calc(var(--ui-text-xs) - 1px * var(--_f)) / calc(var(--ui-leading-xs) + 2px * var(--_t)) var(--ui-font-sans); letter-spacing: calc(.05em + .01em * var(--_t)); text-transform: uppercase; text-overflow: ellipsis; white-space: nowrap">{{ c.n.badge }}</span>
               }
               <button type="button" class="ui-btn-icon x" [attr.aria-label]="l().dismiss(c.n.title)" (click)="dismiss(c.n, $event)"
-                style="--_s: var(--_xs, 28px); position: relative; margin-block: calc(var(--_xm, 0px) - 2px * var(--_t)) var(--_xm, 0px); margin-inline: auto calc(var(--_xm, 0px) - 6px * var(--_t)); border-radius: calc(var(--ui-radius-sm) + 2px * var(--_t)); transition-duration: calc(140ms * var(--_ms))">
+                style="--_s: var(--_xs); position: relative; margin-block: calc(var(--_xm, 0px) - 2px * var(--_t)) var(--_xm, 0px); margin-inline: auto calc(var(--_xm, 0px) - 6px * var(--_t)); border-radius: calc(var(--ui-radius-sm) + 2px * var(--_t)); transition-duration: calc(140ms * var(--_ms))">
                 <svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
               </button>
             </div>
@@ -151,11 +149,14 @@ let nextId = 0;
       --_ms: var(--ui-motion-scale);
       --_s: color-mix(in srgb, var(--ui-gray-1000) 6%, transparent);
       --_k: 0px;
+      --_dir: 1;
+      --_xs: 28px;
       --_pt: var(--ui-text-placeholder);
     }
     @media (prefers-contrast: more) { :host { --_pt: var(--ui-text); } }
     :host([data-ready]) .deck { transition: block-size calc(460ms * var(--_ms)) var(--ui-ease-out); }
-    [data-leaving] { --_z: 7; --_o: 0; --_tf: translateX(calc(40px * var(--_dir, 1))) scale(.98); --_tt: calc(320ms * var(--_ms)); pointer-events: none; }
+    article { --_z: calc(10 - var(--_d)); --_o: 1; --_tf: translateY(calc(var(--_d) * var(--_p))) scale(calc(1 - var(--_d) * var(--ui-notification-stack-scale, .05))); --_tt: calc(460ms * var(--_ms)); }
+    [data-leaving] { --_z: 7; --_o: 0; --_tf: translateX(calc(40px * var(--_dir))) scale(.98); --_tt: calc(320ms * var(--_ms)); pointer-events: none; }
     :host(:dir(rtl)) { --_dir: -1; }
     :host(:dir(rtl)) .pattern { scale: -1 1; }
     .body, .pattern { transition: opacity calc(260ms * var(--_ms)) ease; }

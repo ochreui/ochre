@@ -1,15 +1,11 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Ghosted Chat, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
- * Needs ochre.css (the --ui-* tokens), which `npx ochreui init` adds once.
+ * Needs ochre.css (`npx ochreui init`).
  *
  * <ui-ghosted-chat />
- * A small card illustration: three chat messages sent, seen and never answered. They arrive one by one
- * the first time a third of the picture is in view, and a red shine runs through the last one every few
- * seconds. On hover the status lines fade, the messages rise and a thumbs-down reply pops in.
- * The whole drawing scales with its width (3:2, up to 560px). Screen readers hear one image with `label`.
- * The shine waits while the picture is off-screen or in a hidden tab. With reduced motion it is still.
+ * A small card illustration: three chat messages sent, seen and never answered, with a thumbs-down reply on hover.
+ * It scales with its width (3:2, up to 560px), reads as one image and stays still with reduced motion.
  *
  * Public styling hooks (set them on the element or any ancestor):
  *   --ui-ghosted-chat-bubble   message fill (default: the surface)

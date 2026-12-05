@@ -1,15 +1,13 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Email Draft, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
- * Needs ochre.css (the --ui-* tokens and shared keyframes), which `npx ochreui init` adds once.
+ * Needs ochre.css (the --ui-* tokens and shared keyframes), added once by `npx ochreui init`.
  *
  * <ui-email-draft reference="INV-2041" status="Due in 3 days" amount="€1,240" account="Harbor & Co" agent="Billing agent"
  *   [contacts]="contacts" [tones]="tones" [(attachment)]="file" [link]="link" [(state)]="state" [error]="error()"
  *   (send)="deliver($event)" />
- * An email an agent wrote, for a person to check: pick the recipient and the tone, edit the text in place,
- * drop or re-add the attachment, then send or discard it, with Undo. You drive delivery: Send sets `state`
- * to 'sending' and emits the email; set 'sent' when it went out, or 'draft' plus `error` when it failed.
+ * An agent-written email for a person to review: pick recipient and tone, edit, then send or discard, with Undo.
+ * Send sets `state` to 'sending' and emits the email; set 'sent' when it went out, or 'draft' plus `error`.
  *
  * Public styling hooks (set them on the element or any ancestor):
  *   --ui-email-draft-max   widest the card grows (default 480px; Classic 520px)
@@ -147,6 +145,10 @@ const initialsOf = (c: DraftContact) =>
       --_bg: var(--ui-bg-surface);
       --_r: var(--_hl);
       --_g: none;
+      --_sh: 0 0 #0000;
+      --_c: var(--ui-text);
+      --_hi: 14%;
+      --_lo: 10%;
       display: inline-flex;
       flex: none;
       align-items: center;
@@ -158,8 +160,8 @@ const initialsOf = (c: DraftContact) =>
       border: 0;
       border-radius: calc(var(--ui-radius-sm) + var(--ui-space-1) * var(--_t));
       background: var(--_g) var(--_bg);
-      box-shadow: inset 0 0 0 1px var(--_r), var(--_sh, 0 0 #0000);
-      color: var(--_c, var(--ui-text));
+      box-shadow: inset 0 0 0 1px var(--_r), var(--_sh);
+      color: var(--_c);
       font: var(--ui-text-base) / var(--ui-leading-base) var(--ui-font-sans);
       font-weight: calc(var(--ui-weight-medium) - 100 * var(--_t));
       white-space: nowrap;
@@ -173,7 +175,7 @@ const initialsOf = (c: DraftContact) =>
       --_bg: color-mix(in srgb, var(--ui-bg-neutral-solid) calc(94% + 6% * var(--_t)), var(--ui-bg-surface));
       --_r: color-mix(in srgb, var(--ui-bg-neutral-solid) calc(100% * var(--_t)), transparent);
       --_c: var(--ui-text-on-neutral);
-      --_g: linear-gradient(color-mix(in srgb, var(--ui-gray-0) calc(var(--_hi, 14%) * var(--_t)), transparent), color-mix(in srgb, var(--ui-gray-1000) calc(var(--_lo, 10%) * var(--_t)), transparent));
+      --_g: linear-gradient(color-mix(in srgb, var(--ui-gray-0) calc(var(--_hi) * var(--_t)), transparent), color-mix(in srgb, var(--ui-gray-1000) calc(var(--_lo) * var(--_t)), transparent));
       --_sh: inset 0 1px color-mix(in srgb, var(--ui-gray-0) calc(18% * var(--_t)), transparent);
     }
     :host([data-kind='quiet']) {
@@ -574,6 +576,7 @@ export class UiEmailDraftTo {
       --_s: color-mix(in srgb, var(--ui-gray-1000) 6%, transparent);
       --_d: color-mix(in srgb, var(--_s) calc(100% * var(--_f)), transparent);
       --_w: color-mix(in srgb, var(--ui-text) 4%, transparent);
+      --_p: calc(var(--ui-space-2-5) - 1px * var(--_t));
       --_ic: light-dark(color-mix(in srgb, var(--ui-icon) 72%, var(--ui-bg-surface)), color-mix(in srgb, var(--ui-icon) 85%, var(--ui-bg-surface)));
     }
     :host::before { content: 'x x x x x x x x' / ''; display: block; block-size: 0; overflow: hidden; font-size: 0; word-spacing: calc(var(--ui-email-draft-max, calc(480px + 40px * var(--_t))) / 7); }
@@ -658,7 +661,7 @@ export class UiEmailDraft {
   protected readonly text =
     'display: block; margin: -4px -6px; padding: 4px 6px; border-radius: calc(var(--ui-radius-sm) + 2px * var(--_t)); color: color-mix(in srgb, var(--ui-text) calc(100% - 50% * var(--_t)), var(--ui-text-muted)); font-size: calc(var(--ui-text-base) + 2px * var(--_t)); line-height: calc(var(--ui-leading-base) + 4px * var(--_t)); white-space: pre-wrap; overflow-wrap: anywhere';
   protected readonly btn =
-    'display: inline-grid; place-items: center; box-sizing: border-box; block-size: var(--_e); margin: 0; padding: 0 var(--_p, calc(var(--ui-space-2-5) - 1px * var(--_t))); border-radius: calc(var(--ui-radius-sm) + 2px * var(--_t)); font: inherit; font-size: calc(var(--ui-text-base) - 0.5px * var(--_t)); font-weight: calc(var(--ui-weight-medium) - 100 * var(--_t)); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: calc(160ms * var(--ui-motion-scale)) var(--ui-ease-out); transition-property: background-color, box-shadow, color, scale';
+    'display: inline-grid; place-items: center; box-sizing: border-box; block-size: var(--_e); margin: 0; padding: 0 var(--_p); border-radius: calc(var(--ui-radius-sm) + 2px * var(--_t)); font: inherit; font-size: calc(var(--ui-text-base) - 0.5px * var(--_t)); font-weight: calc(var(--ui-weight-medium) - 100 * var(--_t)); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: calc(160ms * var(--ui-motion-scale)) var(--ui-ease-out); transition-property: background-color, box-shadow, color, scale';
   protected readonly row = 'display: flex; align-items: center; gap: var(--ui-space-2-5); padding-block: var(--ui-space-3)';
   protected readonly tile =
     'display: grid; place-items: center; flex: none; inline-size: calc(var(--ui-space-6) + 2px * var(--_t)); aspect-ratio: 1; border-radius: calc(var(--ui-radius-sm) + 7px * var(--_t))';
@@ -885,7 +888,7 @@ export class UiEmailDraft {
     let run: Animation | null = null;
     const ro = new view.ResizeObserver(() => {
       const next = inner.offsetHeight;
-      const from = run ? box.getBoundingClientRect().height : h;
+      const from = run ? parseFloat(view.getComputedStyle(box).height) || box.offsetHeight : h;
       const resized = inner.offsetWidth !== w;
       h = next;
       w = inner.offsetWidth;

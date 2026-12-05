@@ -1,15 +1,13 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Cover Flow, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
- * Needs ochre.css (the --ui-* tokens), which `npx ochreui init` adds once.
+ * Needs ochre.css (the --ui-* tokens), added once by `npx ochreui init`.
  *
  * <ui-cover-flow label="New releases" [items]="albums" [(index)]="front" [itemWidth]="240" [itemHeight]="320" (selected)="open($event.item)">
  *   <ng-template uiCoverFlowCover let-item><app-art [seed]="item.id" /></ng-template>
  * </ui-cover-flow>
- * A 3D row of covers: the front one faces you, the others turn away to each side over a soft reflection.
- * Drag, flick, scroll sideways, use the arrow keys, the buttons or the ticks; a critically damped spring
- * always lands it on a cover. It only animates while moving, and jumps under reduced motion.
+ * A 3D row of covers over a soft reflection: the front one faces you, the others turn away.
+ * Drag, flick, scroll, or use the arrow keys, buttons or ticks; it always settles on a cover.
  *
  * Public styling hooks (set them on the element or any ancestor):
  *   --ui-cover-flow-veil     wash over the side covers (default: the page colour, 24 % light / 50 % dark)
@@ -147,7 +145,7 @@ const WHEEL_PX = 170;
         <div style="display: flex; align-items: center; justify-content: center; gap: 20px; inline-size: 100%; block-size: 44px">
           @if (controls()) {
             <button type="button" class="nav" style="box-sizing: border-box; display: grid; place-items: center; flex: none; padding: 0; border-radius: 50%; background: var(--ui-bg-surface); color: var(--ui-text); box-shadow: var(--ui-shadow-sm); transition: transform calc(160ms * var(--ui-motion-scale)) var(--ui-ease-out)" [attr.aria-label]="t().previous" [disabled]="front() <= 0" (click)="step(-1)">
-              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="scale: var(--_s, 1) 1"><path d="M10 3.5 5.5 8l4.5 4.5" /></svg>
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="scale: var(--_s) 1"><path d="M10 3.5 5.5 8l4.5 4.5" /></svg>
             </button>
           }
           <div class="cap" aria-live="polite" style="inline-size: min(220px, 55%); min-inline-size: 0; text-align: center; overflow: hidden">
@@ -166,7 +164,7 @@ const WHEEL_PX = 170;
           </div>
           @if (controls()) {
             <button type="button" class="nav" style="box-sizing: border-box; display: grid; place-items: center; flex: none; padding: 0; border-radius: 50%; background: var(--ui-bg-surface); color: var(--ui-text); box-shadow: var(--ui-shadow-sm); transition: transform calc(160ms * var(--ui-motion-scale)) var(--ui-ease-out)" [attr.aria-label]="t().next" [disabled]="front() >= items().length - 1" (click)="step(1)">
-              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="scale: var(--_s, 1) 1"><path d="M6 3.5 10.5 8 6 12.5" /></svg>
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="scale: var(--_s) 1"><path d="M6 3.5 10.5 8 6 12.5" /></svg>
             </button>
           }
         </div>
@@ -195,6 +193,7 @@ const WHEEL_PX = 170;
       :host { display: grid; inline-size: 100%; min-inline-size: 0; }
     }
     :host {
+      --_s: 1;
       --_c: light-dark(var(--ui-text), var(--ui-bg-canvas));
       --_fl: var(--ui-cover-flow-floor, light-dark(color-mix(in srgb, var(--_c) 16%, #0000), color-mix(in srgb, var(--_c) 45%, #0000)));
       --_rf: light-dark(rgb(0 0 0 / 0.22), rgb(0 0 0 / 0.3));
@@ -235,7 +234,7 @@ const WHEEL_PX = 170;
       .tick::before { forced-color-adjust: none; background: CanvasText; }
       .tick[aria-current]::before { background: Highlight; }
     }
-    @keyframes ui-cover-flow-in { from { opacity: 0; translate: calc(14px * var(--_d, 1) * var(--_s, 1)) 4px; filter: blur(3px); } }
+    @keyframes ui-cover-flow-in { from { opacity: 0; translate: calc(14px * var(--_d, 1) * var(--_s)) 4px; filter: blur(3px); } }
   `,
 })
 export class UiCoverFlow {
@@ -524,7 +523,7 @@ export class UiCoverFlow {
     }
   }
 
-  /** Reduced motion, or --ui-motion-scale: 0. Read once per drag, run or render, then kept for every paint. */
+  /** Reduced motion, or --ui-motion-scale: 0. Read once per drag, run or render to keep paints cheap. */
   private calm(): boolean {
     this.still = !!this.motion?.matches || parseFloat(this.view?.getComputedStyle(this.host).getPropertyValue('--ui-motion-scale') ?? '') === 0;
     return this.still;

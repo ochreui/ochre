@@ -1,7 +1,6 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Badge, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
  * Needs ochre.css (the --ui-* tokens and the ui-ping keyframes), which `npx ochreui init` adds once.
  *
  * Public styling hooks (set them on the element or any ancestor):
@@ -24,7 +23,7 @@ import {
   viewChild,
 } from '@angular/core';
 
-export type BadgeTone = 'neutral' | 'info' | 'success' | 'warning' | 'danger' | 'purple';
+export type BadgeTone = 'neutral' | 'info' | 'success' | 'warning' | 'danger' | 'purple' | 'accent';
 export type BadgeSize = 'sm' | 'md';
 
 const formats = new Map<string, Intl.NumberFormat>();
@@ -112,6 +111,7 @@ export class UiBadgeIcon {}
     :host([data-tone='warning']) { --_ink: var(--ui-warning); --_tint: var(--ui-warning-soft); }
     :host([data-tone='danger']) { --_ink: var(--ui-danger); --_tint: var(--ui-danger-soft); }
     :host([data-tone='purple']) { --_ink: var(--ui-purple); --_tint: var(--ui-purple-soft); }
+    :host([data-tone='accent']) { --_ink: var(--ui-accent); --_tint: var(--ui-accent-soft); }
     :host([data-lead]) { padding-inline-start: calc(var(--_px) - var(--ui-space-0-5)); }
     :host([data-count]) {
       justify-content: center;
@@ -166,7 +166,7 @@ export class UiBadgeIcon {}
   `,
 })
 export class UiBadge {
-  /** Color and meaning: neutral, info (running), success (done), warning (needs you), danger (failed), purple (a kind, like Beta). */
+  /** Color and meaning: neutral, info (running), success (done), warning (needs you), danger (failed), purple (a kind, like Beta), accent (brand). */
   readonly tone = input<BadgeTone>('neutral');
   /** `sm` on rows, `md` next to larger text. */
   readonly size = input<BadgeSize>('sm');

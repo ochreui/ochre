@@ -1,7 +1,6 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Reaction Bar, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
  * Needs ochre.css (the --ui-* tokens and the ui-rise keyframes), which `npx ochreui init` adds once.
  *
  * <ui-reaction-bar>
@@ -9,12 +8,11 @@
  *   <button uiReaction="comment" [(count)]="comments"></button>
  *   <button uiReaction="share" [count]="0"></button>
  * </ui-reaction-bar>
- * Each action is your own <button>: a toggle with aria-pressed and a public count. A click flips it,
- * adds or removes one, pops the icon and rolls only the digits that changed.
+ * Each action is your own <button>: a toggle with aria-pressed and a count that rolls when it changes.
  * Built-in icons for like, comment, repost and share; any other kind takes your <svg> and a label.
  *
  * Public styling hooks (set them on the element or any ancestor):
- *   --ui-reaction-bar-on        pressed colour, every action (default: blue); Clean look
+ *   --ui-reaction-bar-on        pressed color, every action (default: blue); Clean look
  *   --ui-reaction-bar-like      pressed like    (default: pink)        with data-ui-look="tray"
  *   --ui-reaction-bar-comment   pressed comment (default: sky blue)    with data-ui-look="tray"
  *   --ui-reaction-bar-repost    pressed repost  (default: purple)      with data-ui-look="tray"
@@ -161,13 +159,14 @@ export class UiReactionBar {
       --_w: color-mix(in srgb, var(--ui-text) calc(3.5% + 1%*var(--_t)), transparent);
       --_tint: color-mix(in srgb, light-dark(color-mix(in srgb, var(--_on) 50%, transparent), var(--_on)) calc(12% - 12%*var(--_t)), transparent);
       --_ring: color-mix(in srgb, var(--ui-text) 7%, transparent);
+      --_bg: transparent;
       block-size: var(--_h);
       min-inline-size: calc(var(--_h)*var(--_t));
       margin: 0;
       padding: 0 var(--_px);
       border: 0;
       border-radius: calc(var(--ui-radius-sm) + var(--ui-radius-full)*var(--_t));
-      background: var(--_bg, transparent);
+      background: var(--_bg);
       box-shadow: inset 0 0 0 .5px color-mix(in srgb, var(--_ring) calc(100% - var(--_t)*100%), transparent);
       font: var(--ui-weight-medium) calc(var(--ui-text-base) + 1px*var(--_t))/var(--ui-leading-base) var(--ui-font-sans);
       cursor: pointer;
@@ -288,7 +287,7 @@ export class UiReaction {
       const clip = this.clip().nativeElement;
       const fit = () => {
         const row = this.row().nativeElement;
-        clip.style.width = this.text() ? `${row.getBoundingClientRect().width / (row.currentCSSZoom || 1)}px` : '0px';
+        clip.style.width = this.text() ? `${parseFloat(row.ownerDocument.defaultView?.getComputedStyle(row).width ?? '') || row.offsetWidth}px` : '0px';
       };
       fit();
       if (typeof ResizeObserver === 'undefined') return;

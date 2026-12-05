@@ -1,18 +1,15 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Breadcrumb, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
- * Needs ochre.css (the --ui-* tokens and the .ui-menu-* row classes), which `npx ochreui init` adds once,
- * and dropdown-menu.ts (`npx ochreui add dropdown-menu`, which brings overlay.ts), which draws the fold menu.
+ * Needs ochre.css (`npx ochreui init`) and dropdown-menu.ts (`npx ochreui add dropdown-menu`).
  *
  * <ui-breadcrumb>
  *   <a uiCrumb routerLink="/projects"><svg uiCrumbIcon …/>Northwind</a>
  *   <a uiCrumb routerLink="/projects/design">Design</a>
  *   <span uiCrumb>Brand refresh</span>
  * </ui-breadcrumb>
- * Your own links and buttons are the crumbs, so router links, new tabs and click handlers stay yours.
- * The last crumb is the current page. Past `maxItems`, or when the row gets too narrow, the middle folds
- * into a "…" menu; the first and last crumbs always stay. The row never wraps.
+ * Your own links and buttons are the crumbs; the last one is the current page. Past `maxItems`, or when
+ * the row gets too narrow, the middle folds into a "…" menu. The row never wraps.
  *
  * Public styling hooks (set them on the element or any ancestor):
  *   --ui-breadcrumb-color          crumbs and the "…" (default: muted text)
@@ -180,7 +177,7 @@ export class UiCrumb {
             <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.5" cy="8" r="1.25" /><circle cx="8" cy="8" r="1.25" /><circle cx="12.5" cy="8" r="1.25" /></svg>
           </button>
           <ui-menu #menu class="menu" fade [aria-label]="l().menu">
-            @for (c of folded(); track c; let i = $index) {
+            @for (c of folded(); track $index; let i = $index) {
               @if (c.href(); as href) {
                 <a uiMenuItem class="row" [href]="href" [style.--_i]="i" (click)="follow($event, c)">
                   <svg uiMenuIcon viewBox="0 0 16 16"><path d="M4.5 2.5v5a3 3 0 0 0 3 3h5M10 8l2.5 2.5L10 13" /></svg>{{ c.text() }}

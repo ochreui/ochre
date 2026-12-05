@@ -1,15 +1,11 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Enrichment Orbit, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
- * Needs ochre.css (the --ui-* tokens), which `npx ochreui init` adds once.
+ * Needs ochre.css (the --ui-* tokens), added once by `npx ochreui init`.
  *
  * <ui-enrichment-orbit />
- * A decorative card illustration: a record tile inside two thin rings, a colour comet running around
- * each ring in opposite directions, and three data nodes orbiting the outer ring while staying upright.
- * It keeps a 3 : 2 box and scales with its container (560 px wide at most; set your own width with a class).
- * The motion waits while it is off-screen or in a hidden tab and starts over when it comes back.
- * With reduced motion (or --ui-motion-scale: 0) it is a still pose: nodes 120° apart, comets at the top.
+ * A decorative illustration: a record tile inside two rings, with colour comets running around them and
+ * three data nodes orbiting the outer one. 3 : 2 and 560px wide at most.
  *
  * Public styling hooks (set them on the element or any ancestor):
  *   --ui-enrichment-orbit-ring      ring colour

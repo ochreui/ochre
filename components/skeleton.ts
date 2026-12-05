@@ -1,7 +1,6 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Skeleton, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
  * Needs ochre.css (the --ui-* tokens and the ui-sheen and ui-fade-in keyframes), which `npx ochreui init` adds once.
  *
  * <ui-skeleton> is one gray shape sized like the content it stands in for.
@@ -102,16 +101,13 @@ const toLine = (v: SkeletonLength | boolean | null | undefined): string | null =
   `,
 })
 export class UiSkeleton {
-  /** Width: a number is px, a string any CSS length. Never wider than its parent. Left out, it fills the space it is given. */
+  /** Width: a number is px, a string any CSS length. Default: fills the space, never wider than its parent. */
   readonly width = input<string | null, SkeletonLength | null | undefined>(null, { transform: toLength });
   /** Height of the shape. Default 12px. */
   readonly height = input<string | null, SkeletonLength | null | undefined>(null, { transform: toLength });
   /** Corner radius. Default --ui-radius-sm; "50%" makes a circle. */
   readonly radius = input<string | null, SkeletonLength | null | undefined>(null, { transform: toLength });
-  /**
-   * Sits the shape centred in a box as tall as the text line it stands in for, so the row keeps its height.
-   * Set it bare for one line of the current text, or give a length (a number is px; 0 turns it off).
-   */
+  /** Centers the shape in a box as tall as a text line; bare for the current line height, or a length (number is px; 0 turns it off). */
   readonly line = input<string | null, SkeletonLength | boolean | null | undefined>(null, { transform: toLine });
 }
 

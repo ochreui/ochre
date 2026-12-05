@@ -1,13 +1,11 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Code Block, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
- * Needs ochre.css (the --ui-* tokens and the .ui-btn-icon / .ui-sr primitives), which `npx ochreui init` adds once.
+ * Needs ochre.css (`npx ochreui init`).
  *
  * <ui-code-block language="ts" filename="agents/reviewer.ts" lineNumbers [highlightLines]="[8, 9]" [code]="source" />
- * Code to read and copy: a header with the file name (or the language) and a copy button, optional line numbers,
- * highlighted lines, and long lines that scroll inside. A small built-in colorizer handles TypeScript / JavaScript,
- * JSON, shell and Python; anything else stays plain text.
+ * Code to read and copy: a header with the file name and a copy button, optional line numbers and highlighted
+ * lines. A small built-in colorizer handles TypeScript / JavaScript, JSON, shell and Python.
  *
  * Public styling hooks (set them on the element or any ancestor):
  *   --ui-code-block-radius     outer corners (default 10px; Classic 12px)

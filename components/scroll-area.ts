@@ -1,12 +1,10 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Scroll Area, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
- * Needs ochre.css (the --ui-* tokens), which `npx ochreui init` adds once.
+ * Needs ochre.css (`npx ochreui init`).
  *
  * <ui-scroll-area maxHeight="240" fade label="Release notes"><ul>…</ul></ui-scroll-area>
- * Scrolling stays the browser's own (wheel, touch, keys, find in page, scrollIntoView). On top it draws a slim bar
- * that shows on hover and while scrolling, with a thumb you can drag and a track you can press to page.
+ * Native scrolling with a slim overlay bar on top: it shows on hover and while scrolling, with a draggable thumb.
  *
  * Public styling hooks (set them on the element or any ancestor):
  *   --ui-scroll-area-thumb         thumb at rest (default: faint ink)

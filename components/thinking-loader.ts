@@ -1,13 +1,11 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Thinking Loader, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
  * Needs ochre.css (the --ui-* tokens and the ui-draw keyframes), which `npx ochreui init` adds once.
  *
  * <ui-thinking-loader [phases]="['Thinking', 'Searching the web', 'Writing response']" [done]="streaming()" />
- * A small "the model is working" chip: eight fading rays and a shimmering label that rolls through
- * the phases, then settles on a check and "Thought for 4s". Drive it from your stream with [phase],
- * or let it step on its own every `interval` ms. Screen readers hear each phase once, politely.
+ * A "model is working" chip: fading rays and a shimmering label that rolls through the phases, then a check
+ * and "Thought for 4s". Drive it with [phase] or let it step every `interval` ms.
  *
  * Public styling hooks (set them on the element or any ancestor):
  *   --ui-thinking-loader-bg       chip fill (default: the surface; the canvas in dark mode)
@@ -294,8 +292,8 @@ export class UiThinkingLoader {
 
   private measure(): void {
     const box = this.box().nativeElement;
-    const el = box.querySelector(':scope > :not(.out)');
-    const w = el ? Math.ceil(el.getBoundingClientRect().width) : 0;
+    const el = box.querySelector<HTMLElement>(':scope > :not(.out)');
+    const w = el ? Math.ceil(parseFloat(this.win?.getComputedStyle(el).width ?? '') || el.offsetWidth) : 0;
     if (!w || w === this.width) return;
     box.style.transition = this.width ? '' : 'none';
     box.style.inlineSize = `${w}px`;

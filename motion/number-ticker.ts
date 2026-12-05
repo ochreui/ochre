@@ -1,14 +1,11 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Number Ticker, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
- * Needs ochre.css (the --ui-* tokens), which `npx ochreui init` adds once.
+ * Needs ochre.css (`npx ochreui init`).
  *
  * <p class="kpi"><ui-number-ticker [value]="revenue()" [format]="{ style: 'currency', currency: 'USD', maximumFractionDigits: 0 }" /></p>
- * Odometer digits: each one sits in its own window and rolls to its new value, up when the number grows and
- * down when it shrinks. The first time it scrolls into view it counts in from zero. Formatting is Intl.NumberFormat;
- * size, weight and colour come from the parent, and tabular digits keep the width steady while it rolls.
- * It looks the same in Clean and Classic, so it has no Classic rules.
+ * Odometer digits that roll to each new value and count in from zero the first time they scroll into view.
+ * Formatting is Intl.NumberFormat; size, weight and colour come from the parent.
  *
  * Public styling hook (set it on the element or any ancestor):
  *   --ui-number-ticker-fade   how far the soft fade reaches into the top and bottom of each digit window (default 20%)

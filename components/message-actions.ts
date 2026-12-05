@@ -1,20 +1,19 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Message Actions, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
  * Needs ochre.css (the --ui-* tokens and shared classes), which `npx ochreui init` adds once.
  *
  * <article uiMessage>
  *   <p uiMessageText [version]="v()">{{ answers[v()] }}</p>
  *   <ui-message-actions [text]="answers[v()]" [versions]="answers" [(version)]="v" (regenerate)="retry()" (feedback)="save($event)" />
  * </article>
- * The quiet row under an assistant's answer: copy, regenerate with a version switcher, thumbs up and down
- * (down asks what went wrong), and read aloud. `uiMessage` lights the bar while the message is hovered or focused.
+ * The quiet row under an assistant's answer: copy, regenerate with versions, thumbs up and down, read aloud.
+ * `uiMessage` lights the bar while the message is hovered or focused.
  *
  * Public styling hooks (set them on the element or any ancestor):
  *   --ui-message-actions-quiet   bar opacity at rest (default 0.6)
  *   --ui-message-actions-size    button size (default 28px, Classic 30px, touch 36px)
- *   --ui-message-actions-bars    read-aloud equalizer colour (default --ui-info)
+ *   --ui-message-actions-bars    read-aloud equalizer color (default --ui-info)
  */
 import {
   Component,
@@ -201,6 +200,8 @@ export class UiMessageText {
   styles: `
     :host {
       --_t: var(--ui-look-tray, 0);
+      --_o: 0;
+      --_w: 0s;
       position: absolute;
       bottom: calc(100% + 6px);
       left: 50%;
@@ -214,9 +215,9 @@ export class UiMessageText {
       font: 500 calc(12px - 0.5px*var(--_t)) / calc(20px - 4px*var(--_t)) var(--ui-font-sans);
       white-space: nowrap;
       pointer-events: none;
-      opacity: var(--_o, 0);
-      translate: -50% calc(3px*var(--_o, 0) - 3px);
-      transition: opacity calc(140ms*var(--ui-motion-scale)) var(--ui-ease-out) var(--_w, 0s), translate calc(200ms*var(--ui-motion-scale)) var(--ui-ease-out) var(--_w, 0s);
+      opacity: var(--_o);
+      translate: -50% calc(3px*var(--_o) - 3px);
+      transition: opacity calc(140ms*var(--ui-motion-scale)) var(--ui-ease-out) var(--_w), translate calc(200ms*var(--ui-motion-scale)) var(--ui-ease-out) var(--_w);
     }
     @media (forced-colors: active) {
       :host { border: 1px solid CanvasText; }
@@ -235,7 +236,7 @@ export class UiMessageTip {
     '[inert]': 'count() < 2',
   },
   template: `
-    <span style="display: flex; min-width: 0; overflow: clip; overflow-clip-margin: 4px; opacity: var(--_v, 0); transition: opacity calc(260ms*var(--_m)) var(--ui-ease-out) calc(100ms*var(--_m))">
+    <span style="display: flex; min-width: 0; overflow: clip; overflow-clip-margin: 4px; opacity: var(--_v); transition: opacity calc(260ms*var(--_m)) var(--ui-ease-out) calc(100ms*var(--_m))">
       <span role="group" [attr.aria-label]="labels().versions" style="display: flex; align-items: center; gap: 2px">
         <button type="button" [attr.aria-label]="labels().previous" [attr.aria-disabled]="index() === 0 || null" (click)="step.emit(-1)">
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 4 5.5 8l4 4" /></svg>
@@ -257,6 +258,7 @@ export class UiMessageTip {
     :host {
       --_t: var(--ui-look-tray, 0);
       --_m: var(--ui-motion-scale);
+      --_v: 0;
       display: grid;
       grid-template-columns: 0fr;
       transition: grid-template-columns calc(420ms*var(--_m)) var(--ui-ease-out);
@@ -314,10 +316,10 @@ export class UiMessageVersions {
     <div class="f" [attr.data-open]="open() || null">
       <div [style]="clip">
         <div role="group" [attr.aria-labelledby]="askId" style="container-type: inline-size; margin-top: calc(2px*var(--_t)); padding: calc(10px + 2px*var(--_t)) calc(8px + 6px*var(--_t)) calc(8px + 6px*var(--_t)); border-radius: calc(16px*var(--_t)); background: color-mix(in srgb, var(--ui-bg-surface) calc(100%*var(--_t)), transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ui-hairline) calc(60%*var(--_t)), transparent), 0 1px 3px color-mix(in srgb, var(--ui-bg-scrim) calc(20%*var(--_t)), transparent)">
-          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; height: var(--_xs, 24px); margin-bottom: calc(8px - 2px*var(--_t)); color: var(--ui-text); font: 500 calc(13px - 0.5px*var(--_t)) / 20px var(--ui-font-sans)">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; height: var(--_xs); margin-bottom: calc(8px - 2px*var(--_t)); color: var(--ui-text); font: 500 calc(13px - 0.5px*var(--_t)) / 20px var(--ui-font-sans)">
             <span [id]="askId">{{ labels().ask }}</span>
             <button type="button" class="x" [attr.aria-label]="labels().close" (click)="closed.emit()"
-              style="display: grid; place-items: center; width: var(--_xs, 24px); height: var(--_xs, 24px); margin: 0; padding: 0; border: var(--_bd, 0); border-radius: calc(6px + 1px*var(--_t)); background: var(--_bg, none); color: var(--_fg, var(--ui-gray-500)); cursor: pointer">
+              style="display: grid; place-items: center; width: var(--_xs); height: var(--_xs); margin: 0; padding: 0; border: var(--_bd, 0); border-radius: calc(6px + 1px*var(--_t)); background: var(--_bg); color: var(--_fg); cursor: pointer">
               <svg viewBox="0 0 16 16" aria-hidden="true" [style]="icon"><path d="m4.5 4.5 7 7m0-7-7 7" /></svg>
             </button>
           </div>
@@ -341,7 +343,7 @@ export class UiMessageVersions {
             <div [style]="clip">
               <input type="text" dir="auto" [placeholder]="labels().otherPlaceholder" [attr.aria-label]="labels().otherLabel" [value]="words()" [readOnly]="sent()"
                 (input)="words.set($any($event.target).value)" (keydown.enter)="send()"
-                style="box-sizing: border-box; width: 100%; height: var(--_ih, calc(32px - 2px*var(--_t))); margin: 8px 0 0; padding: 0 10px; border: var(--_bd, 0); border-radius: calc(6px + 2px*var(--_t)); background: color-mix(in srgb, var(--ui-text) calc(5%*var(--_t)), var(--ui-bg-surface)); box-shadow: inset 0 0 0 1px var(--ui-border-strong); color: var(--ui-text); font: var(--_if, calc(13px - 0.5px*var(--_t))) / 20px var(--ui-font-sans)" />
+                style="box-sizing: border-box; width: 100%; height: var(--_ih); margin: 8px 0 0; padding: 0 10px; border: var(--_bd, 0); border-radius: calc(6px + 2px*var(--_t)); background: color-mix(in srgb, var(--ui-text) calc(5%*var(--_t)), var(--ui-bg-surface)); box-shadow: inset 0 0 0 1px var(--ui-border-strong); color: var(--ui-text); font: var(--_if, calc(13px - 0.5px*var(--_t))) / 20px var(--ui-font-sans)" />
             </div>
           </div>
         </div>
@@ -353,6 +355,9 @@ export class UiMessageVersions {
       --_t: var(--ui-look-tray, 0);
       --_m: var(--ui-motion-scale);
       --_h: calc(28px - 2px*var(--_t));
+      --_xs: 24px;
+      --_ih: calc(32px - 2px*var(--_t));
+      --_cur: pointer;
       display: block;
       font-family: var(--ui-font-sans);
     }
@@ -364,6 +369,9 @@ export class UiMessageVersions {
       grid-template-rows: 0fr;
       transition: grid-template-rows calc(420ms*var(--_m)) var(--ui-ease-out);
     }
+    .x { --_bg: none; --_fg: var(--ui-gray-500); }
+    .c { --_bg: color-mix(in srgb, var(--ui-text) calc(5%*var(--_t)), transparent); --_fg: color-mix(in srgb, var(--ui-text) calc(40%*var(--_t)), var(--ui-text-muted)); }
+    .s { --_bg: var(--ui-bg-neutral-solid); --_fg: var(--ui-text-on-neutral); }
     [data-open] { --_v: 1; --_od: calc(320ms*var(--_m)); --_dl: calc(80ms*var(--_m)); grid-template-rows: 1fr; }
     @media (hover: hover) {
       .c:hover:enabled:not([aria-pressed='true']), .x:hover { --_bg: color-mix(in srgb, var(--ui-text) calc(3.5% + 5%*var(--_t)), transparent); --_fg: var(--ui-text); }
@@ -404,13 +412,13 @@ export class UiMessageFeedback {
   protected readonly icon =
     'width: calc(16px - 2px*var(--_t)); height: calc(16px - 2px*var(--_t)); fill: none; stroke: currentColor; stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round';
   private readonly pill =
-    'display: inline-flex; align-items: center; justify-content: center; height: var(--_h); margin: 0; border: var(--_bd, 0); border-radius: calc(6px + 2px*var(--_t)); font: inherit; font-size: calc(13px - 1px*var(--_t)); line-height: 20px; cursor: var(--_cur, pointer); transition: background-color calc(160ms*var(--_m)) var(--ui-ease-out), color calc(160ms*var(--_m)) var(--ui-ease-out), opacity calc(200ms*var(--_m)) var(--ui-ease-out);';
+    'display: inline-flex; align-items: center; justify-content: center; height: var(--_h); margin: 0; border: var(--_bd, 0); border-radius: calc(6px + 2px*var(--_t)); font: inherit; font-size: calc(13px - 1px*var(--_t)); line-height: 20px; cursor: var(--_cur); transition: background-color calc(160ms*var(--_m)) var(--ui-ease-out), color calc(160ms*var(--_m)) var(--ui-ease-out), opacity calc(200ms*var(--_m)) var(--ui-ease-out);';
   protected readonly chip =
     this.pill +
-    'padding: 0 calc(10px - 1px*var(--_t)); font-weight: calc(500 - 100*var(--_t)); background: var(--_bg, color-mix(in srgb, var(--ui-text) calc(5%*var(--_t)), transparent)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-hairline) calc(100% - 100%*var(--_t)), transparent); color: var(--_fg, color-mix(in srgb, var(--ui-text) calc(40%*var(--_t)), var(--ui-text-muted)))';
+    'padding: 0 calc(10px - 1px*var(--_t)); font-weight: calc(500 - 100*var(--_t)); background: var(--_bg); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-hairline) calc(100% - 100%*var(--_t)), transparent); color: var(--_fg)';
   protected readonly send_ =
     this.pill +
-    '--_dop: calc(0.3 + 0.02*var(--_t)); min-width: calc(60px - 2px*var(--_t)); margin-inline-start: auto; padding: 0 calc(10px + 1px*var(--_t)); font-weight: 500; background: var(--_bg, var(--ui-bg-neutral-solid)); color: var(--_fg, var(--ui-text-on-neutral))';
+    '--_dop: calc(0.3 + 0.02*var(--_t)); min-width: calc(60px - 2px*var(--_t)); margin-inline-start: auto; padding: 0 calc(10px + 1px*var(--_t)); font-weight: 500; background: var(--_bg); color: var(--_fg)';
 
   protected readonly askId = `ui-message-ask-${nextId++}`;
   protected readonly picked = signal<string | null>(null);
@@ -460,8 +468,8 @@ export class UiMessageFeedback {
           @case ('copy') {
             <span class="slot" style="position: relative; display: grid">
               <button type="button" class="b" [attr.aria-label]="t().copy" (click)="copy()">
-                <span class="sw" [class.on]="copyState() === 'ok'" style="display: grid; scale: var(--_z, 1); transition: scale var(--_d) var(--_e)">
-                  <svg viewBox="0 0 16 16" aria-hidden="true" style="grid-area: 1 / 1; opacity: var(--_a, 1); scale: calc(0.6 + 0.4*var(--_a, 1)); filter: blur(calc(2px - 2px*var(--_a, 1))); transition: var(--_x)">
+                <span class="sw" [class.on]="copyState() === 'ok'" style="display: grid; scale: var(--_z); transition: scale var(--_d) var(--_e)">
+                  <svg viewBox="0 0 16 16" aria-hidden="true" style="grid-area: 1 / 1; opacity: var(--_a); scale: calc(0.6 + 0.4*var(--_a)); filter: blur(calc(2px - 2px*var(--_a))); transition: var(--_x)">
                     <g style="fill: currentColor; stroke: none; opacity: calc(1 - var(--_t))">
                       <path d="M3.2 1h5.6A2.2 2.2 0 0 1 11 3.2v.3H5.7a2.2 2.2 0 0 0-2.2 2.2V11h-.3A2.2 2.2 0 0 1 1 8.8V3.2A2.2 2.2 0 0 1 3.2 1Z" />
                       <rect x="5" y="5" width="10" height="10" rx="2.2" />
@@ -471,7 +479,7 @@ export class UiMessageFeedback {
                       <path d="M10.5 5.5V3.3a1.8 1.8 0 0 0-1.8-1.8H3.3a1.8 1.8 0 0 0-1.8 1.8v5.4a1.8 1.8 0 0 0 1.8 1.8h2.2" />
                     </g>
                   </svg>
-                  <svg viewBox="0 0 16 16" aria-hidden="true" style="grid-area: 1 / 1; opacity: var(--_on, 0); scale: calc(0.6 + 0.4*var(--_on, 0)); filter: blur(calc(2px - 2px*var(--_on, 0))); transition: var(--_x)">
+                  <svg viewBox="0 0 16 16" aria-hidden="true" style="grid-area: 1 / 1; opacity: var(--_on); scale: calc(0.6 + 0.4*var(--_on)); filter: blur(calc(2px - 2px*var(--_on))); transition: var(--_x)">
                     <g style="opacity: calc(1 - var(--_t))">
                       <circle cx="8" cy="8" r="6.5" style="fill: var(--ui-success); stroke: none" />
                       <path d="m5.4 8.1 1.8 1.8 3.5-3.7" style="stroke: var(--ui-bg-surface); stroke-width: 1.5px" />
@@ -513,12 +521,12 @@ export class UiMessageFeedback {
           @case ('speak') {
             <span class="slot" style="position: relative; display: grid">
               <button type="button" class="b sp" [attr.aria-label]="playing() ? t().stop : t().read" [attr.aria-pressed]="playing()" (click)="speak()">
-                <span class="sw" [class.on]="playing()" style="display: grid; scale: var(--_z, 1); transition: scale var(--_d) var(--_e)">
-                  <svg viewBox="0 0 16 16" aria-hidden="true" style="grid-area: 1 / 1; opacity: var(--_a, 1); scale: calc(0.6 + 0.4*var(--_a, 1)); filter: blur(calc(2px - 2px*var(--_a, 1))); transition: var(--_x)">
+                <span class="sw" [class.on]="playing()" style="display: grid; scale: var(--_z); transition: scale var(--_d) var(--_e)">
+                  <svg viewBox="0 0 16 16" aria-hidden="true" style="grid-area: 1 / 1; opacity: var(--_a); scale: calc(0.6 + 0.4*var(--_a)); filter: blur(calc(2px - 2px*var(--_a))); transition: var(--_x)">
                     <path [style]="solid" d="M2.5 5.8h2L8 3v10l-3.5-2.8h-2a1 1 0 0 1-1-1V6.8a1 1 0 0 1 1-1Z" />
                     <path d="M10.6 6.1a2.6 2.6 0 0 1 0 3.8m2-5.7a5.3 5.3 0 0 1 0 7.6" />
                   </svg>
-                  <span aria-hidden="true" style="grid-area: 1 / 1; display: flex; align-items: center; justify-content: center; gap: 2px; width: 16px; height: 16px; color: var(--ui-message-actions-bars, var(--ui-info)); opacity: var(--_on, 0); scale: calc(0.6 + 0.4*var(--_on, 0)); filter: blur(calc(2px - 2px*var(--_on, 0))); transition: var(--_x)">
+                  <span aria-hidden="true" style="grid-area: 1 / 1; display: flex; align-items: center; justify-content: center; gap: 2px; width: 16px; height: 16px; color: var(--ui-message-actions-bars, var(--ui-info)); opacity: var(--_on); scale: calc(0.6 + 0.4*var(--_on)); filter: blur(calc(2px - 2px*var(--_on))); transition: var(--_x)">
                     @for (bar of bars; track $index) {
                       <i [style.--_q]="bar[0]" [style.--_p]="bar[1]" [style.--_l]="bar[2]"></i>
                     }
@@ -545,6 +553,10 @@ export class UiMessageFeedback {
       --_d: calc(160ms*var(--_m));
       --_x: opacity calc(200ms*var(--_m)) var(--_e), scale calc(300ms*var(--_m)) var(--_e), filter calc(300ms*var(--_m)) var(--_e);
       --_s: var(--ui-message-actions-size, calc(28px + 2px*var(--_t)));
+      --_z: 1;
+      --_a: 1;
+      --_on: 0;
+      --_f: calc(1 - var(--_t));
       display: block;
       font-family: var(--ui-font-sans);
     }
@@ -586,12 +598,12 @@ export class UiMessageFeedback {
       stroke-linecap: round;
       stroke-linejoin: round;
     }
-    .b > svg { scale: var(--_z, 1); transition: scale var(--_d) var(--_e); }
+    .b > svg { scale: var(--_z); transition: scale var(--_d) var(--_e); }
     .v[aria-pressed='true'] > svg { animation: pop calc(420ms*var(--_m)) var(--_e); }
     @keyframes pop { 28% { scale: calc(1.21 + 0.06*var(--_t)); } 70% { scale: 0.97; } }
     [data-spin] { --_spin: ui-spin; }
     .on { --_a: 0; --_on: 1; --_draw: ui-draw; }
-    i { width: 2px; height: calc(11px + 1px*var(--_t)); border-radius: 1px; background: currentColor; scale: 1 calc(0.3 + var(--_on, 0)*(var(--_q) - 0.3)); }
+    i { width: 2px; height: calc(11px + 1px*var(--_t)); border-radius: 1px; background: currentColor; scale: 1 calc(0.3 + var(--_on)*(var(--_q) - 0.3)); }
     .on i { animation: eq calc(var(--_p)*var(--_m)) ease-in-out var(--_l) infinite; }
     @keyframes eq { 0%, 100% { scale: 1 0.3; } 50% { scale: 1 1; } }
     @media (hover: hover) {
@@ -651,7 +663,7 @@ export class UiMessageActions {
 
   protected readonly rowId = `ui-message-feedback-${nextId++}`;
   protected readonly thumb = 'm5.8 7.2 2.5-5.3c1.1 0 1.9.9 1.9 2v2.5h2.9a1.6 1.6 0 0 1 1.6 1.9l-1 5a1.6 1.6 0 0 1-1.6 1.2H5.8Z';
-  protected readonly solid = 'fill: currentColor; fill-opacity: var(--_f, calc(1 - var(--_t))); stroke-width: calc(1.15px*var(--_t))';
+  protected readonly solid = 'fill: currentColor; fill-opacity: var(--_f); stroke-width: calc(1.15px*var(--_t))';
   protected readonly bars = [
     ['0.8', '900ms', '0s'],
     ['0.5', '760ms', '-300ms'],

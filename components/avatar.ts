@@ -1,15 +1,13 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Avatar, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
  * Needs ochre.css (the --ui-* tokens and the ui-wave keyframes), which `npx ochreui init` adds once.
  *
  * <ui-avatar> is a person's picture or initials on their own soft color, a square for a workspace,
  * or an agent's 3 x 3 pixel mark. <ui-avatar-group> overlaps avatars and ends in "+N".
  *
  * Public styling hooks (set them on the element or any ancestor):
- *   --ui-avatar-ring   gap around status dots and grouped avatars (default --ui-bg-surface; set it to the
- *                      background the avatars sit on)
+ *   --ui-avatar-ring   gap around status dots and grouped avatars; match the background (default --ui-bg-surface)
  *   --ui-avatar-wave   one cycle of a working agent's ripple (default 1200ms; still with reduced motion)
  */
 import {
@@ -58,10 +56,7 @@ function firstGrapheme(text: string): string {
   return '';
 }
 
-/**
- * Up to two letters: the first of the first word and of the last word. Leading punctuation is skipped,
- * and so are suffixes such as Jr. or III after the first word (V, VI and MD only in names of three words or more).
- */
+/** Up to two initials, from the first and last word, skipping leading punctuation and suffixes like Jr. or III. */
 export function initialsOf(name: string, locale?: string): string {
   const all = name
     .trim()

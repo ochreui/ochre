@@ -1,13 +1,11 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Filter Menu, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
  * Needs ochre.css (the --ui-* tokens, .ui-btn-icon, .ui-sr and the shared keyframes), which `npx ochreui init` adds once.
  *
  * <ui-filter-menu [groups]="groups" [formField]="form.filters" />
- * Grouped checkbox filters in one card: a removable chip per pick, Clear all, groups that fold away,
- * and one tab stop for the whole list. The value is `{ [groupId]: optionId[] }`, with [(value)],
- * signal forms, reactive forms or ngModel.
+ * Grouped checkbox filters in one card, with a removable chip per pick and Clear all.
+ * The value is `{ [groupId]: optionId[] }`, via [(value)], signal forms, reactive forms or ngModel.
  *
  * Public styling hooks (set them on the element or any ancestor):
  *   --ui-filter-menu-width   widest the card grows (default 400px; Classic adds its 20px tray)
@@ -109,21 +107,21 @@ const CLIP = 'min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; whi
 const DROP = '0 1px 1px color-mix(in srgb, var(--ui-gray-1000) 6%, transparent)';
 const ROW = `display: flex; align-items: center; inline-size: 100%; box-sizing: border-box; border-radius: ${tray('var(--ui-radius-sm)', '4px')}; text-align: start; transition: background-color calc(var(--_hd) * var(--_m)) var(--ui-ease-out)`;
 const SOFT = 'color-mix(in srgb, var(--ui-text-muted) calc(40% * var(--_t)), var(--ui-text))';
-const CHIP = `flex: none; display: inline-flex; align-items: center; gap: var(--ui-space-0-5); box-sizing: border-box; block-size: var(--_ch); padding-inline: ${tray('var(--ui-space-2)', '3px')} ${tray('3px', '1px')}; border-radius: ${tray('var(--ui-radius-sm)', '4px')}; background: var(--_cb, color-mix(in srgb, var(--ui-text) 8%, var(--ui-bg-surface))); color: ${SOFT}; font: ${tray('var(--ui-text-sm)', '1px')} / ${tray('var(--ui-leading-xs)', '2.6px')} var(--ui-font-sans); font-weight: ${tray('var(--ui-weight-medium)', '-100')}`;
+const CHIP = `flex: none; display: inline-flex; align-items: center; gap: var(--ui-space-0-5); box-sizing: border-box; block-size: var(--_ch); padding-inline: ${tray('var(--ui-space-2)', '3px')} ${tray('3px', '1px')}; border-radius: ${tray('var(--ui-radius-sm)', '4px')}; background: var(--_cb); color: ${SOFT}; font: ${tray('var(--ui-text-sm)', '1px')} / ${tray('var(--ui-leading-xs)', '2.6px')} var(--ui-font-sans); font-weight: ${tray('var(--ui-weight-medium)', '-100')}`;
 const SMALL = `font-size: ${tray('var(--ui-text-sm)', '0.5px')}; line-height: ${tray('var(--ui-leading-xs)', '2.6px')}`;
 const COUNT = `flex: none; ${SMALL}; font-weight: var(--ui-weight-regular); font-variant-numeric: tabular-nums`;
 const ICON = 'fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round';
 const KEY = tray('var(--ui-space-4)', '6px');
 
-/** Static geometry, kept inline so the stylesheet only carries states. Classic values come from --_t. */
+/** Static geometry kept inline so the stylesheet stays under budget; --_t switches to Classic values. */
 const S = {
   card: `padding: ${tray('0px', 'var(--ui-space-4)')} ${tray('0px', 'var(--ui-space-4)')} ${tray('0px', '10px')}; border-radius: var(--ui-filter-menu-radius, ${tray('10px', '10px')}); background: color-mix(in srgb, var(--ui-bg-surface) calc(100% * var(--_t)), transparent); box-shadow: 0 0 0 calc(1px * var(--_t)) var(--ui-hairline), 0 1px 2px color-mix(in srgb, var(--ui-gray-1000) calc(6% * var(--_t)), transparent)`,
   head: `display: flex; align-items: center; justify-content: space-between; gap: var(--ui-space-3); padding-block: ${tray('var(--ui-space-3)', '-12px')} ${tray('8px', '-8px')}; padding-inline: ${tray('var(--ui-space-4)', '-14px')} ${tray('10px', '-8px')}`,
   title: `${CLIP}; font-size: calc(var(--ui-text-md) + 1px); line-height: ${tray('var(--ui-leading-lg)', '-5.4px')}; font-weight: ${tray('var(--ui-weight-medium)', '100')}; letter-spacing: calc(-0.15px * var(--_t))`,
   clear: `flex: none; block-size: ${tray('var(--ui-control-h-sm)', '-1.4px')}; padding-inline: ${tray('var(--ui-space-2)', '-2px')}; border-radius: ${tray('var(--ui-radius-sm)', '2px')}; font-weight: ${tray('var(--ui-weight-medium)', '-100')}; transition: ${ms('160ms')} var(--ui-ease-out); transition-property: color, background-color, opacity`,
-  chips: `display: grid; grid-template-rows: var(--_g, 0fr); transition: grid-template-rows ${ms('320ms')} var(--ui-ease-out)`,
+  chips: `display: grid; grid-template-rows: var(--_g); transition: grid-template-rows ${ms('320ms')} var(--ui-ease-out)`,
   clip: 'min-inline-size: 0; min-block-size: 0; overflow: clip',
-  line: `position: relative; display: flex; flex-wrap: var(--_fw, nowrap); gap: ${tray('var(--ui-space-1)', '2px')}; padding: ${tray('0px', 'var(--ui-space-3)')} ${tray('var(--ui-space-4)', '-16px')} ${tray('var(--ui-space-3)', '-12px')}`,
+  line: `position: relative; display: flex; flex-wrap: var(--_fw); gap: ${tray('var(--ui-space-1)', '2px')}; padding: ${tray('0px', 'var(--ui-space-3)')} ${tray('var(--ui-space-4)', '-16px')} ${tray('var(--ui-space-3)', '-12px')}`,
   chip: CHIP,
   more: `${CHIP}; padding-inline: var(--ui-space-2)`,
   text: `${CLIP}; max-inline-size: 180px`,
@@ -131,15 +129,15 @@ const S = {
   xIcon: `width: ${tray('var(--ui-icon-xs)', '2px')}; height: ${tray('var(--ui-icon-xs)', '2px')}; stroke-width: ${tray('1.25px', '0.25px')}`,
   list: `margin-inline: calc(-6px * var(--_t)); padding: ${tray('var(--ui-space-1)', '2px')} ${tray('var(--ui-space-1)', '-4px')} ${tray('var(--ui-space-1)', '-4px')}; border-block-start: calc(1px - 1px * var(--_t)) solid var(--ui-hairline)`,
   header: `${ROW}; block-size: ${tray('var(--ui-control-h-md)', '4px')}; padding-inline: ${tray('var(--ui-space-2)', '-2px')} var(--ui-space-2); gap: ${tray('var(--ui-space-2)', '-1px')}; font-size: ${tray('var(--ui-text-base)', '1px')}; font-weight: var(--ui-weight-medium)`,
-  chevron: `flex: none; width: var(--ui-icon-md); height: var(--ui-icon-md); ${ICON}; stroke-width: ${tray('1.2px', '0.6px')}; rotate: calc(var(--_rot, -90deg) * var(--_dir, 1)); transition: rotate ${ms('260ms')} var(--ui-ease-out)`,
+  chevron: `flex: none; width: var(--ui-icon-md); height: var(--ui-icon-md); ${ICON}; stroke-width: ${tray('1.2px', '0.6px')}; rotate: calc(var(--_rot, -90deg) * var(--_dir)); transition: rotate ${ms('260ms')} var(--ui-ease-out)`,
   name: CLIP,
   count: `${COUNT}; color: var(--ui-text-placeholder)`,
   picked: `${COUNT}; margin-inline-start: auto; color: var(--ui-text-muted)`,
-  body: `display: grid; grid-template-rows: var(--_g, 0fr); padding-block: var(--_pb, 0px); transition: ${ms('320ms')} var(--ui-ease-out); transition-property: grid-template-rows, padding`,
-  options: `min-block-size: 0; overflow: clip; opacity: var(--_o, 0); transition: opacity ${ms('220ms')} var(--ui-ease-out)`,
+  body: `display: grid; grid-template-rows: var(--_g); padding-block: var(--_pb); transition: ${ms('320ms')} var(--ui-ease-out); transition-property: grid-template-rows, padding`,
+  options: `min-block-size: 0; overflow: clip; opacity: var(--_o); transition: opacity ${ms('220ms')} var(--ui-ease-out)`,
   option: `${ROW}; block-size: ${tray('var(--ui-control-h-md)', '2px')}; padding-inline: ${tray('var(--ui-space-8)', '-26px')} ${tray('var(--ui-space-2)', '-2px')}; gap: ${tray('var(--ui-space-2)', '4px')}; color: ${SOFT}`,
   box: `flex: none; display: grid; place-items: center; box-sizing: border-box; width: var(--_bs); height: var(--_bs); border: ${tray('0.5px', '0.5px')} solid var(--_e); border-radius: ${tray('4px', '2px')}; background: var(--_bx); box-shadow: ${DROP}; color: var(--_ck, var(--ui-text-on-neutral)); transition: ${ms(tray('160ms', '20ms'))} var(--ui-ease-out); transition-property: background-color, border-color`,
-  check: `width: ${tray('var(--ui-icon-xs)', '2px')}; height: ${tray('var(--ui-icon-xs)', '2px')}; ${ICON}; stroke-width: 2; stroke-dasharray: 1; stroke-dashoffset: var(--_k, 1)`,
+  check: `width: ${tray('var(--ui-icon-xs)', '2px')}; height: ${tray('var(--ui-icon-xs)', '2px')}; ${ICON}; stroke-width: 2; stroke-dasharray: 1; stroke-dashoffset: var(--_k)`,
   hints: `display: var(--_hn, flex); align-items: center; justify-content: space-between; gap: var(--ui-space-3); box-sizing: border-box; block-size: ${tray('var(--ui-space-8)', '4px')}; padding: ${tray('0px', '10px')} ${tray('var(--ui-space-3)', '-4px')} ${tray('0px', '4px')}; border-block-start: calc(1px - 1px * var(--_t)) solid var(--ui-hairline); color: var(--ui-text-muted); ${SMALL}`,
   hint: `display: flex; align-items: center; gap: ${tray('2px', '4px')}`,
   hintText: `display: inline-block; order: 3; margin-inline-start: ${tray('4px', '-2px')}`,
@@ -237,6 +235,13 @@ const S = {
       --_bs: calc(14px + 6px * var(--_t));
       --_ch: calc(var(--ui-space-6) + 6px * var(--_t));
       --_xs: calc(18px + 4px * var(--_t));
+      --_cb: color-mix(in srgb, var(--ui-text) 8%, var(--ui-bg-surface));
+      --_dir: 1;
+      --_k: 1;
+      --_g: 0fr;
+      --_o: 0;
+      --_pb: 0px;
+      --_fw: nowrap;
       display: block;
       box-sizing: border-box;
       inline-size: 100%;
@@ -385,9 +390,10 @@ export class UiFilterMenu implements ControlValueAccessor, FormValueControl<Filt
     const room = line.clientWidth - px(cs.paddingLeft) - px(cs.paddingRight) + 0.5;
     const gap = px(cs.columnGap);
     if (room <= 1) return this.fit.set(Infinity);
-    const widths = [...line.querySelectorAll<HTMLElement>('.chip:not(.more)')].map((el) => el.getBoundingClientRect().width);
+    const z = line.offsetWidth / line.getBoundingClientRect().width || 1;
+    const widths = [...line.querySelectorAll<HTMLElement>('.chip:not(.more)')].map((el) => el.getBoundingClientRect().width * z);
     if (widths.reduce((sum, w) => sum + w + gap, -gap) <= room) return this.fit.set(Infinity);
-    let used = line.querySelector('.more')?.getBoundingClientRect().width ?? 0;
+    let used = (line.querySelector('.more')?.getBoundingClientRect().width ?? 0) * z;
     let k = 0;
     while (k < widths.length && used + widths[k] + gap <= room) used += widths[k++] + gap;
     this.fit.set(k);

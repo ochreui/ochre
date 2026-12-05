@@ -1,14 +1,13 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Rating, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
- * Needs ochre.css (the --ui-* tokens and shared classes), which `npx ochreui init` adds once.
+ * Needs ochre.css (`npx ochreui init`).
  *
  * <ui-rating aria-label="Rate this deploy" [formField]="form.stars" />
  * <ui-rating readonly [value]="4.3" size="sm" />
  * <ui-rating-thumbs aria-label="Rate this answer" [(value)]="vote" />
- * Stars preview on hover, a press sets the value and a second press clears it; the whole row is one tab stop.
- * Both work with signal forms, reactive forms, ngModel or [(value)]. Read-only stars are one image and show halves.
+ * Stars preview on hover, a press sets the value and a second press clears it; the row is one tab stop.
+ * Both work with signal forms, reactive forms, ngModel or [(value)]. Read-only stars show halves.
  *
  * Public styling hooks (set them on the element or any ancestor):
  *   --ui-rating-fill   filled star (default: amber)
@@ -100,7 +99,8 @@ abstract class Group<T> implements ControlValueAccessor {
   protected abstract readonly tag: string;
 
   constructor() {
-    this.host.focus = (options?: FocusOptions) => this.focus(options);
+    // defineProperty, not assignment: the server-side DOM makes focus read-only.
+    Object.defineProperty(this.host, 'focus', { value: (options?: FocusOptions) => this.focus(options), configurable: true, writable: true });
     afterNextRender(() => {
       const el = this.host;
       this.initial = this.state();

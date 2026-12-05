@@ -1,15 +1,11 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Grid Background, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
- * Needs ochre.css (the --ui-* tokens), which `npx ochreui init` adds once.
+ * Needs ochre.css (`npx ochreui init`).
  *
  * <ui-grid-background class="hero"><section>…</section></ui-grid-background>
- * A fine 1px line grid behind your content. It drifts one cell every `speed` seconds, fades out toward
- * the edges in an ellipse that follows the box, and is uncovered once by a circle growing from the
- * centre the first time a fifth of it (or, for a very tall box, a fifth of the viewport) is in view. Project one element: it fills the box and sits above
- * the grid, fully interactive. Give the host a height, or let that element size it.
- * The drift waits while the grid is off-screen or in a hidden tab. With reduced motion, or --ui-motion-scale: 0, it is still.
+ * A fine drifting line grid behind your content, faded toward the edges and revealed once when it comes into view.
+ * Project one element: it fills the box and stays interactive. Give the host a height, or let that element size it.
  *
  * Public styling hooks (set them on the element or any ancestor):
  *   --ui-grid-background-line   line colour (default: the text colour at 8%, so it follows the theme)

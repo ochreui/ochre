@@ -1,15 +1,13 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Tips Panel, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
  * Needs ochre.css (the --ui-* tokens and .ui-sr), which `npx ochreui init` adds once.
  *
  * <ui-tips-panel title="Get started" closable (closed)="hide()">
  *   <ui-tip title="Invite teammates" action="Invite" doneLabel="Invite sent" (taken)="invite()">Reviews and comments in one place.</ui-tip>
  *   <ui-tip title="Upgrade" action="See plans" doneLabel="Opened" primary>Unlimited projects and guests.</ui-tip>
  * </ui-tips-panel>
- * A card with a grid of short tips, one action each. Taking a tip swaps its button for a done line
- * and tints the card; the header counts how many are done. The list scrolls past a maximum height.
+ * A card with a grid of short tips, one action each; taking a tip shows a done line and the header counts them.
  *
  * Public styling hooks (set them on the element or any ancestor):
  *   --ui-tips-panel-max-height  the most the list grows before it scrolls (default 420px)
@@ -212,6 +210,7 @@ export class UiTip {
       --_bf: light-dark(var(--ui-bg-surface), color-mix(in srgb, var(--ui-text) 5%, var(--ui-bg-surface)));
       --_bh: calc(28px + 2px * var(--_t));
       --_d: calc((140ms + 20ms * var(--_t)) * var(--_ms)) var(--ui-ease-out);
+      --_a: initial; --_b: initial; --_bc: initial; --_bl: initial; --_fg: initial; --_g: initial; --_rc: initial; --_sh: initial; --_w: initial;
       display: flex;
       flex-direction: column;
       inline-size: min(720px, 100%);

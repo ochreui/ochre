@@ -1,22 +1,18 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Date Picker, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
- * Needs ochre.css (the --ui-* tokens and shared keyframes), which `npx ochreui init` adds once,
- * and overlay.ts (`npx ochreui add overlay`), which places the calendar, closes it and returns focus.
+ * Needs ochre.css (`npx ochreui init`) and overlay.ts (`npx ochreui add overlay`).
  *
  * <ui-date-picker label="First run" hint="Runs on weekdays only.">
  *   <button uiDatePicker [formField]="form.firstRun" [minDate]="today" [isDateDisabled]="weekend"></button>
  * </ui-date-picker>
- * Your own <button> is the field, in the Text Field's look. The directive on it owns the value (a Date at local
- * midnight, or null), so signal forms, reactive forms, ngModel and [(value)] all work. It opens one month in a small
- * card in the top layer, with the locale's week, names and digits, and full keyboard control.
- * UiCalendar is the month grid on its own, for inline calendars and range pickers.
+ * Your own <button> is the field; the directive owns the value (a Date at local midnight, or null) and works with
+ * signal forms, reactive forms, ngModel and [(value)]. UiCalendar is the month grid on its own, for inline use.
  *
  * Public styling hooks (set them on the element or any ancestor):
  *   --ui-text-field-edge              resting edge (default: the hairline), shared with Text Field and Select
  *   --ui-text-field-edge-hover        edge on hover
- *   --ui-text-field-edge-focus        edge while the card is open (default: the input border, 3:1 or more)
+ *   --ui-text-field-edge-focus        edge while the card is open (default: the input border)
  *   --ui-text-field-radius            corners (default 7px; Classic 10px)
  *   --ui-date-picker-radius           card corners (default 10px; Classic 16px)
  *   --ui-date-picker-cell             one day's cell (default 32px; Classic 34px; touch 40px)
@@ -368,7 +364,7 @@ export class UiCalendar {
     this.move(this.clamp(step()), true);
   }
 
-  /** The month slides in from the side you went to (next: the inline end) while the title fades in. */
+  /** The month slides in from the side you went to while the title fades in. */
   private enter() {
     const view = this.host.ownerDocument.defaultView;
     if (!view) return;
@@ -629,11 +625,11 @@ const SIZES: Record<DatePickerSize, Record<string, string>> = {
     .box[data-nudge] { animation: ui-nudge calc(var(--ui-duration-4) * 1.07) var(--ui-ease-out); }
     :host([data-open]) .chev { rotate: 180deg; }
     :host([data-invalid]) p { color: var(--ui-danger); }
-    .card { box-shadow: var(--ui-shadow-md); transition: calc((200ms + 20ms * var(--_t)) * var(--ui-motion-scale)) var(--ui-ease-out); transition-property: opacity, scale, translate; }
+    .card { --_y: calc(var(--ui-space-1) * -1); box-shadow: var(--ui-shadow-md); transition: calc((200ms + 20ms * var(--_t)) * var(--ui-motion-scale)) var(--ui-ease-out); transition-property: opacity, scale, translate; }
     @container style(--ui-look-tray: 1) { .card { box-shadow: var(--ui-shadow-lg); } }
     .card:not([data-open]) { display: none !important; }
     .card[data-side='top'] { --_y: var(--ui-space-1); }
-    .card[data-enter] { opacity: 0; scale: 0.98; translate: 0 var(--_y, calc(var(--ui-space-1) * -1)); transition: none; }
+    .card[data-enter] { opacity: 0; scale: 0.98; translate: 0 var(--_y); transition: none; }
     @media (pointer: coarse) {
       :host { --_h: calc(var(--_ht) + 2px * var(--_t)); }
       .box { font-size: var(--ui-text-field-touch); }

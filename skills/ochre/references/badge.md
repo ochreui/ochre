@@ -1,6 +1,6 @@
 # Badge
 
-A small status label that carries color: six soft tones, a leading dot or icon, a softly pulsing live dot, and a round count up to 99+.
+A small status label that carries color: seven soft tones, a leading dot or icon, a softly pulsing live dot, and a round count up to 99+.
 
 Add: `npx ochreui@latest add badge`
 Import: `import { UiBadge, UiBadgeIcon } from './ui/badge';`
@@ -11,6 +11,7 @@ Docs: /components/badge
 - The state of a run, deploy or agent on a row or card.
 - A count next to a title or in a sidebar, capped at 99+.
 - A short kind or stage that is not a status (Beta, Draft): neutral or purple.
+- A highlight in your brand color, such as Recommended or New: accent.
 - Something running right now: the live dot.
 
 ## When not to use
@@ -68,7 +69,7 @@ export class DeployRow {
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
 | `(content)` | `text` | none | One or two words; ends in … at the container's width. |
-| `tone` | `'neutral' \| 'info' \| 'success' \| 'warning' \| 'danger' \| 'purple'` | 'neutral' | Soft tint with text in a deeper shade. info = running, success = done, warning = needs you, danger = failed, purple = a kind like Beta. |
+| `tone` | `'neutral' \| 'info' \| 'success' \| 'warning' \| 'danger' \| 'purple' \| 'accent'` | 'neutral' | Soft tint with text in a deeper shade. info = running, success = done, warning = needs you, danger = failed, purple = a kind like Beta, accent = the brand indigo for a highlight like Recommended. |
 | `size` | `'sm' \| 'md'` | 'sm' | sm 18px / 11px text; md 20px / 12px text. |
 | `dot` | `boolean` | false | A dot in the tone color before the text. |
 | `live` | `boolean` | false | The dot pulses softly; implies dot. |

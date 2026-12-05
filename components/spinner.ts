@@ -1,9 +1,7 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Spinner, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
  * Needs ochre.css (the --ui-* tokens and the ui-spin keyframes), which `npx ochreui init` adds once.
- *
  * Draws in the surrounding text color: set `color` to recolor it.
  *
  * Public styling hooks (set them on the element or any ancestor):

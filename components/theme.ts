@@ -36,10 +36,11 @@ export class UiTheme {
     effect(() => {
       const root = this.doc.documentElement;
       const mode = this.mode();
-      if (mode === 'system') delete root.dataset['uiTheme'];
-      else root.dataset['uiTheme'] = mode;
-      root.dataset['uiDensity'] = this.density();
-      root.dataset['uiLook'] = this.look();
+      // Attributes, not dataset: the server-side DOM has no dataset.
+      if (mode === 'system') root.removeAttribute('data-ui-theme');
+      else root.setAttribute('data-ui-theme', mode);
+      root.setAttribute('data-ui-density', this.density());
+      root.setAttribute('data-ui-look', this.look());
       if (this.browser) {
         const value: Stored = { mode, density: this.density(), look: this.look() };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(value));

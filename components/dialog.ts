@@ -1,10 +1,7 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Dialog, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
- * Needs ochre.css (the --ui-* tokens and shared keyframes), which `npx ochreui init` adds once,
- * button.ts (`npx ochreui add button`), which draws the AlertDialog's two buttons, and overlay.ts
- * (`npx ochreui add overlay`), which orders Escape and outside presses with the popovers and menus inside it.
+ * Needs ochre.css (`npx ochreui init`), button.ts (`npx ochreui add button`) and overlay.ts (`npx ochreui add overlay`).
  *
  * <button uiButton variant="secondary" [uiDialogTrigger]="edit">Edit</button>
  * <ui-dialog #edit [(open)]="editing" heading="Edit report" description="…">
@@ -13,13 +10,11 @@
  * </ui-dialog>
  * <ui-alert-dialog heading="Delete it?" confirmLabel="Delete" danger [action]="remove" />
  *
- * A native <dialog> on a dimmed layer: a fixed header and footer around content that scrolls on its own.
- * It keeps focus inside, locks the page scroll, closes on Escape, a press on the dim or the ×,
- * and gives focus back to where it came from. When its layer is narrower than about 520px it becomes
- * a sheet from the bottom. `contained` keeps it inside its nearest positioned parent.
+ * A native <dialog> with a fixed header and footer around scrolling content. It traps focus, locks page scroll,
+ * closes on Escape, the dim or the ×, and returns focus. Under about 520px it becomes a bottom sheet.
  *
  * Public styling hooks (set them on the element or any ancestor):
- *   --ui-dialog-scrim    the dim (default: a light veil, 40% of the theme scrim)
+ *   --ui-dialog-scrim    the dim (default: 40% of the theme scrim)
  *   --ui-dialog-radius   card corners (default 14px; Classic 20px with a 16px inner panel)
  *   --ui-dialog-shadow   card ring and drop shadow
  */
@@ -480,8 +475,7 @@ export class UiDialogClose {
 
 /**
  * A confirmation before something that can't be undone. No ×, no closing on the dim, focus starts on the safe button.
- * When `action` returns a promise, the confirm button shows it is busy until it settles: it closes when the
- * promise resolves, and stays open (emitting `failed`) when it rejects.
+ * If `action` returns a promise, confirm stays busy until it settles, then closes (or stays open and emits `failed`).
  */
 @Component({
   selector: 'ui-alert-dialog',

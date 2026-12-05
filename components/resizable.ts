@@ -1,7 +1,6 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Resizable, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
  * Needs ochre.css (the --ui-* tokens), which `npx ochreui init` adds once.
  *
  * <ui-resizable-group [(layout)]="sizes">
@@ -9,8 +8,7 @@
  *   <ui-resizable-handle withHandle aria-label="Resize the file list" />
  *   <ui-resizable-panel [defaultSize]="70" [minSize]="40">…</ui-resizable-panel>
  * </ui-resizable-group>
- * Sizes are percentages that add up to 100. Drag the line, or focus it and use the arrows, Home, End and Enter;
- * a double-click puts the two panes back to their default sizes. A handle only trades space with its two neighbours.
+ * Sizes are percentages that add up to 100. Drag a handle or use the arrows, Home, End and Enter; double-click resets.
  * The group fills its parent, so give the parent a height.
  *
  * Public styling hooks (set them on the element or any ancestor):
@@ -86,7 +84,7 @@ export class UiResizableGroup {
   readonly direction = input<ResizableDirection>('horizontal');
   /** How far one arrow key moves a handle, in %. Shift doubles it. */
   readonly keyboardStep = input(5, { transform: num(5) });
-  /** Every pane's size in %, in order. Written after each change by the user (not on every pointer move); bind `[(layout)]` to keep it. When set at start it wins over `defaultSize`. */
+  /** Every pane's size in %, in order, written after each user change. Bind `[(layout)]`; when set at start it wins over `defaultSize`. */
   readonly layout = model<number[] | undefined>(undefined);
   /** True when a drag starts, false when it ends. */
   readonly resizing = output<boolean>();
@@ -318,6 +316,7 @@ export class UiResizablePanel {
       --_gh: calc(var(--ui-space-6) + 4px * var(--_t));
       --_rest: var(--ui-resizable-line, color-mix(in srgb, var(--ui-text) calc(7% + 1% * var(--_t)), var(--ui-bg-surface)));
       --_act: var(--ui-resizable-line-active, color-mix(in srgb, var(--ui-text) calc(24% + 1% * var(--_t)), var(--ui-bg-surface)));
+      --_c: var(--_rest);
       position: relative;
       z-index: 1;
       display: flex;
@@ -325,7 +324,7 @@ export class UiResizablePanel {
       align-items: center;
       justify-content: center;
       inline-size: 1px;
-      background: var(--_c, var(--_rest));
+      background: var(--_c);
       cursor: col-resize;
       touch-action: none;
       user-select: none;

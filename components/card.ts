@@ -1,14 +1,12 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Card, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
- * Needs ochre.css (the --ui-* tokens), which `npx ochreui init` adds once.
+ * Needs ochre.css (`npx ochreui init`).
  *
  * <section uiCard> <ui-card-header> <h3 uiCardTitle>…</h3> <p uiCardDescription>…</p> </ui-card-header>
  *   <div uiCardContent>…</div> <div uiCardFooter>Status <button uiCardEnd>Open</button></div> </section>
- * Put uiCard on your own element (div, section, article, li), so the semantics stay yours.
- * `interactive` makes the whole card one click target: the link or button marked uiCardLink in the title
- * stretches over it. `selected` shows it as picked; say so with aria-pressed or aria-current on that link.
+ * Put uiCard on your own element so the semantics stay yours. `interactive` stretches the title's
+ * uiCardLink over the whole card; `selected` shows it as picked.
  *
  * Public styling hooks (set them on the element or any ancestor):
  *   --ui-card-radius          corners (default 10px; Classic 16px panel in a 20px tray)
@@ -16,7 +14,7 @@
  *   --ui-card-gap             space between header, content and footer (default 12px)
  *   --ui-card-bg              fill (default --ui-bg-surface)
  *   --ui-card-bg-selected     selected fill (default a step grayer; Classic: the tray around the panel)
- *   --ui-card-edge            resting edge (default a soft grey ring; on grey surfaces set --ui-card-edge: var(--ui-hairline))
+ *   --ui-card-edge            resting edge (default a soft grey ring; on grey surfaces use var(--ui-hairline))
  *   --ui-card-edge-hover      edge while the pointer is over an interactive card
  *   --ui-card-edge-selected   edge of a selected card
  */

@@ -1,14 +1,11 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Hover Card, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
- * Needs ochre.css (the --ui-* tokens), which `npx ochreui init` adds once,
- * and overlay.ts (`npx ochreui add overlay`), which places the card and closes it.
+ * Needs ochre.css (`npx ochreui init`) and overlay.ts (`npx ochreui add overlay`).
  *
  * <a href="/people/maya" [uiHoverCard]="person">Maya Okafor</a> <ng-template #person>…</ng-template>
- * A preview of what a link or a name points to. It opens after the pointer rests on the trigger, or keyboard
- * focus stays on it, keeps open while the pointer travels into it, and never opens on touch. It flips and
- * shifts to stay on screen, and a card taller than the room scrolls inside.
+ * A preview of what a link or name points to, opened by hover or keyboard focus (never on touch).
+ * It stays open while the pointer moves into it, and flips and shifts to stay on screen.
  *
  * Public styling hooks (set them on the element or any ancestor):
  *   --ui-hover-card-bg         fill (default: the Popover's, the overlay surface)
@@ -56,7 +53,7 @@ export interface HoverCardLabels {
 
 const LABELS: HoverCardLabels = { card: (name) => name || 'Preview' };
 
-/** Open hover cards, per document (Symbol.for, so copies share it). They sit passively in the overlay stack, so they close each other here. */
+/** Open hover cards per document (Symbol.for, so copies share it); they are passive in the overlay stack, so they close each other here. */
 interface OpenCard {
   panel(): Element | undefined;
   close(): void;
@@ -101,6 +98,8 @@ export function inHoverCorridor(x: number, y: number, trigger: OverlayRect, card
     :host {
       --_t: var(--ui-look-tray, 0);
       --_d: var(--ui-hover-card-drift, 4px);
+      --_x: 0;
+      --_y: 0;
       position: fixed;
       inset: auto;
       z-index: var(--ui-z-popover);
@@ -130,7 +129,7 @@ export function inHoverCorridor(x: number, y: number, trigger: OverlayRect, card
     :host([data-side='bottom']) { --_y: calc(var(--_d) * -1); }
     :host([data-side='left']) { --_x: var(--_d); }
     :host([data-side='right']) { --_x: calc(var(--_d) * -1); }
-    :host([data-enter]) { opacity: 0; scale: var(--ui-hover-card-from, 0.97); translate: var(--_x, 0) var(--_y, 0); transition: none; }
+    :host([data-enter]) { opacity: 0; scale: var(--ui-hover-card-from, 0.97); translate: var(--_x) var(--_y); transition: none; }
     @media (pointer: coarse) {
       :host { padding: var(--ui-hover-card-padding, var(--ui-space-4)); font-size: calc(var(--ui-text-md) + 1px); line-height: var(--ui-leading-md); }
     }
@@ -145,10 +144,7 @@ export class UiHoverCardPanel {
   readonly hover = output<PointerEvent>();
 }
 
-/**
- * Shows a preview card for the link or name it sits on: `<a href="…" [uiHoverCard]="card">Maya Okafor</a>`.
- * The trigger keeps its own role, name and behavior; nothing is added to it.
- */
+/** Shows a preview card for the link or name it sits on; the trigger keeps its own role, name and behavior. */
 @Directive({
   selector: '[uiHoverCard]',
   exportAs: 'uiHoverCard',
@@ -179,7 +175,7 @@ export class UiHoverCard {
   readonly uiHoverCardWidth = input<number | string>();
   /** Never opens. */
   readonly uiHoverCardDisabled = input(false, { transform: booleanAttribute });
-  /** Open state. Bind `[(uiHoverCardOpen)]`; setting it to true from code opens it at once. Open on the first render, it closes once the pointer moves outside it and its trigger. */
+  /** Open state. Bind `[(uiHoverCardOpen)]`; true from code opens it at once. */
   readonly uiHoverCardOpen = model(false);
   /** A class on the card. */
   readonly uiHoverCardClass = input<string>();
@@ -309,10 +305,7 @@ export class UiHoverCard {
     this.closeTimer = undefined;
   }
 
-  /**
-   * Keeps it open while the pointer is on the trigger, the card or the corridor between them.
-   * A card open from the first render is a hint: it goes as soon as the pointer moves outside it and its trigger.
-   */
+  /** Keeps it open while the pointer is on the trigger, the card or the corridor between them; a card open from the first render closes once the pointer leaves both. */
   private track(event: PointerEvent) {
     const panel = this.ref?.location.nativeElement as HTMLElement | undefined;
     if (!panel || event.pointerType === 'touch') return;

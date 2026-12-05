@@ -1,17 +1,15 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Profile Menu, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
- * Needs ochre.css (the --ui-* tokens and the .ui-icon and .ui-badge classes), which `npx ochreui init` adds once.
+ * Needs ochre.css (`npx ochreui init`).
  *
  * <ui-profile-menu name="Noor Aziz" email="noor@northwind.dev" [setup]="{ done: 2, total: 4, next: 'Verify your email' }" (continue)="verify()">
  *   <ui-avatar uiProfileAvatar name="Noor Aziz" aria-hidden="true" />
  *   <a uiProfileMenuItem routerLink="/settings"><svg class="ui-icon" …/><span>Settings</span></a>
  *   <button uiProfileMenuItem (click)="signOut()"><svg class="ui-icon" …/><span>Log out</span></button>
  * </ui-profile-menu>
- * The account card behind the avatar in an app header: who is signed in, the account actions as a menu
- * with one Tab stop, and an optional profile-setup bar that fills when the card comes into view.
- * Your own buttons and links are the actions, so router links, click handlers and icons stay yours.
+ * The account card behind the avatar in an app header: who is signed in, your own actions as a menu
+ * with one Tab stop, and an optional profile-setup progress bar.
  *
  * Public styling hooks (set them on the element or any ancestor):
  *   --ui-profile-menu-width   card width (default 260px; Classic 320px); it shrinks with its container
@@ -93,14 +91,14 @@ const ROW = `display: flex; justify-content: space-between; gap: var(--ui-space-
 const MUTED = 'color: var(--ui-text-muted); font-variant-numeric: tabular-nums';
 const BAR = `display: block; block-size: var(--ui-space-1); margin-block-start: calc(var(--ui-space-2) - 1px * ${T}); border-radius: var(--ui-radius-full); overflow: hidden`;
 const FILL =
-  'display: block; block-size: 100%; transform-origin: var(--_o, left); transition: scale calc(900ms * var(--ui-motion-scale)) var(--ui-ease-out) calc(150ms * var(--ui-motion-scale))';
+  'display: block; block-size: 100%; transform-origin: var(--_o); transition: scale calc(900ms * var(--ui-motion-scale)) var(--ui-ease-out) calc(150ms * var(--ui-motion-scale))';
 const NEXT =
   'display: flex; align-items: center; gap: var(--ui-space-2); box-sizing: border-box; inline-size: calc(100% + var(--ui-space-4)); ' +
   `block-size: calc(var(--ui-control-h-sm) - 2px * ${T}); margin: var(--ui-space-1-5) calc(var(--ui-space-2) * -1) 0; padding: 0 var(--ui-space-2); ` +
   `border: 0; border-radius: calc(var(--ui-radius-sm) + 2px * ${T}); color: var(--ui-text); font: inherit; text-align: start; cursor: pointer; ` +
   'transition: background-color var(--_e)';
 const ARROW =
-  `inline-size: calc(var(--ui-icon-md) - 2px * ${T}); block-size: calc(var(--ui-icon-md) - 2px * ${T}); scale: var(--_dir, 1) 1; ` +
+  `inline-size: calc(var(--ui-icon-md) - 2px * ${T}); block-size: calc(var(--ui-icon-md) - 2px * ${T}); scale: var(--_dir) 1; ` +
   'transition: color var(--_e), translate calc(200ms * var(--ui-motion-scale)) var(--ui-ease-out)';
 
 /** One action: `<button uiProfileMenuItem>` or `<a uiProfileMenuItem>`, holding an icon, a `<span>` label and an optional `.ui-badge`. */
@@ -168,6 +166,8 @@ export class UiProfileMenuItem {
       --_av: var(--ui-profile-menu-avatar, calc(var(--ui-space-8) + var(--ui-space-2) * var(--_t)));
       --_bg: var(--ui-profile-menu-bg, var(--ui-bg-surface));
       --_e: calc((140ms + 20ms * var(--_t)) * var(--ui-motion-scale)) var(--ui-ease-out);
+      --_dir: 1;
+      --_o: left;
       display: block;
       box-sizing: border-box;
       inline-size: min(var(--ui-profile-menu-width, calc(260px + 60px * var(--_t))), 100%);
@@ -192,7 +192,7 @@ export class UiProfileMenuItem {
       :host ::ng-deep :is([uiProfileMenuItem], .ui-pm-next):hover > svg { color: var(--ui-icon-active); }
     }
     :host ::ng-deep :is([uiProfileMenuItem]:not([aria-disabled]), .ui-pm-next):active { background: color-mix(in srgb, var(--ui-text) 10%, transparent); }
-    @media (hover: hover) { :host ::ng-deep .ui-pm-next:hover > svg { translate: calc(2px * var(--_dir, 1)); } }
+    @media (hover: hover) { :host ::ng-deep .ui-pm-next:hover > svg { translate: calc(2px * var(--_dir)); } }
     :host ::ng-deep :focus-visible { outline: var(--ui-focus-width) solid var(--ui-focus-ring); outline-offset: var(--ui-focus-offset-inset); }
     :host ::ng-deep [uiProfileMenuItem][aria-disabled] { opacity: var(--ui-disabled-opacity); cursor: not-allowed; }
     :host ::ng-deep a[aria-disabled] { pointer-events: none; }

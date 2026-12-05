@@ -1,9 +1,7 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Context Menu, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
- * Needs ochre.css (the --ui-* tokens and the .ui-menu-* row classes), which `npx ochreui init` adds once,
- * and dropdown-menu.ts (`npx ochreui add dropdown-menu`, which brings overlay.ts), which draws the menu itself.
+ * Needs ochre.css (`npx ochreui init`) and dropdown-menu.ts (`npx ochreui add dropdown-menu`, which brings overlay.ts).
  *
  * <ul [uiContextMenu]="fileMenu">…rows…</ul>
  * <ng-template #fileMenu let-target>
@@ -14,9 +12,8 @@
  *     }
  *   </ui-menu>
  * </ng-template>
- * Right-click, a long press on touch, Shift+F10 or the Menu key opens it at the pointer or the focused element.
- * The template gets the element it opened on; with no rows for it, the browser's own menu shows.
- * The menu and its rows are Dropdown Menu's, re-exported here, so both work side by side in one app.
+ * Opens on right-click, long press, Shift+F10 or the Menu key. The template gets the element it opened on;
+ * with no rows for it, the browser's own menu shows. Menu and rows are re-exported from Dropdown Menu.
  */
 import {
   DOCUMENT,
@@ -74,10 +71,7 @@ const MENU_LABELS: ContextMenuLabels = { menu: 'Actions' };
 const SLOP = 10;
 const FIELD = 'input, textarea, select, [contenteditable]:not([contenteditable=false])';
 
-/**
- * Put it on the area the menu is about (a list, a table wrapper, a canvas): `[uiContextMenu]="tpl"`.
- * The template holds one `<ui-menu>` (and its submenus); it is rendered right after the area, for the element under the pointer.
- */
+/** Put it on the area the menu is about: `[uiContextMenu]="tpl"`. The template holds one `<ui-menu>` and its submenus. */
 @Directive({
   selector: '[uiContextMenu]',
   exportAs: 'uiContextMenu',
@@ -148,10 +142,7 @@ export class UiContextMenu {
     });
   }
 
-  /**
-   * Opens the menu with its corner at a point of the viewport, built for `target`. Focus goes to the menu (`menu`),
-   * its first row (`first`) or stays put (`none`). Returns false when the template has no rows for that target.
-   */
+  /** Opens the menu at a viewport point for `target`; focus goes to `menu`, `first` row or `none`. False if no rows. */
   openAt(x: number, y: number, target: Element = this.el, how: MenuFocus = 'menu'): boolean {
     if (!this.browser || this.disabled()) return false;
     const was = this.root;

@@ -1,17 +1,12 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Model Orbit, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
- * Needs ochre.css (the --ui-* tokens), which `npx ochreui init` adds once.
+ * Needs ochre.css (the --ui-* tokens), added once by `npx ochreui init`.
  *
  * <ui-model-orbit />
  * <ui-model-orbit [models]="makers" [numbers]="false" [draggable]="false" />
- * A slanted "model gateway": up to twelve model makers sit on a tilted track around a central hub, each
- * wired to it by a blue beam, with short sparks running along the beams into the hub. The far side is
- * smaller and paler. Drag sideways (or press ← / → when focused) to turn the ring; it glides to a stop.
- * Point at a logo with a mouse to see its name. 16 : 9, 760 px wide at most; set your own width with a class.
- * Sparks only run on screen in a visible tab and start over when they come back. With reduced motion
- * (or --ui-motion-scale: 0) there are no sparks and the ring stops dead when released.
+ * A "model gateway": up to twelve model makers on a tilted ring around a hub, wired to it by beams with sparks.
+ * Drag sideways (or press ← / → when focused) to turn the ring. 16 : 9, 760px wide at most.
  *
  * Public styling hooks (set them on the element or any ancestor):
  *   --ui-model-orbit-beam    beams, rings and the hub mark
@@ -394,7 +389,8 @@ export class UiModelOrbit {
     const h = this.host.getBoundingClientRect();
     const m = this.items()[i];
     if (!b || !m) return;
-    this.tip.set({ key: ++this.tipKey, i, name: m.name, x: b.left + b.width / 2 - h.left, y: b.top - h.top });
+    const k = this.host.offsetWidth / h.width || 1;
+    this.tip.set({ key: ++this.tipKey, i, name: m.name, x: (b.left + b.width / 2 - h.left) * k, y: (b.top - h.top) * k });
   }
 
   protected out(e: PointerEvent, i: number) {

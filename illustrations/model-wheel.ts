@@ -1,13 +1,11 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Model Wheel, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
  * Needs ochre.css (the --ui-* tokens), which `npx ochreui init` adds once.
  *
  * <ui-model-wheel />  or  <ui-model-wheel [models]="mine" [hold]="2400" label="Models you can switch between" />
- * A slot-machine drum of model names: the middle row sits on a soft fill, the rows above and below
- * bend away and fade. Every `hold` ms it turns one row down on a spring. Drag or flick it to spin it;
- * hovering holds it. A picture, not a picker: it reports nothing.
+ * A slot-machine drum of model names that turns one row every `hold` ms. Drag or flick to spin; hover holds it.
+ * A picture, not a picker: it reports nothing.
  *
  * Public styling hooks (set them on the element or any ancestor):
  *   --ui-model-wheel-fill    the fill behind the middle row (default: a soft grey a step off the page)

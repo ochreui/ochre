@@ -1,15 +1,12 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Color Picker, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
- * Needs ochre.css (the --ui-* tokens), which `npx ochreui init` adds once,
- * and overlay.ts (`npx ochreui add overlay`), which places the card, closes it and returns focus.
+ * Needs ochre.css (`npx ochreui init`) and overlay.ts (`npx ochreui add overlay`).
  *
  * <button uiColorPicker label="Project color" [presets]="presets" align="end" [formField]="form.color"></button>
  * <ui-color-picker-panel alpha aria-label="Highlight color" [(value)]="highlight" />
- * A swatch button that opens a small card: saturation and brightness, hue, optional opacity, a hex field
- * that also reads #rgb and rgb(), and named presets. The value is a lowercase hex string, with signal forms,
- * reactive forms, ngModel or [(value)]. The panel is the same card placed right in the page.
+ * A swatch button that opens a card with saturation and brightness, hue, optional opacity, a hex field and presets.
+ * The value is a lowercase hex string (signal forms, reactive forms, ngModel or [(value)]); the panel is the card inline.
  *
  * Public styling hooks (set them on the element or any ancestor):
  *   --ui-color-picker-width        card width (default 256px; Classic 264px)
@@ -313,7 +310,7 @@ class UiColorCard {
     return !!c;
   }
 
-  /** 0 is the area, 1 the hue, 2 the opacity. The thumb jumps under the pointer and follows it, even outside the card. */
+  /** 0 is the area, 1 the hue, 2 the opacity. The thumb follows the pointer, even outside the card. */
   protected down(e: PointerEvent, kind: number) {
     if (e.button) return;
     const el = e.currentTarget as HTMLElement;
@@ -463,6 +460,7 @@ export abstract class UiColorControl implements ControlValueAccessor {
     :host {
       --_t: var(--ui-look-tray, 0);
       --_bg: var(--ui-bg-overlay);
+      --_y: 0;
       position: fixed;
       inset: auto;
       z-index: var(--ui-z-popover);
@@ -486,7 +484,7 @@ export abstract class UiColorControl implements ControlValueAccessor {
     :host(:not([data-open])) { display: none !important; }
     :host([data-side='top']) { --_y: 4px; }
     :host([data-side='bottom']) { --_y: -4px; }
-    :host([data-enter]) { opacity: 0; scale: 0.96; translate: 0 var(--_y, 0); transition: none; }
+    :host([data-enter]) { opacity: 0; scale: 0.96; translate: 0 var(--_y); transition: none; }
   `,
 })
 class UiColorPickerCard {

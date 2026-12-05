@@ -1,24 +1,19 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Logo Cluster, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
  * Needs ochre.css (the --ui-* tokens), which `npx ochreui init` adds once.
  *
  * <ui-logo-cluster [logos]="logos" label="Our app with the tools it connects to">
  *   <img uiLogoClusterMark src="/mark.svg" alt="" />
  * </ui-logo-cluster>
- * A large disc with your mark in the middle and seven smaller logo discs in a loose ring around it.
- * When about a third of it is in view the centre pops in and the logos bounce out of it one after another;
- * then the ring turns slowly clockwise while every logo stays upright. Hovering a logo grows it.
- * The turn pauses while it is off-screen or in a hidden tab and carries on from the same angle.
- * With reduced motion (or --ui-motion-scale: 0) everything is in place at once and nothing turns.
- * It looks the same in Clean and Classic, so it has no Classic rules.
+ * Your mark on a large disc, ringed by seven logo discs that bounce out when in view, then turn slowly.
+ * The turn pauses off-screen; with reduced motion everything is in place at once and nothing turns.
  *
  * Public styling hooks (set them on the element or any ancestor):
  *   --ui-logo-cluster-face          disc face (default: the raised surface)
  *   --ui-logo-cluster-shadow        disc shadow, hairline ring included
  *   --ui-logo-cluster-shadow-hover  shadow of a hovered logo disc
- *   --ui-logo-cluster-ink           logos without a colour, and the default centre mark (default: the text colour)
+ *   --ui-logo-cluster-ink           logos without a color, and the default center mark (default: the text color)
  */
 import {
   Component,
@@ -35,7 +30,7 @@ import {
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 
-/** One logo: a filled path drawn in a 24 × 24 box. Without `color` it follows the ink colour. */
+/** One logo: a filled path drawn in a 24 × 24 box. Without `color` it follows the ink color. */
 export interface LogoClusterLogo {
   name: string;
   path: string;
@@ -60,7 +55,7 @@ export const LOGO_CLUSTER_LOGOS: readonly LogoClusterLogo[] = [
   { name: 'Hexon', path: 'M12 1.5 21.5 6.75v10.5L12 22.5 2.5 17.25V6.75ZM12 5.7 6.3 8.85v6.3L12 18.3l5.7-3.15v-6.3Z', color: 'color-mix(in srgb, var(--ui-hue-orange), var(--ui-hue-red))' },
 ];
 
-/** Put it on your own centre mark (an `<img>` or an `<svg>`) to size it to the centre disc. */
+/** Put it on your own center mark (an `<img>` or an `<svg>`) to size it to the center disc. */
 @Directive({
   selector: '[uiLogoClusterMark]',
   host: { style: 'display: block; inline-size: 34%; block-size: auto; max-block-size: 60%; object-fit: contain' },
@@ -117,7 +112,7 @@ const SLOTS = [
       :host { position: relative; display: block; inline-size: min(380px, 100%); aspect-ratio: 1; }
     }
     :host {
-      --_f: var(--ui-logo-cluster-face, var(--ui-bg-overlay));
+      --_f: var(--ui-logo-cluster-face, light-dark(var(--ui-bg-overlay), color-mix(in srgb, var(--ui-bg-overlay), var(--ui-bg-muted))));
       --_ink: var(--ui-logo-cluster-ink, var(--ui-text));
       --_d: color-mix(in srgb, var(--ui-bg-scrim) 40%, transparent);
       --_m: min(var(--ui-motion-scale, 1) * 1000, 1);

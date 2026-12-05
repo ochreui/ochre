@@ -1,15 +1,12 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Comment Thread, from Ochre (https://ochreui.dev).
- * One self-contained file: copy it into your app and it is yours.
  * Needs ochre.css (the --ui-* tokens and shared keyframes), which `npx ochreui init` adds once.
  *
  * <ui-comment-thread [(messages)]="messages" [currentUser]="me" [assistant]="atlas" [replyHandler]="ask" closable (closed)="…" />
- * One conversation on one thing: a header with the count, the messages, and a reply field.
- * A leading /command shows as a chip; an assistant's status line folds open its details.
- * Replies are posted by the thread itself. When `replyHandler` returns a promise, the assistant
- * shows "Thinking…" until it settles, then its answer rises in.
- * Bring your own <input uiThreadReply> inside to bind the draft to a form; otherwise one is drawn.
+ * One conversation: a header with the count, the messages and a reply field. A leading /command shows as a chip.
+ * If `replyHandler` returns a promise, the assistant shows "Thinking…" until it settles.
+ * Put your own <input uiThreadReply> inside to bind the draft to a form; otherwise one is drawn.
  *
  * Public styling hooks (set them on the element or any ancestor):
  *   --ui-comment-thread-width      card width (default 420px, never wider than its container)
@@ -107,7 +104,7 @@ const T = 'var(--_t)';
 const F = 'var(--_f)';
 const ELLIPSIS = 'overflow: hidden; text-overflow: ellipsis; white-space: nowrap';
 const QUIET = `flex: none; color: var(--ui-text-muted); font-size: calc(12px + .5px * ${T}); line-height: calc(16px + 2.6px * ${T}); white-space: nowrap`;
-const SB = `position: relative; display: inline-flex; align-items: center; gap: calc(6px + 1px * ${T}); max-inline-size: 100%; box-sizing: border-box; block-size: var(--_sb); margin: 0; margin-inline-start: calc(-4px * ${T}); padding: 0; padding-inline: calc(6px + 2px * ${T}) calc(4px + 2px * ${T}); border: 0; border-radius: calc(6px + 2px * ${T}); background: var(--_bg, none); color: inherit; font: calc(500 - 100 * ${T}) calc(13px + 1px * ${T}) / 20px var(--ui-font-sans); transition: background-color var(--_hv) var(--ui-ease-out)`;
+const SB = `position: relative; display: inline-flex; align-items: center; gap: calc(6px + 1px * ${T}); max-inline-size: 100%; box-sizing: border-box; block-size: var(--_sb); margin: 0; margin-inline-start: calc(-4px * ${T}); padding: 0; padding-inline: calc(6px + 2px * ${T}) calc(4px + 2px * ${T}); border: 0; border-radius: calc(6px + 2px * ${T}); background: var(--_bg); color: inherit; font: calc(500 - 100 * ${T}) calc(13px + 1px * ${T}) / 20px var(--ui-font-sans); transition: background-color var(--_hv) var(--ui-ease-out)`;
 const INPUT = `box-sizing: border-box; block-size: var(--_ih); padding: 1px calc(2px * ${T}); font-size: calc(13px + 1px * ${T})`;
 
 const S = {
@@ -115,8 +112,8 @@ const S = {
   head: `display: flex; align-items: center; gap: calc(8px + 2px * ${T}); box-sizing: border-box; min-block-size: calc(49px - 3px * ${T}); padding-block: calc(10px - 4px * ${T}); padding-inline: var(--_px) 10px; border-block-end: calc(1px * ${F}) solid var(--_line)`,
   title: `${ELLIPSIS}; margin: 0; font: var(--ui-weight-medium) calc(13px + 2px * ${T}) / calc(20px + 2px * ${T}) var(--ui-font-sans)`,
   count: `${QUIET}; margin-inline-end: auto`,
-  close: `--_s: var(--_xs); position: relative; border-radius: calc(6px + 2px * ${T}); background: var(--_bg, none); color: var(--_cc, var(--_ic)); transition-duration: var(--_hv)`,
-  box: `overflow: hidden; border-radius: calc(16px * ${T}); outline: calc(1px * ${T}) solid var(--_pe, var(--ui-border)); outline-offset: -1px; background: var(--ui-bg-surface); box-shadow: 0 calc(1px * ${T}) calc(2px * ${T}) var(--_sh); transition: block-size calc(380ms * var(--_ms)) var(--ui-ease-out), outline-color var(--_hv)`,
+  close: `--_s: var(--_xs); position: relative; border-radius: calc(6px + 2px * ${T}); background: var(--_bg); color: var(--_cc); transition-duration: var(--_hv)`,
+  box: `overflow: hidden; border-radius: calc(16px * ${T}); outline: calc(1px * ${T}) solid var(--_pe); outline-offset: -1px; background: var(--ui-bg-surface); box-shadow: 0 calc(1px * ${T}) calc(2px * ${T}) var(--_sh); transition: block-size calc(380ms * var(--_ms)) var(--ui-ease-out), outline-color var(--_hv)`,
   list: `display: grid; align-content: start; gap: calc(16px + 2px * ${T}); box-sizing: border-box; min-block-size: var(--_min); max-block-size: var(--_lock, var(--_max)); padding: 16px var(--_px) calc(12px + 6px * ${T}); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; outline: 0`,
   meta: `display: flex; align-items: center; gap: calc(8px + 1px * ${T}); min-inline-size: 0`,
   avatar: `display: grid; place-items: center; flex: none; inline-size: calc(20px + 4px * ${T}); aspect-ratio: 1; overflow: hidden; border-radius: 50%; background: var(--ui-bg-muted); color: var(--ui-text-muted); font-size: calc(10px + 1px * ${T}); font-weight: var(--ui-weight-medium)`,
@@ -133,14 +130,14 @@ const S = {
   disc: `display: grid; place-items: center; flex: none; inline-size: calc(13px + 3px * ${T}); aspect-ratio: 1; margin: calc(1.5px * ${F}); border-radius: 50%; background: var(--_icb, light-dark(var(--_tone), color-mix(in srgb, var(--_tone) calc(100% - 38% * ${T}), var(--ui-bg-canvas)))); color: var(--_icc, light-dark(var(--ui-bg-surface), color-mix(in srgb, var(--ui-text) calc(100% * ${T}), var(--ui-bg-surface))))`,
   check: `inline-size: calc(9px + 3px * ${T}); fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round`,
   icon: 'inline-size: 16px; color: var(--ui-icon)',
-  chevron: `inline-size: calc(16px - 2px * ${T}); stroke-width: 1.25; color: color-mix(in srgb, var(--_ic) calc(100% * ${T}), var(--_cc, var(--_ic))); rotate: var(--_r, 0deg); transition: rotate calc(260ms * var(--_ms)) var(--ui-ease-out), color var(--_hv) var(--ui-ease-out)`,
-  fold: 'align-self: stretch; display: grid; grid-template-rows: var(--_g, 0fr); transition: grid-template-rows calc(320ms * var(--_ms)) var(--ui-ease-out)',
+  chevron: `inline-size: calc(16px - 2px * ${T}); stroke-width: 1.25; color: color-mix(in srgb, var(--_ic) calc(100% * ${T}), var(--_cc)); rotate: var(--_r); transition: rotate calc(260ms * var(--_ms)) var(--ui-ease-out), color var(--_hv) var(--ui-ease-out)`,
+  fold: 'align-self: stretch; display: grid; grid-template-rows: var(--_g); transition: grid-template-rows calc(320ms * var(--_ms)) var(--ui-ease-out)',
   details: `display: grid; gap: calc(4px + 2px * ${T}); min-block-size: 0; margin: 0; padding: 0; padding-inline-start: 28px; overflow: clip; overflow-clip-margin: 8px; list-style: none`,
-  detail: `position: relative; margin-block-start: calc(var(--k) * (2px + 3px * ${T})); color: var(--ui-text-muted); line-height: calc(20px - 1px * ${T}); opacity: var(--_o, 0); translate: 0 var(--_y, -4px); transition: opacity var(--_d1, calc(160ms * var(--_ms))) var(--ui-ease-out) calc(var(--i) * var(--_dl, 0ms)), translate var(--_d2, calc(220ms * var(--_ms))) var(--ui-ease-out) calc(var(--i) * var(--_dl, 0ms))`,
+  detail: `position: relative; margin-block-start: calc(var(--k) * (2px + 3px * ${T})); color: var(--ui-text-muted); line-height: calc(20px - 1px * ${T}); opacity: var(--_o); translate: 0 var(--_y); transition: opacity var(--_d1, calc(160ms * var(--_ms))) var(--ui-ease-out) calc(var(--i) * var(--_dl)), translate var(--_d2, calc(220ms * var(--_ms))) var(--ui-ease-out) calc(var(--i) * var(--_dl))`,
   elbow: `position: absolute; inset-inline-start: calc(-14.5px - 2px * ${T}); inset-block-start: calc(-3.5px - var(--k) * (3px - 1px * ${T})); inline-size: calc(9px + 1.5px * ${T}); block-size: calc(13.5px - .5px * ${T} + var(--k) * (3px - 1px * ${T})); border: 0 solid color-mix(in srgb, var(--ui-border-strong) calc(100% * ${T}), var(--ui-hairline)); border-inline-start-width: 1px; border-block-end-width: 1px; border-end-start-radius: 5px`,
-  composer: `display: flex; align-items: center; gap: calc(8px + 2px * ${T}); margin: 0; padding-block: calc(4px + 5px * ${T}) calc(10px - 1px * ${T}); padding-inline: var(--_px) calc(10px - 1px * ${T}); box-shadow: inset 0 calc(1px * ${F}) var(--_cl, transparent); transition: box-shadow var(--_hv) var(--ui-ease-out)`,
+  composer: `display: flex; align-items: center; gap: calc(8px + 2px * ${T}); margin: 0; padding-block: calc(4px + 5px * ${T}) calc(10px - 1px * ${T}); padding-inline: var(--_px) calc(10px - 1px * ${T}); box-shadow: inset 0 calc(1px * ${F}) var(--_cl); transition: box-shadow var(--_hv) var(--ui-ease-out)`,
   input: INPUT,
-  send: `position: relative; display: grid; place-items: center; flex: none; box-sizing: border-box; inline-size: var(--_ss); block-size: var(--_ss); padding: 0; border: 1px solid transparent; border-radius: calc(6px + 9px * ${T}); opacity: calc(1 - .7 * ${T} * var(--_off, 0)); background: color-mix(in srgb, var(--ui-bg-neutral-solid) calc(100% - 100% * ${F} * var(--_off, 0)), var(--_line)); color: var(--_sc, color-mix(in srgb, var(--ui-text-on-neutral) calc(100% - 100% * ${F} * var(--_off, 0)), var(--ui-text-disabled))); box-shadow: 0 0 0 calc(1px * ${T}) color-mix(in srgb, var(--ui-bg-neutral-solid) 85%, var(--ui-text-muted)), 0 calc(2px * ${T}) calc(4px * ${T}) var(--_sh), inset 0 calc(1px * ${T}) light-dark(transparent, var(--_wash)); cursor: var(--_cur, pointer); transition: var(--_sd, calc((180ms - 20ms * ${T}) * var(--_ms))) var(--ui-ease-out); transition-property: background-color, color, opacity, scale`,
+  send: `position: relative; display: grid; place-items: center; flex: none; box-sizing: border-box; inline-size: var(--_ss); block-size: var(--_ss); padding: 0; border: 1px solid transparent; border-radius: calc(6px + 9px * ${T}); opacity: calc(1 - .7 * ${T} * var(--_off, 0)); background: color-mix(in srgb, var(--ui-bg-neutral-solid) calc(100% - 100% * ${F} * var(--_off, 0)), var(--_line)); color: var(--_sc); box-shadow: 0 0 0 calc(1px * ${T}) color-mix(in srgb, var(--ui-bg-neutral-solid) 85%, var(--ui-text-muted)), 0 calc(2px * ${T}) calc(4px * ${T}) var(--_sh), inset 0 calc(1px * ${T}) light-dark(transparent, var(--_wash)); cursor: var(--_cur); transition: var(--_sd, calc((180ms - 20ms * ${T}) * var(--_ms))) var(--ui-ease-out); transition-property: background-color, color, opacity, scale`,
   arrow: `inline-size: calc(16px - 2px * ${T})`,
 };
 
@@ -281,7 +278,8 @@ export class UiThreadReply {
     </ng-template>
   `,
   styles: `
-    :host { display: block; inline-size: min(var(--ui-comment-thread-width, 420px), 100%); }
+    :host { --_bg: none; --_cc: var(--_ic); --_pe: var(--ui-border); --_r: 0deg; --_g: 0fr; --_o: 0; --_y: -4px; --_dl: 0ms; --_cl: transparent; --_cur: pointer; display: block; inline-size: min(var(--ui-comment-thread-width, 420px), 100%); }
+    .send { --_sc: color-mix(in srgb, var(--ui-text-on-neutral) calc(100% - 100% * var(--_f) * var(--_off, 0)), var(--ui-text-disabled)); }
     :host::before { content: 'x x x x x x x x' / ''; display: block; block-size: 0; overflow: hidden; font-size: 0; word-spacing: calc(var(--ui-comment-thread-width, 420px) / 7); }
     .list:focus-visible { box-shadow: inset 0 0 0 var(--ui-focus-width) var(--ui-focus-ring); }
     .list[data-scrolled] { mask-image: linear-gradient(transparent, var(--ui-text) 14px); }
