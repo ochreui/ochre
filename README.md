@@ -18,6 +18,7 @@
   <a href="https://www.npmjs.com/package/ochreui"><img src="https://img.shields.io/npm/v/ochreui?label=npm&color=4f46e5" alt="npm version"></a>
   <img src="https://img.shields.io/badge/Angular-22%2B-4f46e5" alt="Angular 22 or later">
   <img src="https://img.shields.io/badge/dependencies-0-4f46e5" alt="Zero dependencies">
+  <a href="https://socket.dev/npm/package/ochreui"><img src="https://badge.socket.dev/npm/package/ochreui" alt="Socket badge"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-4f46e5" alt="MIT license"></a>
 </p>
 
@@ -47,8 +48,6 @@
 ```bash
 npx ochreui@latest add button
 ```
-
-<sub>Package: [`pkg:npm/ochreui@0.0.1`](https://www.npmjs.com/package/ochreui/v/0.0.1)</sub>
 
 That's the whole setup. The first run adds the design tokens (`ochre.css`) to `angular.json`, then writes the component into your app:
 
