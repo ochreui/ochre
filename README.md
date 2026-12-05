@@ -48,6 +48,8 @@
 npx ochreui@latest add button
 ```
 
+<sub>Package: [`pkg:npm/ochreui@0.0.1`](https://www.npmjs.com/package/ochreui/v/0.0.1)</sub>
+
 That's the whole setup. The first run adds the design tokens (`ochre.css`) to `angular.json`, then writes the component into your app:
 
 ```
