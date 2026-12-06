@@ -323,6 +323,8 @@ export class UiMenuItemRadio extends MenuItem {
   selector: 'ui-menu',
   exportAs: 'uiMenu',
   host: {
+    // `title` is an input: keep a static title="…" from becoming a native tooltip.
+    '[attr.title]': 'null',
     popover: 'manual',
     '[id]': 'id()',
     '[attr.data-sub]': 'owner() ? "" : null',

@@ -68,6 +68,8 @@ export class UiProgressStepIcon {
   selector: 'ui-progress-tracker',
   imports: [NgTemplateOutlet],
   host: {
+    // `title` is an input: keep a static title="…" from becoming a native tooltip.
+    '[attr.title]': 'null',
     '[style.--_r]': 'ratio()',
     '(pointerdown)': 'stopped.set(true)',
     '(keydown)': 'stopped.set(true)',

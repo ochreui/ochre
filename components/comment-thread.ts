@@ -182,6 +182,8 @@ export class UiThreadReply {
   selector: 'ui-comment-thread',
   imports: [NgTemplateOutlet],
   host: {
+    // `title` is an input: keep a static title="…" from becoming a native tooltip.
+    '[attr.title]': 'null',
     style: `--_t: var(--ui-look-tray, 0); --_f: calc(1 - var(--_t)); --_ms: var(--ui-motion-scale); --_px: calc(16px + 2px * var(--_t)); --_xs: 28px; --_sb: calc(28px - 2px * var(--_t)); --_ss: calc(28px + 2px * var(--_t)); --_ih: calc(28px + 4px * var(--_t)); --_min: var(--ui-comment-thread-list-min, 290px); --_max: var(--ui-comment-thread-list-max, 340px); --_line: rgb(from var(--ui-text) r g b / calc(.065 + .035 * r / 255)); --_wash: rgb(from var(--ui-text) r g b / calc(.036 + .024 * r / 255)); --_sh: color-mix(in srgb, var(--ui-gray-1000) 6%, transparent); --_ic: color-mix(in srgb, var(--ui-text-placeholder) 85%, var(--ui-bg-surface)); --_hv: calc((160ms - 20ms * var(--_t)) * var(--_ms)); --ui-rise-distance: 4px; color: var(--ui-text); font: var(--ui-text-base) / var(--ui-leading-base) var(--ui-font-sans)`,
   },
   template: `
