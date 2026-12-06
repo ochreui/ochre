@@ -133,6 +133,8 @@ Dark mode follows the system, or set `data-ui-theme="dark"` on `<html>`. More in
 
 Options: `--project`, `--path`, `--dry-run`, `--overwrite`, `--cwd`. Details in [Installation](https://ochreui.dev/docs/installation).
 
+The CLI sends anonymous usage data (the command, component names, versions, OS family). Turn it off with `npx ochreui@latest telemetry off`, `OCHRE_TELEMETRY=0` or `DO_NOT_TRACK=1`; it's always off in CI. [What is sent](https://ochreui.dev/docs/telemetry).
+
 ## Ochre Pro
 
 Everything in this repo is free and MIT, and stays that way. [Ochre Pro](https://ochreui.dev/pricing) adds Pro components, full app screens and blocks for a one-time payment, installed with the same CLI.

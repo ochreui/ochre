@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
@@ -8,7 +8,9 @@ import { fileURLToPath } from 'node:url';
 const REGISTRY = process.env.OCHREUI_REGISTRY ?? join(dirname(fileURLToPath(import.meta.url)), '..', 'registry');
 const CONFIG = 'ochre.json';
 const API = (process.env.OCHREUI_API ?? 'https://ochreui.dev').replace(/\/+$/, '');
-const KEY_FILE = join(process.env.XDG_CONFIG_HOME || join(homedir(), '.config'), 'ochreui', 'key');
+const CONFIG_DIR = join(process.env.XDG_CONFIG_HOME || join(homedir(), '.config'), 'ochreui');
+const KEY_FILE = join(CONFIG_DIR, 'key');
+const TELEMETRY_FILE = join(CONFIG_DIR, 'telemetry.json');
 const tty = process.stdout.isTTY && !process.env.NO_COLOR;
 const paint = (code) => (s) => (tty ? `\x1b[${code}m${s}\x1b[0m` : s);
 const bold = paint(1);
@@ -28,6 +30,7 @@ ${bold('Usage')}
   npx ochreui@latest add skill            Add the Ochre skill for Claude Code and other agents
   npx ochreui@latest diff <component>     Show what changed upstream since your copy
   npx ochreui@latest update [component...] Update copies you haven't edited
+  npx ochreui@latest telemetry [on|off]   Show or change anonymous usage data
 
 ${bold('Options')}
   --project <name>    Angular project to use (default: the first application)
@@ -40,6 +43,10 @@ ${bold('Options')}
 ${bold('Pro components')}
   Set OCHRE_KEY to your access key, or save it in ~/.config/ochreui/key.
   Create a key at https://ochreui.dev/account.
+
+${bold('Telemetry')}
+  Anonymous usage data (command, component names, versions, OS). Off: ochreui telemetry off,
+  OCHRE_TELEMETRY=0 or DO_NOT_TRACK=1. Always off in CI. https://ochreui.dev/docs/telemetry
 
 Docs: https://ochreui.dev/docs/installation`;
 
@@ -123,9 +130,12 @@ function accessKey() {
 const SAFE_FILE = /^[a-z0-9][a-z0-9/_.-]*$/;
 
 /** Downloads a Pro item with its file contents. Null when the server has no such item. */
-async function fetchPro(name) {
+async function fetchPro(name, plan = 'pro') {
   const key = accessKey();
-  if (!key) throw new CliError(`${name} is a Pro component. Set OCHRE_KEY to your access key, or save it in ${KEY_FILE}. Create one at https://ochreui.dev/account.`);
+  if (!key) {
+    const where = plan === 'complete' ? 'part of Ochre Complete' : 'an Ochre Pro item';
+    throw new CliError(`${name} is ${where}. Get it at https://ochreui.dev/pricing, then create an access key at https://ochreui.dev/account and set OCHRE_KEY (or save it in ${KEY_FILE}).`);
+  }
   let res;
   try {
     res = await fetch(`${API}/api/pro/registry/${encodeURIComponent(name)}`, { headers: { authorization: `Bearer ${key}`, accept: 'application/json' }, signal: AbortSignal.timeout(20_000) });
@@ -134,6 +144,7 @@ async function fetchPro(name) {
   }
   const body = await res.json().catch(() => null);
   if (res.status === 401) throw new CliError(`Your access key was refused: ${body?.error?.message ?? 'check it on https://ochreui.dev/account.'}`);
+  if (res.status === 403 && body?.error?.code === 'complete_required') throw new CliError(body.error.message);
   if (res.status === 403) throw new CliError(`${name} is a Pro component, and the account behind your key has no active Pro licence. See https://ochreui.dev/pricing.`);
   if (res.status === 404) return null;
   if (!res.ok || !Array.isArray(body?.item?.files)) throw new CliError(`Downloading ${name} failed (HTTP ${res.status}). Try again later.`);
@@ -151,7 +162,7 @@ async function withPro(registry, names) {
     const local = registry.byName.get(name);
     if (local && !local.pro) continue;
     if (!local && !accessKey()) continue;
-    const item = await fetchPro(name);
+    const item = await fetchPro(name, local?.plan);
     if (item) registry.byName.set(name, item);
     else if (local) throw new CliError(`${local.title ?? name} is not available for download yet.`);
   }
@@ -466,16 +477,99 @@ async function update(names, flags) {
   if (!flags.dryRun) writeJson(ctx.configFile, ctx.config);
 }
 
+
+/** Why telemetry is off, or null when it is on. */
+function telemetryOff() {
+  const env = (k) => String(process.env[k] ?? '').trim().toLowerCase();
+  if (['0', 'false', 'off', 'no'].includes(env('OCHRE_TELEMETRY'))) return 'OCHRE_TELEMETRY is set';
+  if (env('DO_NOT_TRACK') && !['0', 'false'].includes(env('DO_NOT_TRACK'))) return 'DO_NOT_TRACK is set';
+  if (env('CI') && !['0', 'false'].includes(env('CI'))) return 'this looks like CI';
+  if (readTelemetryFile()?.enabled === false) return 'you turned it off';
+  return null;
+}
+
+function readTelemetryFile() {
+  try {
+    return JSON.parse(readFileSync(TELEMETRY_FILE, 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
+function writeTelemetryFile(data) {
+  mkdirSync(CONFIG_DIR, { recursive: true });
+  writeFileSync(TELEMETRY_FILE, JSON.stringify(data, null, 2) + '\n');
+}
+
+/** The random install id, created (with a one-time notice) on the first run that sends anything. */
+function installId() {
+  const file = readTelemetryFile();
+  if (file?.id) return file.id;
+  const id = randomUUID();
+  try {
+    writeTelemetryFile({ enabled: true, id });
+  } catch {
+    return null;
+  }
+  console.error(dim('Ochre counts which components get added, anonymously, to know what to improve. No paths, no code, nothing about you. Opt out anytime: npx ochreui telemetry off'));
+  return id;
+}
+
+/** Major version of @angular/core in the app at `cwd`, or undefined. */
+function angularMajor(cwd) {
+  try {
+    const pkg = readJson(join(findWorkspace(cwd), 'package.json'));
+    const major = Number(String(pkg.dependencies?.['@angular/core'] ?? pkg.devDependencies?.['@angular/core'] ?? '').match(/\d+/)?.[0]);
+    return major > 0 && major < 100 ? major : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Sends one anonymous event. Never throws, never waits more than a second. */
+function track(event, items, flags) {
+  if (telemetryOff() || flags.dryRun) return Promise.resolve();
+  const id = installId();
+  if (!id) return Promise.resolve();
+  let cli;
+  try {
+    cli = loadRegistry().index.version;
+  } catch {
+    return Promise.resolve();
+  }
+  const os = ['darwin', 'linux', 'win32'].includes(process.platform) ? process.platform : 'other';
+  const body = { event, cli, angular: angularMajor(flags.cwd), os, id, items: items.filter((n) => /^[a-z0-9][a-z0-9-]{0,63}$/.test(n)).slice(0, 50) };
+  return fetch(`${API}/api/telemetry`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(1000) })
+    .then(() => undefined)
+    .catch(() => undefined);
+}
+
+function telemetry([choice]) {
+  if (choice === 'off' || choice === 'on') {
+    const file = readTelemetryFile() ?? {};
+    writeTelemetryFile({ ...file, enabled: choice === 'on', id: file.id ?? randomUUID() });
+    console.log(choice === 'off' ? `${green('✓')} Telemetry is off. Nothing will be sent.` : `${green('✓')} Telemetry is on. Thanks: it shows which components to improve.`);
+    return;
+  }
+  if (choice) throw new CliError(`Use ochreui telemetry on, off, or no argument to see the status.`);
+  const off = telemetryOff();
+  console.log(off ? `Telemetry is off (${off}).` : 'Telemetry is on.');
+  console.log(dim('  Sent: the command, component names, the CLI and Angular major versions, the OS family and a random install id.'));
+  console.log(dim('  Never sent: file paths, project names, code, environment variables. https://ochreui.dev/docs/telemetry'));
+}
+
 try {
   const { command, names, flags } = parseArgs(process.argv.slice(2));
   switch (command) {
     case 'add':
       await add(names, flags);
+      await track('add', names, flags);
       break;
     case 'init': {
       const ctx = context(flags);
       ctx.wasConfigured = !!ctx.config;
       init(ctx, loadRegistry(), flags);
+      await track('init', [], flags);
       break;
     }
     case 'list':
@@ -483,9 +577,14 @@ try {
       break;
     case 'diff':
       await diff(names, flags);
+      await track('diff', names, flags);
       break;
     case 'update':
       await update(names, flags);
+      await track('update', names, flags);
+      break;
+    case 'telemetry':
+      telemetry(names);
       break;
     case 'help':
       console.log(HELP);
