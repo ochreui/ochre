@@ -273,6 +273,7 @@ export class UiCodeBlock {
   private readonly scroller = viewChild.required<ElementRef<HTMLElement>>('scroller');
   private readonly body = viewChild.required<ElementRef<HTMLElement>>('body');
   private readonly doc = inject(DOCUMENT);
+  private readonly life = inject(DestroyRef);
   private timer?: ReturnType<typeof setTimeout>;
   private warned = false;
 
@@ -306,6 +307,7 @@ export class UiCodeBlock {
       if (!clipboard) throw new Error('No clipboard');
       await clipboard.writeText(code);
     } catch {
+      if (this.life.destroyed) return; // the clipboard answered after the block left
       const range = this.doc.createRange();
       range.selectNodeContents(this.body().nativeElement);
       const sel = this.doc.getSelection();
@@ -315,6 +317,7 @@ export class UiCodeBlock {
       if (!this.done()) this.settle();
       return;
     }
+    if (this.life.destroyed) return;
     this.copied.emit(code);
     this.status.set(this.t().copied);
     if (this.done()) return;

@@ -251,6 +251,7 @@ class ToolCallSection {
   protected readonly capped = computed(() => this.full() > this.cap());
   private readonly pre = viewChild<ElementRef<HTMLPreElement>>('pre');
   private readonly doc = inject(DOCUMENT);
+  private readonly life = inject(DestroyRef);
   private timer?: ReturnType<typeof setTimeout>;
 
   constructor() {
@@ -267,6 +268,7 @@ class ToolCallSection {
   protected copy(text: string) {
     this.doc.defaultView?.navigator.clipboard?.writeText(text).then(
       () => {
+        if (this.life.destroyed) return; // the clipboard answered after the card left
         this.copied.set(true);
         clearTimeout(this.timer);
         this.timer = setTimeout(() => this.copied.set(false), 1400);

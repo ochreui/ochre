@@ -658,6 +658,7 @@ export class UiMessageActions {
   private readonly message = inject(UiMessage, { optional: true });
   private readonly el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly doc = inject(DOCUMENT);
+  private readonly life = inject(DestroyRef);
   private readonly down = viewChild<ElementRef<HTMLButtonElement>>('down');
   private readonly timers = new Map<string, ReturnType<typeof setTimeout>>();
 
@@ -737,10 +738,12 @@ export class UiMessageActions {
       const clipboard = this.doc.defaultView?.navigator.clipboard;
       if (!clipboard) throw new Error('No clipboard');
       await clipboard.writeText(text);
+      if (this.life.destroyed) return; // the clipboard answered after the bar left
       this.copyState.set('ok');
       this.copied.emit(text);
       this.say(this.t().copied);
     } catch {
+      if (this.life.destroyed) return;
       this.copyState.set('fail');
       this.say(this.t().copyFailed);
     }
