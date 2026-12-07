@@ -167,7 +167,7 @@ let nextId = 0;
           </span>
           <span #chip class="ch" [attr.data-sync]="syncing() && live() ? '' : null"
             style="position: absolute; inset-block-start: calc(100% + 12px); left: 50%; translate: -50%; display: inline-flex; align-items: center; gap: 7px; box-sizing: border-box; block-size: 26px; padding: 0 11px 0 10px; border-radius: var(--ui-radius-full); overflow: hidden; white-space: nowrap; background: var(--ui-bg-surface); box-shadow: 0 0 0 1px var(--ui-hairline), 0 1px 2px var(--_sc); color: var(--ui-text); font-size: 12px; line-height: 1.55; font-weight: 500">
-            <span class="dot" style="flex: none; inline-size: 6px; block-size: 6px; border-radius: 50%; background: var(--ui-accent)"></span>
+            <span class="dot" style="position: relative; flex: none; inline-size: 6px; block-size: 6px; border-radius: 50%; background: var(--ui-accent)"></span>
             <span #lab dir="auto" style="display: block">{{ chipText() }}</span>
           </span>
         </div>
@@ -230,7 +230,8 @@ let nextId = 0;
     .c .tip { inset-inline-start: calc(100% + 6px); margin-inline-start: var(--_m); }
     .r .tip { inset-inline: auto calc(100% + 6px); margin-inline: 0 var(--_m); }
     .h { inline-size: 80px; block-size: 80px; border-radius: 24px; }
-    .ch[data-sync] .dot { animation: ui-ib-dot calc(1100ms * var(--_ms)) var(--ui-ease-in-out) infinite; }
+    .dot::before { content: ''; position: absolute; inset: -3px; border-radius: 50%; background: color-mix(in srgb, var(--ui-accent) 28%, transparent); opacity: 0; scale: 0.5; }
+    .ch[data-sync] .dot::before { animation: ui-ib-dot calc(1100ms * var(--_ms)) var(--ui-ease-in-out) infinite; }
     .ln { stroke: var(--ui-integration-beam-line, light-dark(color-mix(in srgb, var(--ui-text) 12%, transparent), color-mix(in srgb, var(--ui-text) 7%, transparent))); }
     :host([data-focus]) .ln:not([data-f]) { opacity: 0.5; }
     .ln[data-f] { stroke: light-dark(color-mix(in srgb, var(--ui-accent) 42%, transparent), color-mix(in srgb, var(--ui-accent) 58%, transparent)); }
@@ -238,7 +239,7 @@ let nextId = 0;
     .pg { --_d: 1; opacity: 0; }
     .pg[data-on] { opacity: var(--_d); }
     :host([data-focus]) .pg:not([data-f]) { --_d: 0.33; }
-    @keyframes ui-ib-dot { 50% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-accent) 28%, transparent); } }
+    @keyframes ui-ib-dot { 50% { opacity: 1; scale: 1; } }
     @container (width < 460px) {
       .g { grid-template-columns: 100%; row-gap: 78px; padding: 0 0 4px; }
       .c { flex-direction: row; justify-content: center; gap: 4cqi; }
@@ -250,6 +251,7 @@ let nextId = 0;
     @media (forced-colors: active) {
       .t, .h, .ch, .tip { border: 1px solid CanvasText !important; }
       .t[data-off] { border-style: dashed !important; }
+      .dot::before { display: none; }
     }
   `,
 })
@@ -322,6 +324,7 @@ export class UiIntegrationBeam {
   private centers: Pt[] = [];
   private glideEnd = 0;
   private checkAt = 0;
+  private nap: ReturnType<typeof setTimeout> | undefined;
   private tipTimer: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
@@ -385,6 +388,7 @@ export class UiIntegrationBeam {
     inject(DestroyRef).onDestroy(() => {
       this.stop();
       if (this.raf) this.win?.cancelAnimationFrame(this.raf);
+      clearTimeout(this.nap);
       ro?.disconnect();
       io?.disconnect();
       clearTimeout(this.tipTimer);
@@ -483,11 +487,13 @@ export class UiIntegrationBeam {
   }
 
   private stop() {
+    clearTimeout(this.nap);
     this.groups().forEach((g) => g.nativeElement.removeAttribute('data-on'));
     this.syncing.set(false);
   }
 
   private kick() {
+    clearTimeout(this.nap);
     if (!this.raf && this.win) this.raf = this.win.requestAnimationFrame(this.frame);
   }
 
@@ -507,8 +513,9 @@ export class UiIntegrationBeam {
       this.measure(true);
     }
     const run = untracked(this.running);
-    if (run) this.step(now);
-    if (run || gliding) this.kick();
+    const left = run ? this.step(now) : 0;
+    if (left > 50 && !gliding) this.nap = setTimeout(() => this.kick(), Math.min(500, left - 20));
+    else if (run || gliding) this.kick();
   };
 
   private plan() {
@@ -536,6 +543,7 @@ export class UiIntegrationBeam {
     }
     this.events(dep, on, end, this.prev, ph);
     this.prev = ph;
+    const rest = ph >= end ? period - ph : 0;
 
     const tools = this.tools();
     const off = untracked(this.off);
@@ -560,6 +568,7 @@ export class UiIntegrationBeam {
       grad?.setAttribute('x2', String(b.x === a.x && b.y === a.y ? b.x + 0.01 : b.x));
       grad?.setAttribute('y2', String(b.y));
     });
+    return rest;
   }
 
   private events(dep: number[], on: number, end: number, from: number, to: number) {

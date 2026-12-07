@@ -75,6 +75,7 @@ interface Lane {
   fling: boolean;
   nudge: number;
   drag: { y: number; s: [number, number][] } | null;
+  run?: Animation;
 }
 
 let nextId = 0;
@@ -355,6 +356,7 @@ export class UiTestimonialWall {
       return this.kick();
     }
     if (e.button !== 0 || this.reduced()) return;
+    this.kick();
     l.drag = { y: e.clientY, s: [[e.timeStamp, e.clientY]] };
     l.v = l.nudge = 0;
     l.fling = false;
@@ -391,6 +393,7 @@ export class UiTestimonialWall {
   protected focusIn(e: FocusEvent, c: number) {
     const l = this.lane(c);
     const el = e.target as HTMLElement;
+    this.settle();
     l.key = !!el.matches?.(':focus-visible') && !this.reduced();
     if (!l.key) return this.kick();
     const wall = this.host.getBoundingClientRect();
@@ -432,6 +435,7 @@ export class UiTestimonialWall {
   }
 
   private measure() {
+    this.settle();
     const tracks = this.tracks();
     this.width.set(this.host.offsetWidth);
     this.height.set(this.host.clientHeight);
@@ -469,18 +473,66 @@ export class UiTestimonialWall {
   }
 
   private kick() {
+    this.settle();
     if (!this.raf && this.awake() && this.win?.requestAnimationFrame) {
-      this.last = -1;
+      if (!this.resumed) this.last = -1;
       this.raf = this.win.requestAnimationFrame(this.frame);
     }
+    this.resumed = false;
   }
 
   /** When the frame loop next re-reads --ui-motion-scale, so setting it to 0 later still stops the wall. */
   private checkAt = 0;
+  /** Set when a column just left the compositor, so the next frame moves it on from that moment. */
+  private resumed = false;
+  private poll: ReturnType<typeof setInterval> | undefined;
 
   private stop() {
     if (this.raf) this.win?.cancelAnimationFrame(this.raf);
     this.raf = 0;
+    this.settle();
+    this.resumed = false;
+  }
+
+  /** A column at a steady pace runs as a compositor animation until something changes. */
+  private drift(c: number, now: number) {
+    const l = this.lanes[c];
+    const el = this.tracks()[c]?.nativeElement;
+    if (!el?.animate || !l?.len) return false;
+    const r = this.reals()[c] ?? 1;
+    const y = (o: number) => ({ transform: `translate3d(0, ${o - r * l.len}px, 0)` });
+    const up = l.v > 0;
+    l.run = el.animate([y(up ? 0 : l.len), y(up ? l.len : 0)], { duration: (l.len / Math.abs(l.v)) * 1000, iterations: Infinity });
+    l.run.startTime = now - ((up ? l.off : l.len - l.off) / Math.abs(l.v)) * 1000;
+    this.poll ??= setInterval(() => {
+      if (parseFloat(this.win!.getComputedStyle(this.host).getPropertyValue('--ui-motion-scale')) !== 0) return;
+      this.reduced.set(true);
+      this.stop();
+    }, 500);
+    return true;
+  }
+
+  /** Brings drifting columns back to the frame loop, where they are. */
+  private settle() {
+    let any = false;
+    this.lanes.forEach((l, c) => {
+      const a = l?.run;
+      if (!a) return;
+      const p = ((Math.abs(l.v) * Number(a.currentTime ?? 0)) / 1000) % l.len;
+      l.off = l.v > 0 ? p : l.len - p;
+      a.cancel();
+      l.run = undefined;
+      this.wrap(l);
+      this.paint(c);
+      any = true;
+    });
+    if (!any) return;
+    clearInterval(this.poll);
+    this.poll = undefined;
+    if (!this.raf) {
+      this.resumed = true;
+      this.last = Number(this.doc.timeline?.currentTime ?? this.win?.performance.now() ?? 0);
+    }
   }
 
   private readonly frame = (now: number) => {
@@ -498,7 +550,7 @@ export class UiTestimonialWall {
     const held = this.paused();
     let busy = false;
     this.lanes.forEach((l, c) => {
-      if (!l.len || l.drag) return;
+      if (!l.len || l.drag || l.run) return;
       const goal = held || l.hover || l.key || l.touch ? 0 : this.base(c);
       l.v += (goal - l.v) * (1 - Math.exp(-dt / (l.fling ? 0.55 : goal ? 0.75 : 0.33)));
       if (Math.abs(goal - l.v) < 0.02) {
@@ -514,6 +566,7 @@ export class UiTestimonialWall {
       }
       this.wrap(l);
       this.paint(c);
+      if (goal && l.v === goal && !l.nudge && !l.key && this.drift(c, now)) return;
       busy ||= l.v !== 0 || l.v !== goal || l.nudge !== 0;
     });
     if (busy && this.awake()) this.raf = this.win!.requestAnimationFrame(this.frame);

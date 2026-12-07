@@ -45,53 +45,75 @@ let nextId = 0;
     '[style.--_p]': "awake() ? null : 'paused'",
   },
   template: `
-    <svg viewBox="0 0 360 240" width="560" aria-hidden="true" focusable="false">
-      <defs>
-        <filter [attr.id]="id + 'b'" filterUnits="userSpaceOnUse" x="-80" y="-80" width="360" height="360">
-          <feGaussianBlur stdDeviation="12" />
-        </filter>
-        <filter [attr.id]="id + 'x'" filterUnits="userSpaceOnUse" x="-80" y="-80" width="360" height="360">
-          <feGaussianBlur stdDeviation="12" /><feComponentTransfer><feFuncA type="linear" slope="4" /></feComponentTransfer>
-        </filter>
-        <mask [attr.id]="id + 'm'" maskUnits="userSpaceOnUse" x="-4" y="-4" width="388" height="308">
-          <rect width="380" height="300" rx="6" fill="none" stroke="#fff" stroke-width="0.9" />
-        </mask>
-        <linearGradient [attr.id]="id + 'h'" gradientUnits="userSpaceOnUse" x1="-20" y1="0" x2="160" y2="0">
-          <stop class="pk" offset="0.05" /><stop class="li" offset="0.3" /><stop class="pw" offset="1" />
-        </linearGradient>
-        <linearGradient [attr.id]="id + 'v'" x1="0" y1="0" x2="0" y2="1">
-          <stop class="pk" offset="0" /><stop class="co" offset="0.4" /><stop class="co" offset="0.7" /><stop class="s0" offset="1" />
-        </linearGradient>
-      </defs>
+    <div class="c" style="position: relative">
       @for (w of windows; track $index) {
-        <g [attr.class]="'w w' + $index" [attr.transform]="'translate(' + w[0] + ' ' + w[1] + ')'">
-          <g class="lt gl" [attr.filter]="ref('b')">
-            <ellipse cx="70" cy="8" rx="90" ry="14" [attr.fill]="ref('h')" />
-            <ellipse cx="8" cy="96" rx="14" ry="90" [attr.fill]="ref('v')" />
-          </g>
-          <rect class="fr" width="380" height="300" rx="6" />
-          <g class="lt gl" [attr.mask]="ref('m')">
-            <g [attr.filter]="ref('x')">
+        <svg viewBox="0 0 360 240" width="560" aria-hidden="true" focusable="false" [style]="$first ? null : top">
+          @if ($first) {
+            <defs>
+              <filter [attr.id]="id + 'b'" filterUnits="userSpaceOnUse" x="-80" y="-80" width="360" height="360">
+                <feGaussianBlur stdDeviation="12" />
+              </filter>
+              <filter [attr.id]="id + 'x'" filterUnits="userSpaceOnUse" x="-80" y="-80" width="360" height="360">
+                <feGaussianBlur stdDeviation="12" /><feComponentTransfer><feFuncA type="linear" slope="4" /></feComponentTransfer>
+              </filter>
+              <mask [attr.id]="id + 'm'" maskUnits="userSpaceOnUse" x="-4" y="-4" width="388" height="308">
+                <rect width="380" height="300" rx="6" fill="none" stroke="#fff" stroke-width="0.9" />
+              </mask>
+              <linearGradient [attr.id]="id + 'h'" gradientUnits="userSpaceOnUse" x1="-20" y1="0" x2="160" y2="0">
+                <stop class="pk" offset="0.05" /><stop class="li" offset="0.3" /><stop class="pw" offset="1" />
+              </linearGradient>
+              <linearGradient [attr.id]="id + 'v'" x1="0" y1="0" x2="0" y2="1">
+                <stop class="pk" offset="0" /><stop class="co" offset="0.4" /><stop class="co" offset="0.7" /><stop class="s0" offset="1" />
+              </linearGradient>
+            </defs>
+          }
+          <g [attr.class]="'w w' + $index" [attr.transform]="'translate(' + w[0] + ' ' + w[1] + ')'">
+            <g class="lt gl" [attr.filter]="ref('b')">
               <ellipse cx="70" cy="8" rx="90" ry="14" [attr.fill]="ref('h')" />
               <ellipse cx="8" cy="96" rx="14" ry="90" [attr.fill]="ref('v')" />
             </g>
+            <rect class="fr" width="380" height="300" rx="6" />
+            <g class="lt gl" [attr.mask]="ref('m')">
+              <g [attr.filter]="ref('x')">
+                <ellipse cx="70" cy="8" rx="90" ry="14" [attr.fill]="ref('h')" />
+                <ellipse cx="8" cy="96" rx="14" ry="90" [attr.fill]="ref('v')" />
+              </g>
+            </g>
+            <rect class="lt hl" width="380" height="300" rx="6" />
+            <circle class="dt" cx="14" cy="14" r="3" /><circle class="dt" cx="24" cy="14" r="3" /><circle class="dt" cx="34" cy="14" r="3" />
+            <rect class="pn" x="4" y="24" width="372" height="272" rx="5" />
+            <g class="ph">
+              @for (b of blocks; track $index) {
+                <rect [attr.x]="b[0]" [attr.y]="b[1]" [attr.width]="b[2]" [attr.height]="b[3]" [attr.rx]="b[4]" />
+              }
+            </g>
           </g>
-          <rect class="lt hl" width="380" height="300" rx="6" />
-          <circle class="dt" cx="14" cy="14" r="3" /><circle class="dt" cx="24" cy="14" r="3" /><circle class="dt" cx="34" cy="14" r="3" />
-          <rect class="pn" x="4" y="24" width="372" height="272" rx="5" />
-          <g class="ph">
-            @for (b of blocks; track $index) {
-              <rect [attr.x]="b[0]" [attr.y]="b[1]" [attr.width]="b[2]" [attr.height]="b[3]" [attr.rx]="b[4]" />
-            }
+        </svg>
+        <div [attr.class]="'p h' + $index" [style]="top + '; opacity: 0; --_on: var(--_' + $index + ')'">
+          <svg viewBox="0 0 360 240" width="560" aria-hidden="true" focusable="false" [style]="top">
+            <g [attr.transform]="'translate(' + w[0] + ' ' + w[1] + ')'">
+              <g style="fill: var(--_pn)">
+                @for (b of blocks; track $index) {
+                  <rect [attr.x]="b[0]" [attr.y]="b[1]" [attr.width]="b[2]" [attr.height]="b[3]" [attr.rx]="b[4]" />
+                }
+              </g>
+              <g class="ph" style="fill: var(--_hi)">
+                @for (b of blocks; track $index) {
+                  <rect [attr.x]="b[0]" [attr.y]="b[1]" [attr.width]="b[2]" [attr.height]="b[3]" [attr.rx]="b[4]" />
+                }
+              </g>
+            </g>
+          </svg>
+        </div>
+      }
+      <svg viewBox="0 0 360 240" width="560" aria-hidden="true" focusable="false" [style]="top">
+        @for (w of windows; track $index) {
+          <g [attr.class]="'d d' + $index" [attr.transform]="'translate(' + w[0] + ' ' + w[1] + ')'">
+            <circle class="c1" cx="14" cy="14" r="3" /><circle class="c2" cx="24" cy="14" r="3" /><circle class="c3" cx="34" cy="14" r="3" />
           </g>
-        </g>
-      }
-      @for (w of windows; track $index) {
-        <g [attr.class]="'d d' + $index" [attr.transform]="'translate(' + w[0] + ' ' + w[1] + ')'">
-          <circle class="c1" cx="14" cy="14" r="3" /><circle class="c2" cx="24" cy="14" r="3" /><circle class="c3" cx="34" cy="14" r="3" />
-        </g>
-      }
-    </svg>
+        }
+      </svg>
+    </div>
   `,
   styles: `
     @layer ui {
@@ -114,15 +136,17 @@ let nextId = 0;
       user-select: none;
       -webkit-user-select: none;
     }
-    svg { display: block; inline-size: 100%; block-size: auto; --_0: 0; --_1: 0; --_2: 1; }
+    svg { display: block; inline-size: 100%; block-size: auto; pointer-events: none; }
+    .w { pointer-events: auto; }
+    .c { --_0: 0; --_1: 0; --_2: 1; }
     .w0, .d0 { --_on: var(--_0); }
     .w1, .d1 { --_on: var(--_1); }
     .w2, .d2 { --_on: var(--_2); }
     @media (hover: hover) {
-      svg:has(.w:hover) { --_2: 0; }
-      svg:has(.w0:hover) { --_0: 1; }
-      svg:has(.w1:hover) { --_1: 1; }
-      svg:has(.w2:hover) { --_2: 1; }
+      .c:has(.w:hover) { --_2: 0; }
+      .c:has(.w0:hover) { --_0: 1; }
+      .c:has(.w1:hover) { --_1: 1; }
+      .c:has(.w2:hover) { --_2: 1; }
     }
     .lt, .d, .ph { transition: opacity var(--ui-duration-4) ease; }
     .lt, .d { opacity: var(--_on); pointer-events: none; }
@@ -139,14 +163,14 @@ let nextId = 0;
     .li { stop-color: light-dark(color-mix(in srgb, var(--_li) 25%, transparent), color-mix(in srgb, var(--_li) 35%, transparent)); }
     .pw { stop-color: light-dark(color-mix(in srgb, var(--_pw) 25%, transparent), color-mix(in srgb, var(--_pw) 35%, transparent)); }
     .co { stop-color: light-dark(color-mix(in srgb, var(--_co) 35%, transparent), color-mix(in srgb, var(--_co) 45%, transparent)); }
-    :host([data-run]) .ph { animation: ui-to-p calc(2400ms * var(--_m)) ease-in-out infinite var(--_p, running); }
-    @keyframes ui-to-p { 50% { fill: var(--_hi); } }
+    :host([data-run]) .p { animation: ui-to-p calc(2400ms * var(--_m)) ease-in-out infinite var(--_p, running); }
+    @keyframes ui-to-p { 50% { opacity: 1; } }
     @media (forced-colors: active) {
       .fr, .pn { fill: Canvas; stroke: CanvasText; }
       .hl { display: inline; fill: none; stroke: Highlight; stroke-width: 1.4; }
       .ph, .dt { fill: GrayText; animation: none !important; }
       .d circle { fill: Highlight; }
-      .gl { display: none; }
+      .gl, .p { display: none; }
     }
   `,
 })
@@ -157,6 +181,7 @@ export class UiTabOverload {
   protected readonly windows = WINDOWS;
   protected readonly blocks = BLOCKS;
   protected readonly id = `ui-to-${nextId++}-`;
+  protected readonly top = 'position: absolute; inset: 0 auto auto 0; inline-size: 100%';
 
   private readonly doc = inject(DOCUMENT);
   private readonly win = this.doc.defaultView;

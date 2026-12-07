@@ -67,12 +67,14 @@ interface Slot {
   },
   template: `
     <span aria-hidden="true" style="position: relative; flex: none; inline-size: var(--_i); block-size: var(--_i)">
-      <svg class="r" viewBox="0 0 16 16" fill="none" stroke-linecap="round"
-        style="position: absolute; inset: 0; overflow: visible; stroke: var(--_ray); stroke-width: calc(1.1 + 0.5 * var(--_t)); transition: opacity calc(240ms * var(--_m)) var(--_e), scale calc(420ms * var(--_m)) cubic-bezier(0.3, -1.2, 0.4, 1)">
+      <span class="r"
+        style="position: absolute; inset: 0; stroke: var(--_ray); stroke-width: calc(1.1 + 0.5 * var(--_t)); transition: opacity calc(240ms * var(--_m)) var(--_e), scale calc(420ms * var(--_m)) cubic-bezier(0.3, -1.2, 0.4, 1)">
         @for (i of rays; track i) {
-          <line x1="8" y1="1.8" x2="8" y2="4.8" [attr.transform]="'rotate(' + i * 45 + ' 8 8)'" [style.animation-delay.ms]="(i - 8) * 100" [style.animation]="calm() ? 'none' : null" [style.opacity]="calm() ? 0.6 : null" />
+          <span class="ray" style="position: absolute; inset: 0" [style.animation-delay.ms]="(i - 8) * 100" [style.animation]="calm() ? 'none' : null" [style.opacity]="calm() ? 0.6 : null"
+            ><svg viewBox="0 0 16 16" fill="none" stroke-linecap="round" style="position: absolute; inset: 0; overflow: visible"><line x1="8" y1="1.8" x2="8" y2="4.8" [attr.transform]="'rotate(' + i * 45 + ' 8 8)'" /></svg
+          ></span>
         }
-      </svg>
+      </span>
       <svg class="c" viewBox="0 0 16 16" fill="none" stroke-linecap="round" stroke-linejoin="round"
         style="position: absolute; inset: 0; overflow: visible; stroke: var(--_ray); stroke-width: calc(1.2 + 0.6 * var(--_t)); transition: opacity calc(240ms * var(--_m)) var(--_e), scale calc(420ms * var(--_m)) var(--_e)">
         <path pathLength="1" stroke-dasharray="1" d="M3 8.5l3.5 3.5 7-7.5" />
@@ -120,7 +122,7 @@ interface Slot {
       font-size: calc(var(--ui-text-sm) + 1px * var(--_t));
     }
     :host([data-variant='plain']) { block-size: auto; padding: 0; background: none; box-shadow: none; outline: 0; }
-    line { animation: r 800ms linear infinite var(--_p, running); }
+    .ray { animation: r 800ms linear infinite var(--_p, running); }
     .c { opacity: 0; scale: 0.6; }
     :host([data-done]) { --_p: paused; }
     :host([data-done]) .r { opacity: 0; scale: 0.85; }
@@ -143,7 +145,7 @@ interface Slot {
     @keyframes i { from { opacity: 0; translate: 0 calc(var(--_lh) * 0.7); filter: blur(4px); } 60% { filter: none; } }
     @keyframes o { to { opacity: 0; translate: 0 calc(var(--_lh) * -0.7); filter: blur(4px); } }
     @media (prefers-reduced-motion: reduce) {
-      line { animation: none; opacity: 0.6; }
+      .ray { animation: none; opacity: 0.6; }
       .on { animation: none; background: none; color: inherit; }
     }
     @media (forced-colors: active) {

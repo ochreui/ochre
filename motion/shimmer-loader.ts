@@ -122,6 +122,7 @@ let warnedBusy = false;
       animation: s var(--ui-shimmer-loader-speed, 2200ms) linear infinite;
     }
     :host([data-circle]) { flex-shrink: 0; block-size: auto; aspect-ratio: 1; border-radius: 50%; }
+    :host(:not([data-idle], [data-still])) { will-change: opacity; }
     :host([data-idle]) { animation: none; }
     :host([data-still]) { animation: none; background: var(--_g); }
     @container style(--ui-motion-scale: 0) { :host { animation: none; background: var(--_g); } }

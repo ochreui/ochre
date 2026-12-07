@@ -73,6 +73,7 @@ interface Row {
   lin: number;
   set: number;
   drag?: Drag;
+  run?: { u: number; w: number; at: number; anims: Animation[] };
 }
 
 const UP = 0.7;
@@ -237,6 +238,7 @@ export class UiLogoMarquee {
   private focused = false;
   private swallow = false;
   private checkAt = 0;
+  private poll: ReturnType<typeof setInterval> | undefined;
   private ro?: ResizeObserver;
 
   constructor() {
@@ -356,6 +358,7 @@ export class UiLogoMarquee {
     const r = this.state[i];
     const row = this.rowEls()[i]?.nativeElement;
     if (!r || !row || r.drag || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    this.settle();
     this.swallow = false;
     const d: Drag = { id: e.pointerId, start: e.clientX, last: e.clientX, moved: false, samples: [{ t: e.timeStamp, x: r.x }] };
     r.drag = d;
@@ -412,6 +415,7 @@ export class UiLogoMarquee {
   }
 
   private measure(): void {
+    const moved = this.settle();
     const els = this.rowEls();
     let need = 3;
     els.forEach(({ nativeElement: row }, i) => {
@@ -429,6 +433,7 @@ export class UiLogoMarquee {
     });
     this.state.length = els.length;
     if (need !== this.copies()) this.copies.set(need);
+    if (moved) this.wake();
   }
 
   /** Reduced motion, or --ui-motion-scale: 0. */
@@ -459,14 +464,63 @@ export class UiLogoMarquee {
 
   private wake(): void {
     if (!this.live()) return this.sleep();
+    const from = this.settle();
     if (this.raf || !this.view) return;
-    this.last = 0;
+    this.last = from ?? 0;
     this.raf = this.view.requestAnimationFrame(this.frame);
   }
 
   private sleep(): void {
     if (this.raf) this.view?.cancelAnimationFrame(this.raf);
     this.raf = 0;
+    this.settle();
+  }
+
+  /** A row at full pace runs as compositor animations until something changes. */
+  private drift(i: number, now: number): boolean {
+    const r = this.state[i];
+    const track = this.rowEls()[i]?.nativeElement.firstElementChild as HTMLElement | null;
+    if (!track?.animate) return false;
+    const s = this.rtl() ? -1 : 1;
+    const u = r.x * s;
+    const w = r.v * s;
+    const set = r.set;
+    const at = (x: number) => ({ transform: `translate3d(${x * s}px, 0, 0)` });
+    const [lo, hi] = w < 0 ? [-2 * set, -set] : [-set, 0];
+    const head = w < 0 ? u - hi : lo - u;
+    const anims: Animation[] = [];
+    if (head > 0) {
+      const a = track.animate([at(u), at(w < 0 ? hi : lo)], (head / Math.abs(w)) * 1000);
+      a.startTime = now;
+      anims.push(a);
+    }
+    const loop = track.animate(w < 0 ? [at(hi), at(lo)] : [at(lo), at(hi)], { duration: (set / Math.abs(w)) * 1000, iterations: Infinity });
+    loop.startTime = now - ((w < 0 ? hi - u : u - lo) / Math.abs(w)) * 1000;
+    anims.push(loop);
+    r.run = { u, w, at: now, anims };
+    this.poll ??= setInterval(() => {
+      if (this.calm()) this.still.set(true);
+    }, 500);
+    return true;
+  }
+
+  /** Brings drifting rows back to the frame loop, where they are; returns the moment they were read at. */
+  private settle(): number | undefined {
+    const now = Number(this.doc.timeline?.currentTime ?? this.view?.performance.now() ?? 0);
+    let any = false;
+    this.state.forEach((r, i) => {
+      const d = r?.run;
+      if (!d) return;
+      d.anims.forEach((a) => a.cancel());
+      r.run = undefined;
+      r.x = (d.u + (d.w * (now - d.at)) / 1000) * (this.rtl() ? -1 : 1);
+      this.paint(i);
+      any = true;
+    });
+    if (!any) return undefined;
+    clearInterval(this.poll);
+    this.poll = undefined;
+    return now;
   }
 
   private readonly frame = (now: number) => {
@@ -481,7 +535,7 @@ export class UiLogoMarquee {
     const speed = Number.isFinite(this.speed()) ? this.speed() : 0;
     let busy = false;
     this.state.forEach((r, i) => {
-      if (!r?.set) return;
+      if (!r?.set || r.run) return;
       if (r.drag) {
         busy = true;
         return;
@@ -489,6 +543,7 @@ export class UiLogoMarquee {
       const target = stop ? 0 : this.sign(i) * speed;
       r.v += (target - r.v) * (1 - Math.exp(-dt / (Math.abs(target) > Math.abs(r.v) ? UP : DOWN)));
       if (!target && Math.abs(r.v) < 0.3) r.v = 0;
+      if (target && Math.abs(target - r.v) < 0.01) r.v = target;
       r.x += r.v * dt;
       if (r.fv) {
         const k = Math.exp(-dt / r.tau);
@@ -498,6 +553,7 @@ export class UiLogoMarquee {
         if (Math.abs(r.fv) < 1) r.fv = 0;
       }
       this.paint(i);
+      if (target && r.v === target && !r.fv && this.drift(i, now)) return;
       busy ||= !!(target || r.v || r.fv);
     });
     if (busy && this.live() && this.view) this.raf = this.view.requestAnimationFrame(this.frame);

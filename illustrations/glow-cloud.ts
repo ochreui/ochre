@@ -30,7 +30,6 @@ import {
   computed,
   inject,
   input,
-  viewChild,
 } from '@angular/core';
 
 export type GlowCloudColor = 'blue' | 'orange';
@@ -60,64 +59,84 @@ const lid = (x: number, close: number, open: number) =>
     '(pointerdown)': 'onPress()',
   },
   template: `
-    <svg viewBox="0 0 240 240" aria-hidden="true" focusable="false">
-      <defs>
-        <g [attr.id]="id + 'l'">
-          <ellipse cx="115.5" cy="98.5" rx="38.7" ry="37.4" />
-          <ellipse cx="158.7" cy="114.2" rx="35.1" ry="33.95" />
-          <ellipse cx="152.4" cy="152.4" rx="27.9" ry="26.95" />
-          <ellipse cx="108.3" cy="152.5" rx="31.5" ry="30.45" />
-          <ellipse cx="76.8" cy="127.2" rx="30.6" ry="29.6" />
-          <rect x="84" y="104.65" width="72" height="56.5" />
-        </g>
-        <filter [attr.id]="id + 'g'" filterUnits="userSpaceOnUse" x="0" y="0" width="240" height="240" color-interpolation-filters="sRGB">
-          <feGaussianBlur stdDeviation="1" />
-          <feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 30 -14" />
-          <feGaussianBlur stdDeviation=".3" />
-        </filter>
-        <filter [attr.id]="id + 'h'" filterUnits="userSpaceOnUse" x="0" y="0" width="240" height="240"><feGaussianBlur stdDeviation="5" /></filter>
-        <filter [attr.id]="id + 's'" filterUnits="userSpaceOnUse" x="0" y="0" width="240" height="240"><feGaussianBlur stdDeviation="5" /></filter>
-        <filter [attr.id]="id + 'f'"><feGaussianBlur stdDeviation="1.6" /></filter>
-        <filter [attr.id]="id + 'b'" filterUnits="userSpaceOnUse" x="0" y="0" width="240" height="240"><feGaussianBlur stdDeviation="6" /></filter>
-        <mask [attr.id]="id + 'm'" maskUnits="userSpaceOnUse" x="0" y="0" width="240" height="240">
-          <use [attr.href]="'#' + id + 'l'" fill="#fff" [attr.filter]="url('s')" />
-        </mask>
-        <radialGradient [attr.id]="id + 'r'" gradientUnits="userSpaceOnUse" cx="116" cy="114" r="84">
-          <stop offset="0" style="stop-color: var(--_c0)" />
-          <stop offset=".5" style="stop-color: var(--_c1)" />
-          <stop offset="1" style="stop-color: var(--_c2)" />
-        </radialGradient>
-        <linearGradient [attr.id]="id + 'e'" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" style="stop-color: var(--_e0)" />
-          <stop offset=".45" style="stop-color: var(--_e0)" />
-          <stop offset="1" style="stop-color: var(--_e1)" />
-        </linearGradient>
-        <clipPath [attr.id]="id + 'c'"><rect width="18" height="31" rx="9" /></clipPath>
-      </defs>
-      <g #shadow transform="translate(120 0) scale(.94 1) translate(-120 0)">
-        <ellipse cx="120" cy="210" rx="50.75" ry="7" style="fill: var(--_d)" fill-opacity=".58" opacity=".29" [attr.filter]="url('b')" />
-      </g>
-      <g #float>
-        <g #turn>
-          <g [attr.filter]="url('h')" opacity=".4"><use [attr.href]="'#' + id + 'w'" /></g>
-          <g [attr.id]="id + 'w'" [attr.filter]="url('g')"><g fill="#fff" stroke="#fff" stroke-width="16"><use [attr.href]="'#' + id + 'l'" /><ellipse cx="115.5" cy="96" rx="38" ry="38.5" /></g></g>
-          <g [attr.mask]="url('m')">
-            <rect width="240" height="240" [attr.fill]="url('r')" />
-          </g>
-          <ellipse #shine cx="104" cy="80" rx="30" ry="12" style="fill: var(--_c3)" opacity=".62" [attr.filter]="url('b')" />
-          <g #eyes>
-            @for (x of [96.5, 127.5]; track x; let i = $index) {
-              <g [attr.transform]="'translate(' + x + ' 106)'">
-                <g [attr.data-eye]="i" [attr.clip-path]="url('c')">
-                  <rect width="18" height="31" rx="9" style="fill: var(--_e2)" />
-                  <rect x="1.2" y="3" width="15.6" height="27.2" rx="7.8" [attr.fill]="url('e')" [attr.filter]="url('f')" />
-                </g>
+    <div class="st" aria-hidden="true">
+      <div class="bx">
+        <div class="sh">
+          <svg viewBox="0 0 240 240" focusable="false">
+            <defs>
+              <g [attr.id]="id + 'l'">
+                <ellipse cx="115.5" cy="98.5" rx="38.7" ry="37.4" />
+                <ellipse cx="158.7" cy="114.2" rx="35.1" ry="33.95" />
+                <ellipse cx="152.4" cy="152.4" rx="27.9" ry="26.95" />
+                <ellipse cx="108.3" cy="152.5" rx="31.5" ry="30.45" />
+                <ellipse cx="76.8" cy="127.2" rx="30.6" ry="29.6" />
+                <rect x="84" y="104.65" width="72" height="56.5" />
               </g>
-            }
-          </g>
-        </g>
-      </g>
-    </svg>
+              <filter [attr.id]="id + 'g'" filterUnits="userSpaceOnUse" x="0" y="0" width="240" height="240" color-interpolation-filters="sRGB">
+                <feGaussianBlur stdDeviation="1" />
+                <feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 30 -14" />
+                <feGaussianBlur stdDeviation=".3" />
+              </filter>
+              <filter [attr.id]="id + 'h'" filterUnits="userSpaceOnUse" x="0" y="0" width="240" height="240"><feGaussianBlur stdDeviation="5" /></filter>
+              <filter [attr.id]="id + 's'" filterUnits="userSpaceOnUse" x="0" y="0" width="240" height="240"><feGaussianBlur stdDeviation="5" /></filter>
+              <filter [attr.id]="id + 'f'"><feGaussianBlur stdDeviation="1.6" /></filter>
+              <filter [attr.id]="id + 'b'" filterUnits="userSpaceOnUse" x="0" y="0" width="240" height="240"><feGaussianBlur stdDeviation="6" /></filter>
+              <mask [attr.id]="id + 'm'" maskUnits="userSpaceOnUse" x="0" y="0" width="240" height="240">
+                <use [attr.href]="'#' + id + 'l'" fill="#fff" [attr.filter]="url('s')" />
+              </mask>
+              <radialGradient [attr.id]="id + 'r'" gradientUnits="userSpaceOnUse" cx="116" cy="114" r="84">
+                <stop offset="0" style="stop-color: var(--_c0)" />
+                <stop offset=".5" style="stop-color: var(--_c1)" />
+                <stop offset="1" style="stop-color: var(--_c2)" />
+              </radialGradient>
+              <linearGradient [attr.id]="id + 'e'" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" style="stop-color: var(--_e0)" />
+                <stop offset=".45" style="stop-color: var(--_e0)" />
+                <stop offset="1" style="stop-color: var(--_e1)" />
+              </linearGradient>
+              <clipPath [attr.id]="id + 'c'"><rect width="18" height="31" rx="9" /></clipPath>
+            </defs>
+            <ellipse cx="120" cy="210" rx="50.75" ry="7" style="fill: var(--_d)" fill-opacity=".58" opacity=".29" [attr.filter]="url('b')" />
+          </svg>
+        </div>
+        <div class="fx">
+          <div class="fy">
+            <div class="fb">
+              <div class="fp">
+                <div class="tn">
+                  <svg viewBox="0 0 240 240" focusable="false">
+                    <g [attr.filter]="url('h')" opacity=".4"><use [attr.href]="'#' + id + 'w'" /></g>
+                    <g [attr.id]="id + 'w'" [attr.filter]="url('g')"><g fill="#fff" stroke="#fff" stroke-width="16"><use [attr.href]="'#' + id + 'l'" /><ellipse cx="115.5" cy="96" rx="38" ry="38.5" /></g></g>
+                    <g [attr.mask]="url('m')">
+                      <rect width="240" height="240" [attr.fill]="url('r')" />
+                    </g>
+                  </svg>
+                  <div class="sn">
+                    <svg viewBox="0 0 240 240" focusable="false">
+                      <ellipse cx="104" cy="80" rx="30" ry="12" style="fill: var(--_c3)" opacity=".62" [attr.filter]="url('b')" />
+                    </svg>
+                  </div>
+                  <div class="ey">
+                    @for (x of [96.5, 127.5]; track x) {
+                      <div class="e">
+                        <svg viewBox="0 0 240 240" focusable="false">
+                          <g [attr.transform]="'translate(' + x + ' 106)'">
+                            <g [attr.clip-path]="url('c')">
+                              <rect width="18" height="31" rx="9" style="fill: var(--_e2)" />
+                              <rect x="1.2" y="3" width="15.6" height="27.2" rx="7.8" [attr.fill]="url('e')" [attr.filter]="url('f')" />
+                            </g>
+                          </g>
+                        </svg>
+                      </div>
+                    }
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   `,
   styles: `
     @layer ui {
@@ -160,14 +179,14 @@ const lid = (x: number, close: number, open: number) =>
       background: radial-gradient(ellipse 38% 50% at 63% 43%, var(--_g), transparent), linear-gradient(var(--_a), var(--_b));
     }
     :host::before { content: 'x x x x x x x x' / ''; display: block; block-size: 0; overflow: hidden; font-size: 0; word-spacing: calc(380px / 7); }
-    :host::before, svg { grid-area: 1 / 1; }
-    svg {
-      display: block;
-      inline-size: min(380px, 78%);
-      aspect-ratio: 1;
-      overflow: visible;
-      pointer-events: none;
-    }
+    :host::before, .st { grid-area: 1 / 1; }
+    .st { position: relative; inline-size: min(380px, 78%); aspect-ratio: 1; pointer-events: none; }
+    .st div, svg { position: absolute; inset: 0; }
+    svg { display: block; inline-size: 100%; block-size: 100%; overflow: visible; }
+    .sh { scale: 0.94 1; }
+    .fb, .fp { transform-origin: 50% 70%; }
+    .tn { transform-origin: 50% 50.8333%; }
+    .e { transform-origin: 50% 50.625%; }
   `,
 })
 export class UiGlowCloud {
@@ -184,24 +203,21 @@ export class UiGlowCloud {
   protected readonly tone = computed<GlowCloudColor>(() => (this.color() === 'blue' ? 'blue' : 'orange'));
   protected readonly id = `ui-gc${nextId++}-`;
 
-  private readonly shadowG = viewChild.required<ElementRef<SVGGElement>>('shadow');
-  private readonly floatG = viewChild.required<ElementRef<SVGGElement>>('float');
-  private readonly turnG = viewChild.required<ElementRef<SVGGElement>>('turn');
-  private readonly shineEl = viewChild.required<ElementRef<SVGEllipseElement>>('shine');
-  private readonly eyesG = viewChild.required<ElementRef<SVGGElement>>('eyes');
-
   private readonly doc = inject(DOCUMENT);
   private readonly win = this.doc.defaultView;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   private raf = 0;
   private last = 0;
+  private timer: ReturnType<typeof setTimeout> | undefined;
+  private base = 0;
   private clock = 0;
   private seen = false;
   private still = false;
   private checkAt = 0;
   private live = false;
   private fresh = true;
+  private start = false;
   private gx = 0;
   private gy = 0;
   private vx = 0;
@@ -213,12 +229,18 @@ export class UiGlowCloud {
   private nextBlink = 0;
   private blinks: number[] = [];
   private press = -10;
+  private parts: Record<string, HTMLElement> = {};
+  private sways: Animation[] = [];
+  private glides: Animation[] = [];
+  private path?: { at: number; step: number; s: number[][] };
 
   constructor() {
     let io: IntersectionObserver | undefined;
     let mq: MediaQueryList | undefined;
     const sync = () => this.sync();
     afterNextRender(() => {
+      for (const k of ['sh', 'fx', 'fy', 'fb', 'fp', 'tn', 'sn', 'ey']) this.parts[k] = this.host.querySelector<HTMLElement>('.' + k)!;
+      this.host.querySelectorAll<HTMLElement>('.e').forEach((el, i) => (this.parts['e' + i] = el));
       mq = this.win?.matchMedia?.('(prefers-reduced-motion: reduce)');
       mq?.addEventListener?.('change', sync);
       this.doc.addEventListener('visibilitychange', sync);
@@ -259,17 +281,21 @@ export class UiGlowCloud {
     this.following = true;
     this.tx = 12 * nx;
     this.ty = 7 * ny;
+    this.wake();
   }
 
   protected onLeave(e: PointerEvent) {
     if (e.pointerType === 'touch' || !this.following) return;
     this.following = false;
     this.tx = this.ty = 0;
-    this.nextGlance = this.clock + rand(2.3, 5);
+    this.nextGlance = this.now() + rand(2.3, 5);
+    this.wake();
   }
 
   protected onPress() {
-    if (this.live) this.press = this.clock;
+    if (!this.live) return;
+    this.press = this.now();
+    this.wake();
   }
 
   private reduced() {
@@ -278,11 +304,12 @@ export class UiGlowCloud {
     return !!scale && parseFloat(scale) === 0;
   }
 
-  /** Runs the loop only when visible and motion is allowed; hidden, it freezes and later resumes from the same pose. */
+  /** Runs only when visible and motion is allowed; hidden, it freezes and later resumes from the same pose. */
   private sync() {
     this.still = this.reduced();
     const run = this.seen && !this.still && this.doc.visibilityState !== 'hidden' && !!this.win?.requestAnimationFrame;
     if (!run) {
+      if (this.live) this.clock = this.now();
       this.stop();
       if (this.still && !this.fresh) this.rest();
       return;
@@ -299,35 +326,139 @@ export class UiGlowCloud {
       this.nextGlance = rand(1.2, 3);
       this.nextBlink = rand(1.5, 3.5);
     }
-    this.last = 0;
-    this.raf = this.win!.requestAnimationFrame(this.frame);
+    this.start = true;
+    this.wake();
   }
 
   private stop() {
     if (this.raf) this.win?.cancelAnimationFrame(this.raf);
+    clearTimeout(this.timer);
     this.raf = 0;
+    this.timer = undefined;
     this.live = false;
+    this.land(Number(this.doc.timeline?.currentTime ?? 0));
+    this.sways.forEach((a) => a.cancel());
+    this.sways = [];
+  }
+
+  /** Takes the gaze back from the compositor as it was in the frame drawn at `t`. */
+  private land(t: number) {
+    const g = this.path;
+    if (g) {
+      const j = Math.min(g.s.length - 1, Math.max(0, Math.floor((t - g.at) / g.step + 1e-6)));
+      [this.gx, this.gy, this.vx, this.vy] = g.s[j];
+      this.path = undefined;
+    }
+    this.glides.forEach((a) => a.cancel());
+    this.glides = [];
+  }
+
+  /** One frame of the critically damped gaze spring; false once it has settled on its target. */
+  private step(dt: number) {
+    for (let i = 0; i < 4 && dt; i++) {
+      const h = dt / 4;
+      this.vx += (GAZE_W * GAZE_W * (this.tx - this.gx) - 2 * GAZE_W * this.vx) * h;
+      this.vy += (GAZE_W * GAZE_W * (this.ty - this.gy) - 2 * GAZE_W * this.vy) * h;
+      this.gx += this.vx * h;
+      this.gy += this.vy * h;
+    }
+    if (Math.max(Math.abs(this.tx - this.gx), Math.abs(this.ty - this.gy), Math.abs(this.vx) / 60, Math.abs(this.vy) / 60) > 2e-4) return true;
+    this.gx = this.tx;
+    this.gy = this.ty;
+    this.vx = this.vy = 0;
+    return false;
+  }
+
+  /** Plays the rest of a glance and any blink on the compositor, frame by frame as the loop would draw them. */
+  private glide(now: number, step: number, moving: boolean) {
+    const p = this.parts;
+    if (moving) {
+      const keep = [this.gx, this.gy, this.vx, this.vy];
+      const s = [keep];
+      const frames = [this.gaze()];
+      for (let k = 0; k < 600 && this.step(Math.min(0.05, step / 1000)); k++) {
+        s.push([this.gx, this.gy, this.vx, this.vy]);
+        frames.push(this.gaze());
+      }
+      s.push([this.gx, this.gy, 0, 0]);
+      frames.push(this.gaze());
+      for (const key of ['tn', 'sn', 'ey'] as const) {
+        const a = p[key].animate(frames.map((f) => ({ transform: f[key] })), (frames.length - 1) * step);
+        a.startTime = now;
+        this.glides.push(a);
+        put(p[key], frames[frames.length - 1][key]);
+      }
+      this.path = { at: now, step, s };
+    }
+    const b = this.blinks[0];
+    if (b !== undefined && this.clock < this.blinks[this.blinks.length - 1] + 0.15) {
+      const two = this.blinks.length > 1;
+      const offs = two ? [0, 65, 150, 250, 315, 400] : [0, 65, 150];
+      for (const key of ['e0', 'e1']) {
+        const a = p[key].animate(offs.map((o, i) => ({ transform: `scaleY(${i % 3 === 1 ? 0.1 : 1})`, offset: o / offs[offs.length - 1], easing: SMOOTH })), offs[offs.length - 1]);
+        a.startTime = this.base + b * 1000;
+        this.glides.push(a);
+        put(p[key], '');
+      }
+    }
+  }
+
+  /** Where the turn, shine and eyes sit for the current gaze; percentages of the 240-unit drawing. */
+  private gaze() {
+    const ex = this.gx;
+    const ey = this.gy;
+    const f = (n: number) => +n.toFixed(3);
+    return {
+      tn: `translate(${f((4 * ex) / 12 / 2.4)}%) rotate(${f((2.5 * ex) / 12)}deg) scaleX(${f(1 - (0.025 * Math.abs(ex)) / 12)})`,
+      sn: `translate(${f((-0.583 * ex) / 2.4)}%, ${f((-0.43 * ey) / 2.4)}%)`,
+      ey: `translate(${f(ex / 2.4)}%, ${f(ey / 2.4)}%)`,
+    };
   }
 
   private rest() {
     this.fresh = true;
     this.gx = this.gy = 0;
-    this.render(-1, 1, 1);
+    for (const el of Object.values(this.parts)) el.removeAttribute('style');
   }
 
+  /** Seconds of the cloud's own clock, which stands still while it is hidden. */
+  private now() {
+    if (!this.live || this.start) return this.clock;
+    return (Number(this.doc.timeline?.currentTime ?? this.win?.performance?.now() ?? 0) - this.base) / 1000;
+  }
+
+  private wake() {
+    clearTimeout(this.timer);
+    this.timer = undefined;
+    if (!this.live || this.raf) return;
+    if (!this.start) this.last = Number(this.doc.timeline?.currentTime ?? this.win?.performance?.now() ?? 0);
+    this.raf = this.win!.requestAnimationFrame(this.frame);
+  }
+
+  /** Sleeps until the next glance or blink, looking at the motion settings every half second. */
+  private snooze() {
+    this.timer = undefined;
+    if (this.reduced()) return this.sync();
+    const left = (Math.min(this.following ? Infinity : this.nextGlance, this.nextBlink) - this.now()) * 1000;
+    if (left < 550) this.wake();
+    else this.timer = setTimeout(() => this.snooze(), Math.min(500, left - 34));
+  }
+
+  /** Frames run only while the eyes, lids or squash move; the float, breathing and shadow are compositor animations. */
   private readonly frame = (now: number) => {
+    this.raf = 0;
     if (now >= this.checkAt) {
       this.checkAt = now + 500;
-      if (this.reduced()) {
-        this.raf = 0;
-        this.sync();
-        return;
-      }
+      if (this.reduced()) return this.sync();
     }
-    this.raf = this.win!.requestAnimationFrame(this.frame);
-    const dt = this.last ? Math.min(0.05, (now - this.last) / 1000) : 0;
+    const prev = this.last;
+    const dt = this.start ? 0 : Math.min(0.05, (now - prev) / 1000);
+    if (this.start) {
+      this.start = false;
+      this.base = now - this.clock * 1000;
+    } else this.land(prev);
     this.last = now;
-    const c = (this.clock += dt);
+    const c = (this.clock = (now - this.base) / 1000);
 
     if (!this.following && c >= this.nextGlance) {
       if ((this.tx || this.ty) && Math.random() < 0.4) {
@@ -345,58 +476,73 @@ export class UiGlowCloud {
       this.nextBlink = c + rand(2.6, 4.7);
     }
 
-    for (let i = 0; i < 4 && dt; i++) {
-      const h = dt / 4;
-      this.vx += (GAZE_W * GAZE_W * (this.tx - this.gx) - 2 * GAZE_W * this.vx) * h;
-      this.vy += (GAZE_W * GAZE_W * (this.ty - this.gy) - 2 * GAZE_W * this.vy) * h;
-      this.gx += this.vx * h;
-      this.gy += this.vy * h;
-    }
+    const moving = this.step(dt);
 
     const blink = this.blinks.reduce((o, s) => Math.min(o, lid(c - s, 0.065, 0.085)), 1);
     const wink = lid(c - this.press - 0.15, 0.15, 0.2);
     this.render(c, blink, Math.min(blink, wink));
+
+    if (this.raf) return;
+    const held = c < 0.8 || !this.smooth() || this.following || c - this.press < 0.9;
+    const blinking = this.blinks.some((s) => c < s + 0.15);
+    if (!held && (moving || blinking) && now > prev) this.glide(now, now - prev, moving);
+    const busy = held || ((moving || blinking) && !(now > prev));
+    const next = Math.min(this.following ? Infinity : this.nextGlance, this.nextBlink) - c;
+    if (busy || next < 0.05) this.raf = this.win!.requestAnimationFrame(this.frame);
+    else this.snooze();
   };
 
   /** Writes one frame. `c` < 0 draws the rest pose. */
   private render(c: number, left: number, right: number) {
-    const rest = c < 0;
-    const env = rest ? 0 : ease(Math.min(1, c / 0.8));
+    const p = this.parts;
+    const env = c < 0 ? 0 : ease(Math.min(1, c / 0.8));
     const ph = (s: number) => Math.cos((TAU * (c - PERIOD / 4 - s)) / PERIOD);
-    const y = env * 5.45 * ph(0);
-    const x = env * -1.44 * ph(1);
     const br = env * 0.012 * ph(0.85);
-    const k = env * ph(-0.43);
-    let sx = 1 + br;
-    let sy = 1 - br;
-    const b = c - this.press;
-    if (!rest && b >= 0 && b < 0.9) {
-      const d = Math.exp(-b / 0.2) * Math.cos((TAU * b) / 0.42);
-      sx += 0.08 * d;
-      sy -= 0.1 * d;
-    }
-    const ex = this.gx;
-    const ey = this.gy;
-    const lean = (2.5 * ex) / 12;
-    const narrow = 1 - (0.025 * Math.abs(ex)) / 12;
     const f = (n: number) => +n.toFixed(3);
+    if (env < 1 || !this.smooth()) {
+      const k = env * ph(-0.43);
+      p['sh'].style.scale = `${f(0.94 - 0.06 * k)} 1`;
+      p['sh'].style.opacity = `${f((0.29 - 0.05 * k) / 0.29)}`;
+      p['fx'].style.translate = `${f((env * -1.44 * ph(1)) / 2.4)}%`;
+      p['fy'].style.translate = `0 ${f((env * 5.45 * ph(0)) / 2.4)}%`;
+      p['fb'].style.scale = `${f(1 + br)} ${f(1 - br)}`;
+    } else if (!this.sways.length) {
+      this.sway();
+    }
+    const b = c - this.press;
+    const d = b >= 0 && b < 0.9 ? Math.exp(-b / 0.2) * Math.cos((TAU * b) / 0.42) : 0;
+    put(p['fp'], d ? `scale(${(1 + br + 0.08 * d) / (1 + br)}, ${(1 - br - 0.1 * d) / (1 - br)})` : '');
+    const g = this.gaze();
+    put(p['tn'], g.tn);
+    put(p['sn'], g.sn);
+    put(p['ey'], g.ey);
+    put(p['e0'], left === 1 ? '' : `scaleY(${f(left)})`);
+    put(p['e1'], right === 1 ? '' : `scaleY(${f(right)})`);
+  }
 
-    this.shadowG().nativeElement.setAttribute('transform', `translate(120 0) scale(${f(0.94 - 0.06 * k)} 1) translate(-120 0)`);
-    this.shadowG().nativeElement.setAttribute('opacity', `${f((0.29 - 0.05 * k) / 0.29)}`);
-    this.floatG().nativeElement.setAttribute(
-      'transform',
-      `translate(${f(x + 120)} ${f(y + 168)}) scale(${f(sx)} ${f(sy)}) translate(-120 -168)`,
-    );
-    this.turnG().nativeElement.setAttribute(
-      'transform',
-      `translate(${f((4 * ex) / 12 + 120)} 122) rotate(${f(lean)}) scale(${f(narrow)} 1) translate(-120 -122)`,
-    );
-    this.shineEl().nativeElement.setAttribute('transform', `translate(${f(-0.583 * ex)} ${f(-0.43 * ey)})`);
-    const eyes = this.eyesG().nativeElement;
-    eyes.setAttribute('transform', `translate(${f(ex)} ${f(ey)})`);
-    eyes.querySelectorAll('[data-eye]').forEach((el, i) => {
-      const s = i ? right : left;
-      el.setAttribute('transform', s === 1 ? '' : `translate(0 ${f(15.5 * (1 - s))}) scale(1 ${f(s)})`);
-    });
+  private smooth() {
+    return typeof this.host.animate === 'function';
+  }
+
+  /** Hands the float, breathing and shadow to the compositor, in step with the cloud's clock. */
+  private sway() {
+    const p = this.parts;
+    const half = (PERIOD / 2) * 1000;
+    const run = (el: HTMLElement, s: number, frames: Keyframe[]) => {
+      el.removeAttribute('style');
+      const a = el.animate(frames, { duration: half, iterations: Infinity, direction: 'alternate', easing: SINE });
+      a.startTime = this.base + (s - PERIOD / 4) * 1000;
+      this.sways.push(a);
+    };
+    run(p['sh'], -0.43, [{ scale: '1 1', opacity: 1 }, { scale: '0.94 1', opacity: 1 }, { scale: '0.88 1', opacity: 0.8276 }]);
+    run(p['fx'], 1, [{ translate: '0.6%' }, { translate: '-0.6%' }]);
+    run(p['fy'], 0, [{ translate: '0 -2.2708%' }, { translate: '0 2.2708%' }]);
+    run(p['fb'], 0.85, [{ scale: '0.988 1.012' }, { scale: '1.012 0.988' }]);
   }
 }
+
+const SINE = 'cubic-bezier(0.3645, 0, 0.6355, 1)';
+const SMOOTH = 'cubic-bezier(0.3333, 0, 0.6667, 1)';
+const put = (el: HTMLElement | undefined, v: string) => {
+  if (el && el.style.transform !== v) el.style.transform = v;
+};

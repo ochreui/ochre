@@ -418,6 +418,7 @@ export class UiTag implements ControlValueAccessor {
   `,
   styles: `
     :host {
+      --_cr: initial;
       --_t: var(--ui-look-tray, 0);
       --_h: calc(var(--ui-control-h-md) + var(--ui-space-1) * var(--_t));
       --_row: var(--ui-space-6);

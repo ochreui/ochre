@@ -166,6 +166,25 @@ let nextId = 0;
 const ALERT = 'M8 4.8v3.6M8 11h.01';
 const SVG = 'flex: none; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round';
 
+/** Calls `set` with whether the element is on screen in a visible tab, now and on every change. */
+function watchOnScreen(el: Element, set: (on: boolean) => void): () => void {
+  const doc = el.ownerDocument;
+  let seen = true;
+  const update = () => set(seen && doc.visibilityState !== 'hidden');
+  const Io = doc.defaultView?.IntersectionObserver;
+  const io = Io && new Io((entries) => {
+    seen = entries[entries.length - 1].isIntersecting;
+    update();
+  });
+  io?.observe(el);
+  doc.addEventListener('visibilitychange', update);
+  update();
+  return () => {
+    io?.disconnect();
+    doc.removeEventListener('visibilitychange', update);
+  };
+}
+
 @Component({
   selector: 'ui-tool-call-section',
   host: { style: 'display: grid; gap: 6px; min-inline-size: 0' },
@@ -284,7 +303,7 @@ class ToolCallSection {
           @switch (status()) {
             @case ('running') {
               <span animate.enter="in" animate.leave="out" [style]="stat">
-                <svg class="spin" viewBox="0 0 16 16" aria-hidden="true" [style]="svg + '; inline-size: 16px; margin: -1px; color: var(--ui-hue-blue); stroke-width: 2'"><circle cx="8" cy="8" r="6" style="stroke: var(--ui-border)" /><circle cx="8" cy="8" r="6" pathLength="4" stroke-dasharray="1 3" /></svg>{{ time() }}<span class="ui-sr">{{ l().running }}</span>
+                <span class="spin" aria-hidden="true" style="display: flex; flex: none; margin: -1px; color: var(--ui-hue-blue)"><svg viewBox="0 0 16 16" [style]="svg + '; inline-size: 16px; stroke-width: 2'"><circle cx="8" cy="8" r="6" style="stroke: var(--ui-border)" /><circle cx="8" cy="8" r="6" pathLength="4" stroke-dasharray="1 3" /></svg></span>{{ time() }}<span class="ui-sr">{{ l().running }}</span>
               </span>
             }
             @case ('success') {
@@ -400,6 +419,8 @@ export class UiToolCallCard {
   /** The path of the icon, for the group's tiles. */
   readonly iconPath = computed(() => toolCallIconPath(this.icon()));
   private readonly now = signal(Date.now());
+  /** On screen in a visible tab: the live timer only ticks then. */
+  private readonly awake = signal(true);
   private readonly since = signal(Date.now());
   private readonly measured = signal<number | undefined>(undefined);
   private readonly spent = signal(0);
@@ -424,16 +445,21 @@ export class UiToolCallCard {
     effect((onCleanup) => {
       const status = this.status();
       untracked(() => this.step(status));
-      if (status !== 'running') return;
+      if (status !== 'running' || !this.awake()) return;
+      untracked(() => this.now.set(Date.now()));
       const id = setInterval(() => this.now.set(Date.now()), 100);
       onCleanup(() => clearInterval(id));
     });
     effect(() => {
       if (this.status() !== 'running') this.lastFinal = this.elapsed() ?? 0;
     });
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    let unwatch = () => {};
     afterNextRender(() => {
+      unwatch = watchOnScreen(host, (on) => this.awake.set(on));
       if (isDevMode() && !this.name().trim()) console.warn('ui-tool-call-card: give it a name, the tool name the agent called.');
     });
+    inject(DestroyRef).onDestroy(() => unwatch());
   }
 
   protected retryIt() {
@@ -481,6 +507,7 @@ export class UiToolCallCard {
       '--_t: var(--ui-look-tray, 0); --_f: calc(1 - var(--_t)); --_m: var(--ui-motion-scale); --_ease: cubic-bezier(.22, 1, .36, 1); color: var(--ui-text); font: calc(13px + .5px * var(--_t)) / calc(20px - 1.1px * var(--_t)) var(--ui-font-sans)',
     '[attr.data-open]': 'open() ? "" : null',
     '[attr.data-running]': 'running() ? "" : null',
+    '[style.--_p]': "awake() ? null : 'paused'",
   },
   template: `
     <span class="ui-sr" role="status" aria-live="polite">{{ live() }}</span>
@@ -517,7 +544,7 @@ export class UiToolCallCard {
     .in { animation: in calc(360ms * var(--_m)) var(--ui-ease-out); }
     :host([data-running]) .lb {
       background: linear-gradient(100deg, var(--ui-text-muted) 40%, color-mix(in srgb, var(--ui-text-muted) 40%, var(--ui-bg-canvas)) 50%, var(--ui-text-muted) 60%) 0 0 / 250% 100%;
-      -webkit-background-clip: text; background-clip: text; color: transparent; animation: in calc(360ms * var(--_m)) var(--ui-ease-out), sh 1.8s linear infinite;
+      -webkit-background-clip: text; background-clip: text; color: transparent; animation: in calc(360ms * var(--_m)) var(--ui-ease-out), sh 1.8s linear infinite var(--_p, running);
     }
     .chev { color: var(--ui-icon); transition: rotate calc(360ms * var(--_m)) var(--_ease), color calc(160ms * var(--_m)); }
     @media (hover: hover) { .head:hover { background: rgb(from var(--ui-text) r g b / calc((.055 + .035 * r / 255) * var(--_f))); } .head:hover .chev { color: color-mix(in srgb, var(--ui-icon) calc(100% * var(--_t)), var(--ui-icon-active)); } }
@@ -560,8 +587,14 @@ export class UiToolCallGroup {
   });
   protected readonly more = computed(() => this.cards().length - this.tiles().length);
   protected readonly live = signal('');
+  /** On screen in a visible tab: the running shimmer only plays then. */
+  protected readonly awake = signal(true);
 
   constructor() {
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    let unwatch = () => {};
+    afterNextRender(() => (unwatch = watchOnScreen(host, (on) => this.awake.set(on))));
+    inject(DestroyRef).onDestroy(() => unwatch());
     let was: boolean | undefined;
     effect(() => {
       const running = this.running();

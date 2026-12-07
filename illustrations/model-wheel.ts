@@ -132,11 +132,12 @@ const detent = (l: number) => l - (DETENT * Math.sin(TAU * l)) / TAU;
       position: absolute;
       place-self: center;
       box-sizing: border-box;
+      inline-size: max(100%, var(--_w, 0px));
       block-size: 38px;
-      border-radius: var(--ui-model-wheel-radius, var(--ui-radius-lg));
+      clip-path: inset(0 calc(50% - var(--_w, 0px) / 2) round var(--ui-model-wheel-radius, var(--ui-radius-lg)));
       background: var(--ui-model-wheel-fill, light-dark(var(--ui-bg-muted), color-mix(in srgb, var(--ui-bg-muted) 62%, var(--ui-bg-canvas))));
     }
-    :host([data-m]) .fill { transition: inline-size calc(420ms * var(--ui-motion-scale)) var(--ui-ease-out); }
+    :host([data-m]) .fill { transition: clip-path calc(420ms * var(--ui-motion-scale)) var(--ui-ease-out); }
     .drum { position: absolute; inset: 0; perspective: 560px; }
     .row {
       position: absolute;
@@ -154,7 +155,7 @@ const detent = (l: number) => l - (DETENT * Math.sin(TAU * l)) / TAU;
     path { fill: light-dark(var(--c, currentColor), var(--cd, var(--c, currentColor))); }
     [data-active] { color: var(--ui-text); font-weight: var(--ui-weight-medium); }
     @media (forced-colors: active) {
-      .fill { border: 1px solid CanvasText; }
+      .fill { inline-size: var(--_w, 0px); clip-path: none; border: 1px solid CanvasText; border-radius: var(--ui-model-wheel-radius, var(--ui-radius-lg)); transition-property: inline-size !important; }
     }
   `,
 })
@@ -188,6 +189,7 @@ export class UiModelWheel {
   private raf = 0;
   private last = 0;
   private timer?: ReturnType<typeof setTimeout>;
+  private glider?: { anims: Animation[]; at: number; step: number; ps: number[]; vs: number[]; timer?: ReturnType<typeof setTimeout> };
   private grab = { id: -1, y: 0, l: 0 };
   private trail: { t: number; p: number }[] = [];
 
@@ -195,6 +197,7 @@ export class UiModelWheel {
     afterRenderEffect(() => {
       this.models();
       untracked(() => {
+        this.stop(false);
         this.rows = [...this.host.querySelectorAll<HTMLElement>('.row')];
         this.pos = this.vel = 0;
         if (this.live) this.settle();
@@ -259,10 +262,76 @@ export class UiModelWheel {
     else this.stop();
   }
 
-  private stop(): void {
+  /** Halts any motion; `keep` leaves the rows where they are, mid-glide included. */
+  private stop(keep = true): void {
     clearTimeout(this.timer);
     if (this.raf) this.win?.cancelAnimationFrame?.(this.raf);
     this.raf = 0;
+    const g = this.glider;
+    if (!g) return;
+    this.glider = undefined;
+    clearTimeout(g.timer);
+    g.anims.forEach((a) => a.cancel());
+    if (!keep) return;
+    const t = Number(this.doc.timeline?.currentTime ?? this.win?.performance.now() ?? 0);
+    const j = Math.min(g.ps.length - 1, Math.max(0, Math.floor((t - g.at) / g.step + 1e-6)));
+    this.pos = g.ps[j];
+    this.vel = g.vs[j];
+    this.paint();
+  }
+
+  /** From the second frame of a turn or snap, plays the rest of the spring as compositor animations. */
+  private glide(now: number, step: number): boolean {
+    const n = this.rows.length;
+    if (!n || !this.rows[0].animate || step <= 0) return false;
+    const ps = [this.pos];
+    const vs = [this.vel];
+    let { pos, vel } = this;
+    const [w, z] = this.mode === 'turn' ? [8, 0.69] : [13, 0.7];
+    const dt = Math.min(step / 1000, 0.05);
+    for (let k = 0; k < 900; k++) {
+      for (let t = 0; t < dt; t += 0.004) {
+        const h = Math.min(0.004, dt - t);
+        vel += (-w * w * (pos - this.target) - 2 * z * w * vel) * h;
+        pos += vel * h;
+      }
+      const done = Math.abs(pos - this.target) < 0.001 && Math.abs(vel) < 0.01;
+      ps.push(done ? this.target : pos);
+      vs.push(done ? 0 : vel);
+      if (done) break;
+    }
+    const ms = (ps.length - 1) * step;
+    const anims = this.rows.map((row, i) => {
+      const frames = ps.map((p) => {
+        const q = pose(wrap(i + p, n), n);
+        return { transform: q.t, opacity: q.o };
+      });
+      const a = row.animate(frames, { duration: ms, fill: 'forwards' });
+      a.startTime = now;
+      return a;
+    });
+    const at = now;
+    const marks: [number, number][] = [];
+    ps.forEach((p, j) => {
+      const k = ((Math.round(-p) % n) + n) % n;
+      if (j && k !== (marks.length ? marks[marks.length - 1][1] : this.active())) marks.push([(j - 0.5) * step, k]);
+    });
+    const g = { anims, at, step, ps, vs, timer: undefined as ReturnType<typeof setTimeout> | undefined };
+    const next = () => {
+      const t = Number(this.doc.timeline?.currentTime ?? this.win?.performance.now() ?? 0) - at;
+      while (marks.length && marks[0][0] <= t + 4) this.active.set(marks.shift()![1]);
+      if (t + 4 >= ms && !marks.length) {
+        this.glider = undefined;
+        anims.forEach((a) => a.cancel());
+        this.pos = ps[ps.length - 1];
+        this.vel = 0;
+        return this.settle();
+      }
+      g.timer = setTimeout(next, Math.max(0, (marks.length ? marks[0][0] : ms) - t));
+    };
+    this.glider = g;
+    g.timer = setTimeout(next, marks.length ? marks[0][0] : ms);
+    return true;
   }
 
   /** Lands on the nearest row and starts a fresh hold. */
@@ -296,7 +365,8 @@ export class UiModelWheel {
 
   private readonly frame = (now: number): void => {
     this.raf = 0;
-    const dt = this.last ? Math.min((now - this.last) / 1000, 0.05) : 1 / 60;
+    const prev = this.last;
+    const dt = prev ? Math.min((now - prev) / 1000, 0.05) : 1 / 60;
     this.last = now;
     const [w, z] = this.mode === 'turn' ? [8, 0.69] : [13, 0.7];
     for (let t = 0; t < dt; t += 0.004) {
@@ -306,6 +376,7 @@ export class UiModelWheel {
     }
     if (Math.abs(this.pos - this.target) < 0.001 && Math.abs(this.vel) < 0.01) return this.settle();
     this.paint();
+    if (prev && this.glide(now, now - prev)) return;
     this.raf = this.win!.requestAnimationFrame(this.frame);
   };
 
@@ -323,7 +394,7 @@ export class UiModelWheel {
     const span = this.rows[this.active()]?.firstElementChild as HTMLElement | null;
     const fill = this.host.firstElementChild as HTMLElement | null;
     if (!span || !fill) return;
-    fill.style.inlineSize = `${span.offsetWidth + 28}px`;
+    fill.style.setProperty('--_w', `${span.offsetWidth + 28}px`);
     if (span.offsetWidth) this.host.toggleAttribute('data-m', true);
   }
 
