@@ -1,0 +1,415 @@
+/*
+ * Ochre design tokens (https://ochreui.dev).
+ *
+ * Layers
+ *   1. Primitives (--ui-gray-*, --ui-<hue>-light|dark): private to this file, never used by components.
+ *   2. Semantic tokens (everything else): the only variables components may read.
+ *
+ * Scopes (set on <html> or any subtree)
+ *   data-ui-theme="light|dark"  (also .dark / [data-theme=dark]); system preference applies when unset
+ *   data-ui-density="comfortable|compact"   comfortable is the default
+ *   data-ui-look="flat|tray"                flat is the default
+ */
+
+/* Declared first so Ochre's layout defaults rank below every other cascade layer and all unlayered CSS. */
+@layer ui;
+
+/* ───────────────────────── 1. Primitives ───────────────────────── */
+:root {
+  --ui-gray-0: #ffffff;
+  --ui-gray-25: #f9f9f9;
+  --ui-gray-50: #f3f3f3;
+  --ui-gray-100: #e8e8e8;
+  --ui-gray-150: #e5e5e5;
+  --ui-gray-200: #d6d6d6;
+  --ui-gray-250: #d1d1d1;
+  --ui-gray-400: #a0a0a0;
+  --ui-gray-500: #909090;
+  --ui-gray-600: #727272;
+  --ui-gray-650: #646464;
+  --ui-gray-700: #505050;
+  --ui-gray-750: #3e3e3e;
+  --ui-gray-800: #2e2e2e;
+  --ui-gray-850: #202020;
+  --ui-gray-900: #181818;
+  --ui-gray-1000: #101010;
+  --ui-gray-1050: #050505;
+
+  --ui-blue-light: #2f7bf6;    --ui-blue-dark: #73a6ff;
+  --ui-green-light: #2fa866;   --ui-green-dark: #62cf8f;
+  --ui-amber-light: #d99a06;   --ui-amber-dark: #eec04f;
+  --ui-orange-light: #ea7a1f;  --ui-orange-dark: #f5a061;
+  --ui-red-light: #e5484d;     --ui-red-dark: #ff7a7e;
+  --ui-pink-light: #d6409f;    --ui-pink-dark: #ef7cc0;
+  --ui-purple-light: #8e4ec6;  --ui-purple-dark: #b78cf0;
+  --ui-teal-light: #12a594;    --ui-teal-dark: #4fd1bf;
+  --ui-cyan-light: #0894c4;    --ui-cyan-dark: #4cc9ee;
+  --ui-indigo-light: #4f46e5;  --ui-indigo-dark: #8b85ff;
+}
+
+/* ───────────────── 2. Theme-independent semantic tokens ───────────────── */
+:root {
+  /* Typography */
+  --ui-font-sans: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --ui-font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', 'JetBrains Mono', Menlo, Consolas, monospace;
+
+  /* UI text is 13px; prose is 14px (md). Every size pairs with a line height on a 2px rhythm. */
+  --ui-text-xs: 11px;    --ui-leading-xs: 16px;
+  --ui-text-sm: 12px;    --ui-leading-sm: 18px;
+  --ui-text-base: 13px;  --ui-leading-base: 20px;
+  --ui-text-md: 14px;    --ui-leading-md: 22px;
+  --ui-text-lg: 16px;    --ui-leading-lg: 24px;
+  --ui-text-xl: 20px;    --ui-leading-xl: 26px;
+  --ui-text-2xl: 24px;   --ui-leading-2xl: 32px;
+  --ui-text-3xl: 32px;   --ui-leading-3xl: 44px;
+  --ui-text-code: 12.5px; --ui-leading-code: 20px;
+  --ui-tracking-tight: -0.02em;
+  --ui-tracking-tighter: -0.025em;
+  --ui-text-field-touch: 16px;
+
+  --ui-weight-regular: 400;
+  --ui-weight-medium: 500;
+  --ui-weight-semibold: 600;
+
+  /* Spacing: 4px base with 2px half-steps */
+  --ui-space-0-5: 2px;
+  --ui-space-1: 4px;
+  --ui-space-1-5: 6px;
+  --ui-space-2: 8px;
+  --ui-space-2-5: 10px;
+  --ui-space-3: 12px;
+  --ui-space-4: 16px;
+  --ui-space-5: 20px;
+  --ui-space-6: 24px;
+  --ui-space-8: 32px;
+  --ui-space-10: 40px;
+  --ui-space-12: 48px;
+
+  /* Radius (comfortable density) */
+  --ui-radius-sm: 6px;
+  --ui-radius-md: 8px;
+  --ui-radius-lg: 12px;
+  --ui-radius-xl: 18px;
+  --ui-radius-full: 9999px;
+
+  /* Control sizes (comfortable density) */
+  --ui-control-h-sm: 28px;
+  --ui-control-h-md: 32px;
+  --ui-control-h-lg: 40px;
+  --ui-control-h-touch-min: 44px;
+  --ui-control-px-sm: 10px;
+  --ui-control-px-md: 12px;
+  --ui-control-px-lg: 16px;
+
+  /* Borders */
+  --ui-border-width: 1px;
+
+  /* Focus */
+  --ui-focus-width: 2px;
+  --ui-focus-offset: 2px;
+  --ui-focus-offset-inset: -2px;
+
+  /* Motion */
+  --ui-ease-out: cubic-bezier(0.2, 0.9, 0.3, 1);
+  --ui-ease-in-out: cubic-bezier(0.45, 0, 0.25, 1);
+  --ui-ease-in: cubic-bezier(0.5, 0, 0.75, 0.2);
+  --ui-ease-spring: cubic-bezier(0.3, 1.45, 0.6, 1);
+  --ui-motion-scale: 1;
+  --ui-duration-1: calc(100ms * var(--ui-motion-scale));
+  --ui-duration-2: calc(150ms * var(--ui-motion-scale));
+  --ui-duration-3: calc(200ms * var(--ui-motion-scale));
+  --ui-duration-4: calc(300ms * var(--ui-motion-scale));
+  --ui-duration-5: calc(400ms * var(--ui-motion-scale));
+  --ui-duration-exit-factor: 0.8;
+  --ui-stagger: 40ms;
+  --ui-rise-distance: 6px;
+  --ui-pop-from: 0.9;
+  --ui-press-scale: 0.98;
+
+  /* Layers: prefer the native top layer (<dialog>, popover); these are fallbacks */
+  --ui-z-sticky: 20;
+  --ui-z-toast: 1100;
+  --ui-z-popover: 1200;
+  --ui-z-modal: 1300;
+
+  /* Icons */
+  --ui-icon-xs: 12px;
+  --ui-icon-sm: 14px;
+  --ui-icon-md: 16px;
+  --ui-icon-lg: 20px;
+  --ui-icon-xl: 24px;
+  --ui-icon-stroke: 1.5px;
+}
+
+/* ───────────────────────── 3. Light theme ───────────────────────── */
+:root,
+[data-ui-theme='light'] {
+  color-scheme: light;
+
+  --ui-text: #181818;
+  --ui-text-muted: var(--ui-gray-650);
+  --ui-text-placeholder: var(--ui-gray-600);
+  --ui-text-disabled: #a9a9a9;
+  --ui-text-on-accent: #ffffff;
+  --ui-text-on-neutral: #ffffff;
+  --ui-text-link: #4338ca;
+  /* Code: the recessed well and syntax colours, each ≥ 4.5:1 on the well and on the surface. */
+  --ui-code-bg: var(--ui-gray-25);
+  --ui-code-text: var(--ui-gray-800);
+  --ui-code-keyword: #4f46e5;
+  --ui-code-string: #166534;
+  --ui-code-attr: #9a4a06;
+  --ui-code-number: #1d4ed8;
+  --ui-code-comment: #666666;
+
+  --ui-bg-canvas: var(--ui-gray-25);
+  --ui-bg-surface: var(--ui-gray-0);
+  --ui-bg-knob: var(--ui-gray-0);
+  --ui-bg-subtle: var(--ui-gray-50);
+  --ui-bg-muted: var(--ui-gray-100);
+  --ui-bg-overlay: var(--ui-gray-0);
+  --ui-bg-placeholder: color-mix(in srgb, var(--ui-gray-50) 60%, var(--ui-gray-100));
+  --ui-bg-placeholder-sheen: var(--ui-gray-0);
+  --ui-bg-scrim: rgb(0 0 0 / 0.4);
+  --ui-bg-neutral-solid: #181818;
+
+  --ui-accent: var(--ui-indigo-light);
+  --ui-accent-hover: #4338ca;
+  --ui-accent-soft: rgb(79 70 229 / 0.1);
+
+  --ui-border: var(--ui-gray-150);
+  --ui-hairline: color-mix(in srgb, var(--ui-text) 11%, transparent);
+  --ui-border-strong: var(--ui-gray-250);
+  --ui-border-input: var(--ui-gray-500);
+  --ui-focus-ring: #3b6fe0;
+
+  --ui-danger: #b42318;   --ui-danger-soft: rgb(229 72 77 / 0.1);
+  --ui-warning: #995707;  --ui-warning-soft: rgb(217 154 6 / 0.12);
+  --ui-success: #147638;  --ui-success-soft: rgb(47 168 102 / 0.1);
+  --ui-info: #1d5fd6;     --ui-info-soft: rgb(47 123 246 / 0.1);
+
+  --ui-hue-blue: var(--ui-blue-light);
+  --ui-hue-green: var(--ui-green-light);
+  --ui-hue-amber: var(--ui-amber-light);
+  --ui-hue-orange: var(--ui-orange-light);
+  --ui-hue-red: var(--ui-red-light);
+  --ui-hue-pink: var(--ui-pink-light);
+  --ui-hue-purple: var(--ui-purple-light);
+  --ui-purple: #8449b8;
+  --ui-purple-soft: color-mix(in srgb, var(--ui-purple-light) 9%, transparent);
+  --ui-hue-teal: var(--ui-teal-light);
+  --ui-hue-cyan: var(--ui-cyan-light);
+
+  --ui-shadow-sm: 0 0 0 1px rgb(0 0 0 / 0.06), 0 1px 2px rgb(0 0 0 / 0.06);
+  --ui-shadow-md: 0 0 0 1px rgb(0 0 0 / 0.08), 0 10px 28px -8px rgb(0 0 0 / 0.18),
+    0 3px 8px -3px rgb(0 0 0 / 0.08);
+  --ui-shadow-lg: 0 0 0 1px rgb(0 0 0 / 0.08), 0 24px 56px -16px rgb(0 0 0 / 0.28);
+  --ui-shadow-inset: inset 0 1px 2px rgb(0 0 0 / 0.06);
+
+  --ui-disabled-opacity: 0.45;
+
+  --ui-icon: var(--ui-text-muted);
+  --ui-icon-active: var(--ui-text);
+}
+
+/* ───────────────────────── 4. Dark theme ─────────────────────────
+ * The same block appears twice: once for an explicit scope, once for the system preference.
+ * Keep the two blocks identical. */
+[data-ui-theme='dark'],
+.dark,
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --ui-text: #eeeeee;
+  --ui-text-muted: var(--ui-gray-400);
+  --ui-text-placeholder: var(--ui-gray-500);
+  --ui-text-disabled: #5a5a5a;
+  --ui-text-on-accent: #121212;
+  --ui-text-on-neutral: #121212;
+  --ui-text-link: #a5a0ff;
+  --ui-code-bg: var(--ui-gray-1000);
+  --ui-code-text: var(--ui-gray-100);
+  --ui-code-keyword: #a5a0ff;
+  --ui-code-string: #6ee7a0;
+  --ui-code-attr: #f5b453;
+  --ui-code-number: #7cb8ff;
+  --ui-code-comment: #919191;
+
+  --ui-bg-canvas: var(--ui-gray-1000);
+  --ui-bg-surface: var(--ui-gray-900);
+  --ui-bg-knob: var(--ui-gray-100);
+  --ui-icon: var(--ui-text-muted);
+  --ui-icon-active: var(--ui-text);
+  --ui-bg-subtle: var(--ui-gray-850);
+  --ui-bg-muted: var(--ui-gray-800);
+  --ui-bg-overlay: var(--ui-gray-850);
+  --ui-bg-placeholder: color-mix(in srgb, var(--ui-gray-800) 80%, var(--ui-gray-850));
+  --ui-bg-placeholder-sheen: var(--ui-gray-750);
+  --ui-bg-scrim: rgb(0 0 0 / 0.6);
+  --ui-bg-neutral-solid: #eeeeee;
+
+  --ui-accent: var(--ui-indigo-dark);
+  --ui-accent-hover: #a09bff;
+  --ui-accent-soft: rgb(139 133 255 / 0.16);
+
+  --ui-border: var(--ui-gray-800);
+  --ui-hairline: color-mix(in srgb, var(--ui-text) 11%, transparent);
+  --ui-border-strong: var(--ui-gray-750);
+  --ui-border-input: var(--ui-gray-600);
+  --ui-focus-ring: #6f9dff;
+
+  --ui-danger: #ff9b8f;   --ui-danger-soft: rgb(255 122 126 / 0.16);
+  --ui-warning: #f5b453;  --ui-warning-soft: rgb(238 192 79 / 0.16);
+  --ui-success: #6fd49a;  --ui-success-soft: rgb(98 207 143 / 0.16);
+  --ui-info: #7cb4ff;     --ui-info-soft: rgb(115 166 255 / 0.16);
+
+  --ui-hue-blue: var(--ui-blue-dark);
+  --ui-hue-green: var(--ui-green-dark);
+  --ui-hue-amber: var(--ui-amber-dark);
+  --ui-hue-orange: var(--ui-orange-dark);
+  --ui-hue-red: var(--ui-red-dark);
+  --ui-hue-pink: var(--ui-pink-dark);
+  --ui-hue-purple: var(--ui-purple-dark);
+  --ui-purple: var(--ui-purple-dark);
+  --ui-purple-soft: color-mix(in srgb, var(--ui-purple-dark) 16%, transparent);
+  --ui-hue-teal: var(--ui-teal-dark);
+  --ui-hue-cyan: var(--ui-cyan-dark);
+
+  --ui-shadow-sm: 0 0 0 1px rgb(255 255 255 / 0.07), 0 1px 2px rgb(0 0 0 / 0.5);
+  --ui-shadow-md: 0 0 0 1px rgb(255 255 255 / 0.09), 0 14px 36px -10px rgb(0 0 0 / 0.65);
+  --ui-shadow-lg: 0 0 0 1px rgb(255 255 255 / 0.1), 0 28px 64px -16px rgb(0 0 0 / 0.75);
+  --ui-shadow-inset: inset 0 1px 2px rgb(0 0 0 / 0.4);
+
+  --ui-disabled-opacity: 0.4;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-ui-theme='light']):not(.light)) {
+    color-scheme: dark;
+
+    --ui-text: #eeeeee;
+    --ui-text-muted: var(--ui-gray-400);
+    --ui-text-placeholder: var(--ui-gray-500);
+    --ui-text-disabled: #5a5a5a;
+    --ui-text-on-accent: #121212;
+    --ui-text-on-neutral: #121212;
+    --ui-text-link: #a5a0ff;
+    --ui-code-bg: var(--ui-gray-1000);
+    --ui-code-text: var(--ui-gray-100);
+    --ui-code-keyword: #a5a0ff;
+    --ui-code-string: #6ee7a0;
+    --ui-code-attr: #f5b453;
+    --ui-code-number: #7cb8ff;
+    --ui-code-comment: #919191;
+
+    --ui-bg-canvas: var(--ui-gray-1000);
+    --ui-bg-surface: var(--ui-gray-900);
+  --ui-bg-knob: var(--ui-gray-100);
+  --ui-icon: var(--ui-text-muted);
+  --ui-icon-active: var(--ui-text);
+    --ui-bg-subtle: var(--ui-gray-850);
+    --ui-bg-muted: var(--ui-gray-800);
+    --ui-bg-overlay: var(--ui-gray-850);
+    --ui-bg-placeholder: color-mix(in srgb, var(--ui-gray-800) 80%, var(--ui-gray-850));
+    --ui-bg-placeholder-sheen: var(--ui-gray-750);
+    --ui-bg-scrim: rgb(0 0 0 / 0.6);
+    --ui-bg-neutral-solid: #eeeeee;
+
+    --ui-accent: var(--ui-indigo-dark);
+    --ui-accent-hover: #a09bff;
+    --ui-accent-soft: rgb(139 133 255 / 0.16);
+
+    --ui-border: var(--ui-gray-800);
+    --ui-border-strong: var(--ui-gray-750);
+    --ui-border-input: var(--ui-gray-600);
+    --ui-focus-ring: #6f9dff;
+
+    --ui-danger: #ff9b8f;   --ui-danger-soft: rgb(255 122 126 / 0.16);
+    --ui-warning: #f5b453;  --ui-warning-soft: rgb(238 192 79 / 0.16);
+    --ui-success: #6fd49a;  --ui-success-soft: rgb(98 207 143 / 0.16);
+    --ui-info: #7cb4ff;     --ui-info-soft: rgb(115 166 255 / 0.16);
+
+    --ui-hue-blue: var(--ui-blue-dark);
+    --ui-hue-green: var(--ui-green-dark);
+    --ui-hue-amber: var(--ui-amber-dark);
+    --ui-hue-orange: var(--ui-orange-dark);
+    --ui-hue-red: var(--ui-red-dark);
+    --ui-hue-pink: var(--ui-pink-dark);
+    --ui-hue-purple: var(--ui-purple-dark);
+    --ui-purple: var(--ui-purple-dark);
+  --ui-purple-soft: color-mix(in srgb, var(--ui-purple-dark) 16%, transparent);
+    --ui-hue-teal: var(--ui-teal-dark);
+    --ui-hue-cyan: var(--ui-cyan-dark);
+
+    --ui-shadow-sm: 0 0 0 1px rgb(255 255 255 / 0.07), 0 1px 2px rgb(0 0 0 / 0.5);
+    --ui-shadow-md: 0 0 0 1px rgb(255 255 255 / 0.09), 0 14px 36px -10px rgb(0 0 0 / 0.65);
+    --ui-shadow-lg: 0 0 0 1px rgb(255 255 255 / 0.1), 0 28px 64px -16px rgb(0 0 0 / 0.75);
+    --ui-shadow-inset: inset 0 1px 2px rgb(0 0 0 / 0.4);
+
+    --ui-disabled-opacity: 0.4;
+  }
+}
+
+/* ───────────────────────── 5. Density ───────────────────────── */
+[data-ui-density='compact'] {
+  --ui-text-base: 12px;  --ui-leading-base: 18px;
+  --ui-radius-sm: 4px;
+  --ui-radius-md: 6px;
+  --ui-radius-lg: 10px;
+  --ui-radius-xl: 14px;
+  --ui-control-h-sm: 24px;
+  --ui-control-h-md: 28px;
+  --ui-control-h-lg: 34px;
+  --ui-control-px-sm: 8px;
+  --ui-control-px-md: 10px;
+  --ui-control-px-lg: 14px;
+}
+
+/* ───────────────────────── 6. Look ─────────────────────────
+ * flat (default): single bordered cards, edges from the shadow ring.
+ * tray: cards sit on a subtle tray; components opt in with --ui-tray-bg.
+ * --ui-look-tray is 0 or 1 and inherits, so a component follows the nearest scope with calc() and color-mix(). */
+:root,
+[data-ui-look='flat'] {
+  --ui-look-tray: 0;
+  --ui-tray-bg: transparent;
+  --ui-tray-padding: 0px;
+}
+[data-ui-look='tray'] {
+  --ui-look-tray: 1;
+  /* Light: a step grayer than the card. Dark: below the canvas, so the card stands a step above it. */
+  --ui-tray-bg: light-dark(var(--ui-bg-subtle), var(--ui-gray-1050));
+  --ui-tray-padding: var(--ui-space-1);
+}
+
+/* ───────────────────────── 7. Environment ───────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ui-motion-scale: 0;
+  }
+}
+
+@media (pointer: coarse) {
+  :root {
+    --ui-control-h-sm: 36px;
+    --ui-control-h-md: 44px;
+    --ui-control-h-lg: 48px;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --ui-border: var(--ui-border-strong);
+    --ui-hairline: var(--ui-border-strong);
+    --ui-text-muted: var(--ui-text);
+  }
+}
+
+@media (forced-colors: active) {
+  :root {
+    --ui-focus-ring: Highlight;
+    --ui-border: CanvasText;
+    --ui-border-strong: CanvasText;
+    --ui-border-input: CanvasText;
+  }
+}

@@ -1,0 +1,2151 @@
+{
+  "version": "0.0.5",
+  "items": [
+    {
+      "name": "tokens",
+      "type": "styles",
+      "title": "Design tokens",
+      "description": "The --ui-* design tokens in light and dark, and the shared classes every component uses.",
+      "files": [
+        {
+          "name": "ochre.css"
+        }
+      ]
+    },
+    {
+      "name": "theme",
+      "type": "utility",
+      "title": "Theme",
+      "description": "UiTheme: switches light, dark and system, density and look, and remembers the choice.",
+      "exports": [
+        "UiTheme"
+      ],
+      "angular": 22,
+      "files": [
+        {
+          "name": "theme.ts"
+        }
+      ]
+    },
+    {
+      "name": "overlay",
+      "type": "utility",
+      "title": "Overlay layer",
+      "description": "The layer under Ochre's floating components: placement that flips and stays on screen, one stack per page for Escape and outside presses, and focus return. Added with them.",
+      "exports": [
+        "placeOverlay",
+        "overlayStack",
+        "firstFocusable",
+        "TABBABLE",
+        "OverlayRef",
+        "OverlayStack",
+        "OverlayLayer",
+        "OverlayOptions",
+        "OverlaySide",
+        "OverlayAlign",
+        "OverlayDismiss",
+        "OverlayRect",
+        "OverlaySpot"
+      ],
+      "angular": 22,
+      "files": [
+        {
+          "name": "overlay.ts"
+        }
+      ]
+    },
+    {
+      "name": "skill",
+      "type": "skill",
+      "title": "Agent skill",
+      "description": "The Ochre skill for Claude Code and other agents: workflow, wiring and design rules, theming, a review checklist and one reference file per component.",
+      "files": [
+        {
+          "name": "skill/INSTRUCTIONS.md"
+        },
+        {
+          "name": "skill/SKILL.md"
+        },
+        {
+          "name": "skill/checklist.md"
+        },
+        {
+          "name": "skill/references/agent-team.md"
+        },
+        {
+          "name": "skill/references/avatar.md"
+        },
+        {
+          "name": "skill/references/badge.md"
+        },
+        {
+          "name": "skill/references/breadcrumb.md"
+        },
+        {
+          "name": "skill/references/button.md"
+        },
+        {
+          "name": "skill/references/card.md"
+        },
+        {
+          "name": "skill/references/catalog.md"
+        },
+        {
+          "name": "skill/references/change-summary.md"
+        },
+        {
+          "name": "skill/references/checkbox.md"
+        },
+        {
+          "name": "skill/references/code-block.md"
+        },
+        {
+          "name": "skill/references/color-picker.md"
+        },
+        {
+          "name": "skill/references/comment-thread.md"
+        },
+        {
+          "name": "skill/references/context-menu.md"
+        },
+        {
+          "name": "skill/references/cover-flow.md"
+        },
+        {
+          "name": "skill/references/date-picker.md"
+        },
+        {
+          "name": "skill/references/decision-inbox.md"
+        },
+        {
+          "name": "skill/references/dialog.md"
+        },
+        {
+          "name": "skill/references/dropdown-menu.md"
+        },
+        {
+          "name": "skill/references/email-draft.md"
+        },
+        {
+          "name": "skill/references/empty-calendar.md"
+        },
+        {
+          "name": "skill/references/empty-state.md"
+        },
+        {
+          "name": "skill/references/enrichment-orbit.md"
+        },
+        {
+          "name": "skill/references/filter-menu.md"
+        },
+        {
+          "name": "skill/references/form-field.md"
+        },
+        {
+          "name": "skill/references/frost-cloud.md"
+        },
+        {
+          "name": "skill/references/ghosted-chat.md"
+        },
+        {
+          "name": "skill/references/glow-cloud.md"
+        },
+        {
+          "name": "skill/references/grid-background.md"
+        },
+        {
+          "name": "skill/references/hover-card.md"
+        },
+        {
+          "name": "skill/references/icon-button.md"
+        },
+        {
+          "name": "skill/references/integration-beam.md"
+        },
+        {
+          "name": "skill/references/integration-grid.md"
+        },
+        {
+          "name": "skill/references/kbd.md"
+        },
+        {
+          "name": "skill/references/layer-stack.md"
+        },
+        {
+          "name": "skill/references/lead-sourcing.md"
+        },
+        {
+          "name": "skill/references/logo-cluster.md"
+        },
+        {
+          "name": "skill/references/logo-marquee.md"
+        },
+        {
+          "name": "skill/references/message-actions.md"
+        },
+        {
+          "name": "skill/references/model-orbit.md"
+        },
+        {
+          "name": "skill/references/model-wheel.md"
+        },
+        {
+          "name": "skill/references/notification-stack.md"
+        },
+        {
+          "name": "skill/references/number-input.md"
+        },
+        {
+          "name": "skill/references/number-ticker.md"
+        },
+        {
+          "name": "skill/references/otp-input.md"
+        },
+        {
+          "name": "skill/references/pagination.md"
+        },
+        {
+          "name": "skill/references/popover.md"
+        },
+        {
+          "name": "skill/references/profile-menu.md"
+        },
+        {
+          "name": "skill/references/progress-tracker.md"
+        },
+        {
+          "name": "skill/references/rating.md"
+        },
+        {
+          "name": "skill/references/reaction-bar.md"
+        },
+        {
+          "name": "skill/references/region-map.md"
+        },
+        {
+          "name": "skill/references/resizable.md"
+        },
+        {
+          "name": "skill/references/scroll-area.md"
+        },
+        {
+          "name": "skill/references/segmented-control.md"
+        },
+        {
+          "name": "skill/references/select.md"
+        },
+        {
+          "name": "skill/references/separator.md"
+        },
+        {
+          "name": "skill/references/shimmer-loader.md"
+        },
+        {
+          "name": "skill/references/side-folder.md"
+        },
+        {
+          "name": "skill/references/skeleton.md"
+        },
+        {
+          "name": "skill/references/smart-recommendation.md"
+        },
+        {
+          "name": "skill/references/spinner.md"
+        },
+        {
+          "name": "skill/references/switch.md"
+        },
+        {
+          "name": "skill/references/tab-overload.md"
+        },
+        {
+          "name": "skill/references/tag-input.md"
+        },
+        {
+          "name": "skill/references/team-invite.md"
+        },
+        {
+          "name": "skill/references/testimonial-wall.md"
+        },
+        {
+          "name": "skill/references/text-area.md"
+        },
+        {
+          "name": "skill/references/text-field.md"
+        },
+        {
+          "name": "skill/references/text-reveal.md"
+        },
+        {
+          "name": "skill/references/thinking-loader.md"
+        },
+        {
+          "name": "skill/references/time-picker.md"
+        },
+        {
+          "name": "skill/references/tips-panel.md"
+        },
+        {
+          "name": "skill/references/toggle-group.md"
+        },
+        {
+          "name": "skill/references/tool-call-card.md"
+        },
+        {
+          "name": "skill/references/tooltip.md"
+        },
+        {
+          "name": "skill/references/tree-view.md"
+        },
+        {
+          "name": "skill/theming.md"
+        }
+      ]
+    },
+    {
+      "name": "separator",
+      "type": "component",
+      "exports": [
+        "UiSeparator",
+        "SeparatorOrientation"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "Separator",
+      "description": "A thin line between groups of content: across a card, upright between tools, or with a word in the middle. Decorative by default, or a real separator for screen readers.",
+      "pro": false,
+      "files": [
+        {
+          "name": "separator.ts"
+        }
+      ]
+    },
+    {
+      "name": "kbd",
+      "type": "component",
+      "exports": [
+        "UiKbd",
+        "KbdPlatform",
+        "KbdSize",
+        "KbdKey",
+        "resolveKey"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "Kbd",
+      "description": "A chip for keyboard shortcuts: one key or a whole combo in one chip. mod becomes ⌘ on a Mac and Ctrl elsewhere, and screen readers hear the keys spelled out.",
+      "pro": false,
+      "files": [
+        {
+          "name": "kbd.ts"
+        }
+      ]
+    },
+    {
+      "name": "spinner",
+      "type": "component",
+      "exports": [
+        "UiSpinner"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "Spinner",
+      "description": "A small turning arc for work that is running now. A faint ring in the text color, any size, inside a button or a status row, announced only when it has a label.",
+      "pro": false,
+      "files": [
+        {
+          "name": "spinner.ts"
+        }
+      ]
+    },
+    {
+      "name": "skeleton",
+      "type": "component",
+      "exports": [
+        "UiSkeleton",
+        "UiLoading",
+        "SkeletonLength"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "Skeleton",
+      "description": "Gray shapes sized like the content they stand in for, with a soft sheen across all of them at once. A Loading wrapper gives the area one busy status and fades in late, so fast loads never flash.",
+      "pro": false,
+      "files": [
+        {
+          "name": "skeleton.ts"
+        }
+      ]
+    },
+    {
+      "name": "badge",
+      "type": "component",
+      "exports": [
+        "UiBadge",
+        "UiBadgeIcon",
+        "BadgeTone",
+        "BadgeSize"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "Badge",
+      "description": "A small status label that carries color: seven soft tones, a leading dot or icon, a softly pulsing live dot, and a round count up to 99+.",
+      "pro": false,
+      "files": [
+        {
+          "name": "badge.ts"
+        }
+      ]
+    },
+    {
+      "name": "avatar",
+      "type": "component",
+      "exports": [
+        "UiAvatar",
+        "UiAvatarGroup",
+        "initialsOf",
+        "AvatarSize",
+        "AvatarShape",
+        "AvatarStatus",
+        "AvatarKind"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "Avatar",
+      "description": "A person's picture or initials on their own soft color, a rounded square for workspaces, an agent's pixel mark, a status dot, and a group that overlaps and ends in +N.",
+      "pro": false,
+      "files": [
+        {
+          "name": "avatar.ts"
+        }
+      ]
+    },
+    {
+      "name": "button",
+      "type": "component",
+      "exports": [
+        "UiButton",
+        "UiButtonIcon",
+        "ButtonVariant",
+        "ButtonSize"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "Button",
+      "description": "Primary, secondary, ghost and destructive buttons with icons, three sizes, a shimmering loading state that stays focusable, and a width that glides when the label changes.",
+      "pro": false,
+      "files": [
+        {
+          "name": "button.ts"
+        }
+      ]
+    },
+    {
+      "name": "icon-button",
+      "type": "component",
+      "exports": [
+        "UiIconButton",
+        "UiIconButtonIcon",
+        "IconButtonVariant",
+        "IconButtonSize"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "Icon Button",
+      "description": "A square button that is only an icon: ghost, outlined or solid, two sizes, a pressed state for toggles, and its label as the tooltip.",
+      "pro": false,
+      "files": [
+        {
+          "name": "icon-button.ts"
+        }
+      ]
+    },
+    {
+      "name": "tooltip",
+      "type": "component",
+      "exports": [
+        "UiTooltip",
+        "TooltipSide",
+        "TooltipAlign"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "Tooltip",
+      "description": "A small dark label for one control. It shows on hover after a short wait and at once under keyboard focus, neighbours follow without the wait, a shortcut can sit inside, and it flips to stay on screen.",
+      "pro": false,
+      "files": [
+        {
+          "name": "tooltip.ts"
+        }
+      ]
+    },
+    {
+      "name": "text-field",
+      "type": "component",
+      "exports": [
+        "UiTextField",
+        "UiInput",
+        "UiTextFieldPrefix",
+        "UiTextFieldSuffix",
+        "TextFieldSize",
+        "TextFieldLabels"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "Text Field",
+      "description": "One input for every form: label, hint and error in place, prefix and suffix, a clear ×, show password, copy, and a character count. Your own input inside, so every kind of Angular form just works.",
+      "pro": false,
+      "files": [
+        {
+          "name": "text-field.ts"
+        }
+      ]
+    },
+    {
+      "name": "text-area",
+      "type": "component",
+      "exports": [
+        "UiTextArea",
+        "UiTextarea",
+        "TextAreaLabels"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "Text Area",
+      "description": "Several lines of text with a label, hint and error in place. It grows with what you type, gives more room on request, counts characters, and sends on ⌘ Enter. Your own textarea inside, so every kind of Angular form just works.",
+      "pro": false,
+      "files": [
+        {
+          "name": "text-area.ts"
+        }
+      ]
+    },
+    {
+      "name": "number-input",
+      "type": "component",
+      "exports": [
+        "UiNumberInput",
+        "UiNumber",
+        "UiNumberInputPrefix",
+        "NumberInputSize",
+        "NumberInputLabels"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "needs": [
+        "@angular/forms"
+      ],
+      "title": "Number Input",
+      "description": "One number with − and + that repeat while held, arrow and Page keys, bounds and a step, a unit, and locale formatting. It shows \"32,000\" while your form gets 32000, with signal forms, reactive forms or ngModel.",
+      "pro": false,
+      "files": [
+        {
+          "name": "number-input.ts"
+        }
+      ]
+    },
+    {
+      "name": "switch",
+      "type": "component",
+      "exports": [
+        "UiSwitch",
+        "UiSwitchInput",
+        "SwitchSize",
+        "SwitchPlacement"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "Switch",
+      "description": "An on/off setting that takes effect at once, with a label and a description, at the start or the end of the row. Your own checkbox inside, so every kind of Angular form just works.",
+      "pro": false,
+      "files": [
+        {
+          "name": "switch.ts"
+        }
+      ]
+    },
+    {
+      "name": "checkbox",
+      "type": "component",
+      "exports": [
+        "UiCheckbox",
+        "UiCheckboxInput",
+        "CheckboxVariant"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "Checkbox",
+      "description": "A real checkbox with a label and a quiet second line, a some-of-them dash for Select all, an inline error and a card row. The check draws itself. Your own input inside, so every kind of Angular form just works.",
+      "pro": false,
+      "files": [
+        {
+          "name": "checkbox.ts"
+        }
+      ]
+    },
+    {
+      "name": "toggle-group",
+      "type": "component",
+      "exports": [
+        "UiToggleGroup",
+        "UiToggle",
+        "UiToggleIcon",
+        "ToggleGroupType",
+        "ToggleGroupVariant",
+        "ToggleGroupSize",
+        "ToggleGroupValue"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "needs": [
+        "@angular/forms"
+      ],
+      "title": "Toggle Group",
+      "description": "A row of toggle buttons with one tab stop: several on at once, or one that can be cleared. Text or icons, separate chips that wrap or a compact track that scrolls, with signal forms, reactive forms or ngModel.",
+      "pro": false,
+      "files": [
+        {
+          "name": "toggle-group.ts"
+        }
+      ]
+    },
+    {
+      "name": "rating",
+      "type": "component",
+      "exports": [
+        "UiRating",
+        "UiRatingThumbs",
+        "RatingSize",
+        "RatingLabels",
+        "RatingThumbsLabels",
+        "ThumbsValue"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "needs": [
+        "@angular/forms"
+      ],
+      "title": "Rating",
+      "description": "Stars from 1 to any count, or a thumbs up / down pair for AI answers. Hover previews, a press sets and a second press clears, arrows move in one tab stop, and read-only stars show averages with halves. Works with signal forms, reactive forms and ngModel.",
+      "pro": false,
+      "files": [
+        {
+          "name": "rating.ts"
+        }
+      ]
+    },
+    {
+      "name": "segmented-control",
+      "type": "component",
+      "exports": [
+        "UiSegmentedControl",
+        "UiSegment",
+        "UiSegmentCount",
+        "SegmentedVariant",
+        "SegmentedSize",
+        "SegmentedKind"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "needs": [
+        "@angular/forms"
+      ],
+      "title": "Segmented Control",
+      "description": "Two to six options, one picked, with an indicator that glides to the choice, its leading edge a little ahead, and can be dragged along the row. A tray, chips or an underline; icons, counts and badges; a radiogroup or a tablist that works with every kind of Angular form.",
+      "pro": false,
+      "files": [
+        {
+          "name": "segmented-control.ts"
+        }
+      ]
+    },
+    {
+      "name": "otp-input",
+      "type": "component",
+      "exports": [
+        "UiOtpInput",
+        "UiOtp",
+        "UiOtpBoxes",
+        "OtpStatus",
+        "OtpMode",
+        "OtpAlign",
+        "OtpInputLabels"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "OTP Input",
+      "description": "A verification code drawn as a row of boxes over one real input, so paste and SMS autofill fill it at once. A focus ring glides between the boxes; verifying shimmers, an error shakes and clears, and success turns into a Verified chip. A resend countdown is built in.",
+      "pro": false,
+      "files": [
+        {
+          "name": "otp-input.ts"
+        }
+      ]
+    },
+    {
+      "name": "form-field",
+      "type": "component",
+      "exports": [
+        "UiFormField",
+        "UiFieldControl",
+        "FormFieldSize",
+        "FormFieldLabels"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "Form Field",
+      "description": "The label, a required mark or Optional, and one line for the hint, the error and a count, around any control that has none of its own: a native select, a date input, a segmented control, a rating. Your control stays yours, so every kind of Angular form just works.",
+      "pro": false,
+      "files": [
+        {
+          "name": "form-field.ts"
+        }
+      ]
+    },
+    {
+      "name": "profile-menu",
+      "type": "component",
+      "exports": [
+        "UiProfileMenu",
+        "UiProfileMenuItem",
+        "ProfileSetup",
+        "ProfileMenuLabels"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "Profile Menu",
+      "description": "The account card behind the avatar in an app header: who is signed in, the account actions as a keyboard-friendly menu, and an optional profile-setup bar with the next step.",
+      "pro": false,
+      "files": [
+        {
+          "name": "profile-menu.ts"
+        }
+      ]
+    },
+    {
+      "name": "tag-input",
+      "type": "component",
+      "exports": [
+        "UiTagInput",
+        "UiTag",
+        "TagInputLabels"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "needs": [
+        "@angular/forms"
+      ],
+      "title": "Tag Input",
+      "description": "Several short values in one field, each shown as a chip. Paste a whole list, check each value, flash duplicates, edit with Backspace and the arrows, and cap the count, with signal forms, reactive forms or ngModel.",
+      "pro": false,
+      "files": [
+        {
+          "name": "tag-input.ts"
+        }
+      ]
+    },
+    {
+      "name": "popover",
+      "type": "component",
+      "exports": [
+        "UiPopover",
+        "UiPopoverTrigger",
+        "UiPopoverContent",
+        "PopoverSide",
+        "PopoverAlign",
+        "PopoverDismiss"
+      ],
+      "dependencies": [
+        "tokens",
+        "overlay"
+      ],
+      "angular": 22,
+      "title": "Popover",
+      "description": "A small card attached to its trigger: a title, a quiet line and any content, such as a short form. It flips and shortens to stay on screen, closes on a press outside, Escape or Tab, and gives focus back to the trigger.",
+      "pro": false,
+      "files": [
+        {
+          "name": "popover.ts"
+        }
+      ]
+    },
+    {
+      "name": "filter-menu",
+      "type": "component",
+      "exports": [
+        "UiFilterMenu",
+        "FilterGroup",
+        "FilterOption",
+        "FilterValue",
+        "FilterMenuLabels"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "needs": [
+        "@angular/forms"
+      ],
+      "title": "Filter Menu",
+      "description": "Grouped checkbox filters in one card: a removable chip per pick, Clear all, groups that fold away and one tab stop for the whole list. The value is picked ids per group, with signal forms, reactive forms, ngModel or [(value)].",
+      "pro": false,
+      "files": [
+        {
+          "name": "filter-menu.ts"
+        }
+      ]
+    },
+    {
+      "name": "hover-card",
+      "type": "component",
+      "exports": [
+        "UiHoverCard",
+        "UiHoverCardPanel",
+        "HoverCardSide",
+        "HoverCardAlign",
+        "HoverCardLabels",
+        "inHoverCorridor"
+      ],
+      "dependencies": [
+        "tokens",
+        "overlay"
+      ],
+      "angular": 22,
+      "title": "Hover Card",
+      "description": "A preview card for what a link or a name points to. It opens after the pointer rests or keyboard focus stays, keeps open while the pointer travels into it, never opens on touch, and flips to stay on screen.",
+      "pro": false,
+      "files": [
+        {
+          "name": "hover-card.ts"
+        }
+      ]
+    },
+    {
+      "name": "select",
+      "type": "component",
+      "exports": [
+        "UiSelect",
+        "UiSelectTrigger",
+        "UiOption",
+        "UiOptionIcon",
+        "UiSelectList",
+        "SelectSize",
+        "SelectLabels"
+      ],
+      "dependencies": [
+        "tokens",
+        "overlay"
+      ],
+      "needs": [
+        "@angular/forms"
+      ],
+      "angular": 22,
+      "title": "Select",
+      "description": "Pick one option in a field that looks exactly like a Text Field: icons and a quieter second line per option, a gliding highlight, type-ahead, and a list in the top layer that is never cut off. Works with signal forms, reactive forms, ngModel or [(value)].",
+      "pro": false,
+      "files": [
+        {
+          "name": "select.ts"
+        }
+      ]
+    },
+    {
+      "name": "dialog",
+      "type": "component",
+      "exports": [
+        "UiDialog",
+        "UiAlertDialog",
+        "UiDialogTrigger",
+        "UiDialogClose",
+        "DialogSize",
+        "DialogCloseReason",
+        "DialogLabels"
+      ],
+      "dependencies": [
+        "tokens",
+        "button",
+        "overlay"
+      ],
+      "angular": 22,
+      "title": "Dialog",
+      "description": "A modal window on a dimmed backdrop: a fixed header and footer around content that scrolls, focus kept inside, a sheet on phones, and an alert dialog that confirms before something can't be undone.",
+      "pro": false,
+      "files": [
+        {
+          "name": "dialog.ts"
+        }
+      ]
+    },
+    {
+      "name": "dropdown-menu",
+      "type": "component",
+      "exports": [
+        "UiMenu",
+        "UiMenuTrigger",
+        "UiMenuItem",
+        "UiMenuItemCheckbox",
+        "UiMenuItemRadio",
+        "UiMenuGroup",
+        "UiMenuSeparator",
+        "UiMenuLabel",
+        "UiMenuIcon",
+        "MenuItem",
+        "MenuSide",
+        "MenuAlign",
+        "MenuCloseReason",
+        "MenuFocus",
+        "MenuLabels"
+      ],
+      "dependencies": [
+        "tokens",
+        "overlay"
+      ],
+      "needs": [
+        "@angular/forms"
+      ],
+      "angular": 22,
+      "title": "Dropdown Menu",
+      "description": "Actions and choices behind any button: icons, shortcuts, checks, red rows and submenus, with a gliding highlight, typeahead and the full menu keyboard. Your own buttons and links are the rows.",
+      "pro": false,
+      "files": [
+        {
+          "name": "dropdown-menu.ts"
+        }
+      ]
+    },
+    {
+      "name": "context-menu",
+      "type": "component",
+      "exports": [
+        "UiContextMenu",
+        "UiMenu",
+        "UiMenuGroup",
+        "UiMenuIcon",
+        "UiMenuItem",
+        "UiMenuItemCheckbox",
+        "UiMenuItemRadio",
+        "UiMenuLabel",
+        "UiMenuSeparator",
+        "MenuItem",
+        "ContextMenuContext",
+        "ContextMenuToggle",
+        "ContextMenuLabels",
+        "MenuAlign",
+        "MenuCloseReason",
+        "MenuFocus",
+        "MenuLabels",
+        "MenuSide"
+      ],
+      "dependencies": [
+        "tokens",
+        "dropdown-menu"
+      ],
+      "angular": 22,
+      "title": "Context Menu",
+      "description": "The menu a right-click opens, with its corner right at the pointer; a long press on touch and Shift F10 from the keyboard. Rows built for the element under the pointer, with icons, shortcuts, checks, red rows and submenus.",
+      "pro": false,
+      "files": [
+        {
+          "name": "context-menu.ts"
+        }
+      ]
+    },
+    {
+      "name": "empty-state",
+      "type": "component",
+      "exports": [
+        "UiEmptyState",
+        "UiEmptyStateIcon",
+        "UiEmptyStateHeading",
+        "UiEmptyStateText",
+        "EmptyStateHeadingLevel"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "Empty State",
+      "description": "What a list, table or panel shows while it has nothing: an icon on a soft tile, a title, one quiet line and the first step. Framed, or bare to fill a panel.",
+      "pro": false,
+      "files": [
+        {
+          "name": "empty-state.ts"
+        }
+      ]
+    },
+    {
+      "name": "time-picker",
+      "type": "component",
+      "exports": [
+        "UiTimePicker",
+        "UiTimeInput",
+        "UiTimePickerList",
+        "TimePickerSize",
+        "TimePickerLabels",
+        "TimeRow",
+        "parseTime"
+      ],
+      "dependencies": [
+        "tokens",
+        "overlay"
+      ],
+      "needs": [
+        "@angular/forms"
+      ],
+      "angular": 22,
+      "title": "Time Picker",
+      "description": "A time of day you type or pick, in a field that looks exactly like a Text Field: tolerant typing (930, 9:30 pm, 21.30), a list every few minutes with a gliding highlight, 12 or 24 hours by locale, min and max. The form gets \"HH:mm\" with signal forms, reactive forms, ngModel or [(value)].",
+      "pro": false,
+      "files": [
+        {
+          "name": "time-picker.ts"
+        }
+      ]
+    },
+    {
+      "name": "scroll-area",
+      "type": "component",
+      "exports": [
+        "UiScrollArea",
+        "ScrollAreaOrientation",
+        "ScrollAreaType"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "Scroll Area",
+      "description": "A box that scrolls the browser's own way with a slim bar of its own: it shows on hover and while scrolling, the thumb drags and widens under the pointer, the track pages, and soft fades mark the edges with more to see. Vertical, sideways or both.",
+      "pro": false,
+      "files": [
+        {
+          "name": "scroll-area.ts"
+        }
+      ]
+    },
+    {
+      "name": "resizable",
+      "type": "component",
+      "exports": [
+        "UiResizableGroup",
+        "UiResizablePanel",
+        "UiResizableHandle",
+        "ResizableDirection",
+        "ResizableLabels"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "Resizable",
+      "description": "Panes side by side or stacked with a line between them to drag. Sizes in percent with a min and a max, panes that fold away and come back, and full keyboard control on the line.",
+      "pro": false,
+      "files": [
+        {
+          "name": "resizable.ts"
+        }
+      ]
+    },
+    {
+      "name": "card",
+      "type": "component",
+      "exports": [
+        "UiCard",
+        "UiCardHeader",
+        "UiCardTitle",
+        "UiCardDescription",
+        "UiCardIcon",
+        "UiCardAction",
+        "UiCardContent",
+        "UiCardFooter",
+        "UiCardEnd",
+        "UiCardLink"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "Card",
+      "description": "The container every screen is built from: a header with an icon, a title, a quiet line and an action, then content and a quiet footer. Make the whole card one click target, or show it as the picked one of a few.",
+      "pro": false,
+      "files": [
+        {
+          "name": "card.ts"
+        }
+      ]
+    },
+    {
+      "name": "date-picker",
+      "type": "component",
+      "exports": [
+        "UiDatePicker",
+        "UiDatePickerTrigger",
+        "UiCalendar",
+        "DatePickerSize",
+        "DatePickerLabels",
+        "CalendarLabels",
+        "DateRule",
+        "WeekDay",
+        "toIsoDay",
+        "startOfDay"
+      ],
+      "dependencies": [
+        "tokens",
+        "overlay"
+      ],
+      "needs": [
+        "@angular/forms"
+      ],
+      "angular": 22,
+      "title": "Date Picker",
+      "description": "One day in a field with the Text Field's look: a month in a small card, today marked, out-of-range and ruled-out days still visible, full keyboard control and the locale's own week.",
+      "pro": false,
+      "files": [
+        {
+          "name": "date-picker.ts"
+        }
+      ]
+    },
+    {
+      "name": "pagination",
+      "type": "component",
+      "exports": [
+        "UiPagination",
+        "PaginationLabels"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "Pagination",
+      "description": "Pages of a long list: Rows per page, the range (\"1–25 of 1,146\"), Previous and Next, and page numbers with … between them. Tabular numbers in fixed slots keep the row still from page 1 to 10,000.",
+      "pro": false,
+      "files": [
+        {
+          "name": "pagination.ts"
+        }
+      ]
+    },
+    {
+      "name": "breadcrumb",
+      "type": "component",
+      "exports": [
+        "UiBreadcrumb",
+        "UiCrumb",
+        "UiCrumbIcon",
+        "BreadcrumbLabels",
+        "BreadcrumbSeparator"
+      ],
+      "dependencies": [
+        "tokens",
+        "dropdown-menu"
+      ],
+      "angular": 22,
+      "title": "Breadcrumb",
+      "description": "Where a page sits and the way back up: your own links in one quiet line, the current page last, a long middle folded into a \"…\" menu, and long names shortened with the full one on hover.",
+      "pro": false,
+      "files": [
+        {
+          "name": "breadcrumb.ts"
+        }
+      ]
+    },
+    {
+      "name": "tree-view",
+      "type": "component",
+      "exports": [
+        "UiTreeView",
+        "UiTreeIcon",
+        "TreeNode",
+        "TreePick",
+        "TreeIconContext",
+        "TreeViewLabels"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "needs": [
+        "@angular/forms"
+      ],
+      "title": "Tree View",
+      "description": "Folders and files, or any hierarchy, where one row is picked: chevron folders that glide open, indent guides that darken around the picked row, a quiet meta per row, and the full tree keyboard with typeahead. The pick works with signal forms, reactive forms or ngModel.",
+      "pro": false,
+      "files": [
+        {
+          "name": "tree-view.ts"
+        }
+      ]
+    },
+    {
+      "name": "color-picker",
+      "type": "component",
+      "exports": [
+        "UiColorPicker",
+        "UiColorPickerPanel",
+        "UiColorControl",
+        "ColorPreset",
+        "ColorPickerLabels",
+        "ColorHsva",
+        "ColorPickerSize",
+        "ColorPickerSide",
+        "ColorPickerAlign"
+      ],
+      "dependencies": [
+        "tokens",
+        "overlay"
+      ],
+      "angular": 22,
+      "needs": [
+        "@angular/forms"
+      ],
+      "title": "Color Picker",
+      "description": "A swatch button that opens a small color card: saturation and brightness, hue, optional opacity, a hex field that also reads rgb(), and named presets. The value is a lowercase hex string, with signal forms, reactive forms or ngModel; the panel puts the same card right in a form.",
+      "pro": false,
+      "files": [
+        {
+          "name": "color-picker.ts"
+        }
+      ]
+    },
+    {
+      "name": "code-block",
+      "type": "component",
+      "exports": [
+        "CodeBlockLabels",
+        "CodeBlockLanguage",
+        "UiCodeBlock"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "Code Block",
+      "description": "Code to read and copy: a header with the file name or language and a copy button, optional line numbers, highlighted lines, long lines that scroll inside, and a small built-in colorizer for TypeScript, JSON, shell and Python.",
+      "pro": false,
+      "files": [
+        {
+          "name": "code-block.ts"
+        }
+      ]
+    },
+    {
+      "name": "thinking-loader",
+      "type": "component",
+      "exports": [
+        "ThinkingLoaderSize",
+        "ThinkingLoaderVariant",
+        "ThinkingLoaderLabels",
+        "UiThinkingLoader"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "Thinking Loader",
+      "description": "A small working chip for AI replies: eight fading rays and a shimmering label that rolls through phases, then settles on a check and how long it took.",
+      "pro": false,
+      "files": [
+        {
+          "name": "thinking-loader.ts"
+        }
+      ]
+    },
+    {
+      "name": "message-actions",
+      "type": "component",
+      "exports": [
+        "MessageActionKey",
+        "MessageVote",
+        "MessageFeedback",
+        "MessageActionsLabels",
+        "UiMessage",
+        "UiMessageText",
+        "UiMessageTip",
+        "UiMessageVersions",
+        "UiMessageFeedback",
+        "UiMessageActions"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "Message Actions",
+      "description": "The quiet row under an assistant answer: copy turns into a check, regenerate spins and unfolds a version switcher, thumbs pop and thumbs down asks what went wrong, and read aloud becomes a small equalizer. Faded until the message is hovered or focused.",
+      "pro": false,
+      "files": [
+        {
+          "name": "message-actions.ts"
+        }
+      ]
+    },
+    {
+      "name": "tool-call-card",
+      "type": "component",
+      "exports": [
+        "ToolCallStatus",
+        "ToolCallIconName",
+        "ToolCallIcon",
+        "ToolCallLabels",
+        "ToolCallGroupLabels",
+        "toolCallIconPath",
+        "formatToolCallValue",
+        "UiToolCallCard",
+        "UiToolCallGroup"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "Tool Call Card",
+      "description": "One line per agent tool call, with a live timer and its status, that folds open to the highlighted arguments and result with copy buttons, Retry on errors, and a group that sums up the turn.",
+      "pro": false,
+      "files": [
+        {
+          "name": "tool-call-card.ts"
+        }
+      ]
+    },
+    {
+      "name": "comment-thread",
+      "type": "component",
+      "exports": [
+        "ThreadAuthor",
+        "ThreadTone",
+        "ThreadStatus",
+        "ThreadMessage",
+        "ThreadReplyHandler",
+        "ThreadTimeUnit",
+        "CommentThreadLabels",
+        "UiThreadReply",
+        "UiCommentThread"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "Comment Thread",
+      "description": "One conversation on one thing, in a compact card: messages with /command chips, an assistant's status line that folds open what it did, a \"Thinking…\" row while it answers, and a reply field.",
+      "pro": false,
+      "files": [
+        {
+          "name": "comment-thread.ts"
+        }
+      ]
+    },
+    {
+      "name": "reaction-bar",
+      "type": "component",
+      "exports": [
+        "ReactionKind",
+        "ReactionLabels",
+        "ReactionToggle",
+        "UiReactionBar",
+        "UiReaction"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "Reaction Bar",
+      "description": "Like, comment, repost and share under a post, each a toggle with a public count. Icons pop and fill, only the digits that changed roll in, and the count glides to its new width.",
+      "pro": false,
+      "files": [
+        {
+          "name": "reaction-bar.ts"
+        }
+      ]
+    },
+    {
+      "name": "change-summary",
+      "type": "component",
+      "exports": [
+        "ChangeTone",
+        "ChangeDirection",
+        "ChangeSummaryHeadingLevel",
+        "MetricChange",
+        "ChangeSummaryLabels",
+        "UiChangeSummaryIcon",
+        "UiChangeSummary"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "Change Summary",
+      "description": "A small read-only card that says in words what moved since last time: one metric per row, each with a green, red or grey arrow on a soft tile, and the tone spoken for screen readers.",
+      "pro": false,
+      "files": [
+        {
+          "name": "change-summary.ts"
+        }
+      ]
+    },
+    {
+      "name": "decision-inbox",
+      "type": "component",
+      "exports": [
+        "Decision",
+        "DecisionAnswer",
+        "DecisionEvent",
+        "DecisionInboxLabels",
+        "UiDecisionInbox"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "Decision Inbox",
+      "description": "Open decisions in a small card, each with two quick answers. The chosen answer turns green, holds for a moment, then the row folds away until the card is all caught up.",
+      "pro": false,
+      "files": [
+        {
+          "name": "decision-inbox.ts"
+        }
+      ]
+    },
+    {
+      "name": "email-draft",
+      "type": "component",
+      "exports": [
+        "DraftContact",
+        "DraftTone",
+        "DraftLink",
+        "EmailDraftState",
+        "EmailDraftStatusTone",
+        "EmailDraftPayload",
+        "EmailDraftLabels",
+        "EMAIL_DRAFT_LABELS",
+        "UiEmailDraftButton",
+        "UiEmailDraftTo",
+        "UiEmailDraft"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "Email Draft",
+      "description": "An email an agent wrote, for a person to check before it goes out: pick the recipient and the tone, edit the text in place, drop or re-add the attachment, then send or discard it, with Undo.",
+      "pro": false,
+      "files": [
+        {
+          "name": "email-draft.ts"
+        }
+      ]
+    },
+    {
+      "name": "notification-stack",
+      "type": "component",
+      "exports": [
+        "NoticePattern",
+        "UiNoticeAction",
+        "UiNotice",
+        "NotificationStackLabels",
+        "UiNotificationStack"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "Notification Stack",
+      "description": "A small deck of notice cards: only the front one is readable, two blank edges peek out below it, and its × flicks it aside while the next card settles forward. Badge, title, text, one action and a faint corner drawing per card.",
+      "pro": false,
+      "files": [
+        {
+          "name": "notification-stack.ts"
+        }
+      ]
+    },
+    {
+      "name": "progress-tracker",
+      "type": "component",
+      "exports": [
+        "ProgressStep",
+        "ProgressTrackerLabels",
+        "ProgressStepToggle",
+        "UiProgressStepIcon",
+        "UiProgressTracker"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "Progress Tracker",
+      "description": "An onboarding checklist card with a title, a done/total count and a thin progress bar. Ticking a step pops its dot, draws the tick, strikes the label and fills the bar; auto play can run the list by itself.",
+      "pro": false,
+      "files": [
+        {
+          "name": "progress-tracker.ts"
+        }
+      ]
+    },
+    {
+      "name": "smart-recommendation",
+      "type": "component",
+      "exports": [
+        "RecommendationSignal",
+        "Recommendation",
+        "SmartRecommendationLabels",
+        "UiRecommendationReason",
+        "UiSmartRecommendation"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "Smart Recommendation",
+      "description": "A suggestion card that says what to do, why and how sure it is, with the other options one menu away and a one-click Accept with Undo.",
+      "pro": false,
+      "files": [
+        {
+          "name": "smart-recommendation.ts"
+        }
+      ]
+    },
+    {
+      "name": "tips-panel",
+      "type": "component",
+      "exports": [
+        "TipsPanelLabels",
+        "UiTip",
+        "UiTipsPanel"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "Tips Panel",
+      "description": "A card with a grid of short tips, one action each. Taking a tip swaps its button for a done line and tints it, the header counts what's done, and the list scrolls past a maximum height.",
+      "pro": false,
+      "files": [
+        {
+          "name": "tips-panel.ts"
+        }
+      ]
+    },
+    {
+      "name": "grid-background",
+      "type": "component",
+      "exports": [
+        "GridBackgroundDirection",
+        "UiGridBackground"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "Grid Background",
+      "description": "A fine line grid that drifts slowly behind your content, fades out toward the edges and is uncovered once by a circle growing from the centre when it first comes into view.",
+      "pro": false,
+      "files": [
+        {
+          "name": "grid-background.ts"
+        }
+      ]
+    },
+    {
+      "name": "number-ticker",
+      "type": "component",
+      "exports": [
+        "NumberTickerLive",
+        "UiNumberTicker"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "Number Ticker",
+      "description": "Odometer numbers: every digit rolls to its new value, up or down, and the figure counts in from zero the first time it scrolls into view. Formatted with Intl.NumberFormat; size, weight and colour come from the text around it.",
+      "pro": false,
+      "files": [
+        {
+          "name": "number-ticker.ts"
+        }
+      ]
+    },
+    {
+      "name": "shimmer-loader",
+      "type": "component",
+      "exports": [
+        "ShimmerLength",
+        "UiShimmerBlock",
+        "UiShimmerText"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "Shimmer Loader",
+      "description": "Gray placeholder blocks that share one soft band of light pinned to the window, so every block on the page brightens in a single sweep, plus shimmering status text that stays real text.",
+      "pro": false,
+      "files": [
+        {
+          "name": "shimmer-loader.ts"
+        }
+      ]
+    },
+    {
+      "name": "text-reveal",
+      "type": "component",
+      "exports": [
+        "TextRevealBy",
+        "UiTextReveal"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "Text Reveal",
+      "description": "Text that arrives one word or letter at a time as it scrolls into view, each piece fading in out of a soft blur while rising into place. Put it on your own heading or paragraph.",
+      "pro": false,
+      "files": [
+        {
+          "name": "text-reveal.ts"
+        }
+      ]
+    },
+    {
+      "name": "logo-marquee",
+      "type": "component",
+      "exports": [
+        "LogoMarqueeDirection",
+        "LogoMarqueeLabels",
+        "UiLogo",
+        "UiLogoMarquee"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "Logo Marquee",
+      "description": "The endless \"Trusted by\" strip: a seamless loop of logos that eases to a stop on hover or focus, scrubs with inertia, and lifts the hovered logo to its colour.",
+      "pro": false,
+      "files": [
+        {
+          "name": "logo-marquee.ts"
+        }
+      ]
+    },
+    {
+      "name": "testimonial-wall",
+      "type": "component",
+      "exports": [
+        "Testimonial",
+        "TestimonialWallLabels",
+        "UiTestimonialWall"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "Testimonial Wall",
+      "description": "A landing-page wall of customer quotes in up to three columns that scroll endlessly in opposite directions. A column eases to a stop under the pointer, on keyboard focus or a touch hold, and the mouse can drag it and fling it.",
+      "pro": false,
+      "files": [
+        {
+          "name": "testimonial-wall.ts"
+        }
+      ]
+    },
+    {
+      "name": "agent-team",
+      "type": "component",
+      "exports": [
+        "AgentTeamTool",
+        "AgentTeamMember",
+        "AgentTeamMembers",
+        "AgentTeamLabels",
+        "UiAgentTeam"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "Agent Team",
+      "description": "A looping card illustration: a prompt types itself into a pill, a glow blooms, dashed lines draw down and three agents pop in, each with a status dot, a role and up to two tool discs.",
+      "pro": false,
+      "files": [
+        {
+          "name": "agent-team.ts"
+        }
+      ]
+    },
+    {
+      "name": "cover-flow",
+      "type": "component",
+      "exports": [
+        "CoverFlowItem",
+        "CoverFlowLabels",
+        "CoverFlowContext",
+        "UiCoverFlowCover",
+        "UiCoverFlowCaption",
+        "UiCoverFlow"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "Cover Flow",
+      "description": "A 3D row of covers: the front one faces you, the others turn away to each side over a soft reflection. Drag, flick, scroll sideways or use the keys, and a spring always lands it on a cover.",
+      "pro": false,
+      "files": [
+        {
+          "name": "cover-flow.ts"
+        }
+      ]
+    },
+    {
+      "name": "empty-calendar",
+      "type": "component",
+      "exports": [
+        "EmptyCalendarLabels",
+        "UiEmptyCalendar"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "Empty Calendar",
+      "description": "A small drawing of three calendar cards marked empty, fanned out over a soft warm-to-cool glow. The placeholder lines pulse, the glow breathes, and each card lifts or slides out when you hover it.",
+      "pro": false,
+      "files": [
+        {
+          "name": "empty-calendar.ts"
+        }
+      ]
+    },
+    {
+      "name": "enrichment-orbit",
+      "type": "component",
+      "exports": [
+        "UiEnrichmentOrbit"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "Enrichment Orbit",
+      "description": "A calm card illustration: a record tile inside two thin rings, with colour comets running around them in opposite directions and three upright data nodes orbiting the outer ring.",
+      "pro": false,
+      "files": [
+        {
+          "name": "enrichment-orbit.ts"
+        }
+      ]
+    },
+    {
+      "name": "frost-cloud",
+      "type": "component",
+      "exports": [
+        "FrostCloudColor",
+        "UiFrostCloud"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "Frost Cloud",
+      "description": "A frosted white cloud mascot with cut-out eyes on a blue or red-orange sky: it floats, breathes, glances around, blinks, follows the pointer and bounces with a wink when pressed.",
+      "pro": false,
+      "files": [
+        {
+          "name": "frost-cloud.ts"
+        }
+      ]
+    },
+    {
+      "name": "ghosted-chat",
+      "type": "component",
+      "exports": [
+        "GhostedChatLabels",
+        "UiGhostedChat"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "Ghosted Chat",
+      "description": "A small card illustration: three chat messages seen and never answered. They arrive one by one, a red shine runs through the last one, and on hover a thumbs-down reply pops in.",
+      "pro": false,
+      "files": [
+        {
+          "name": "ghosted-chat.ts"
+        }
+      ]
+    },
+    {
+      "name": "glow-cloud",
+      "type": "component",
+      "exports": [
+        "GlowCloudColor",
+        "GlowCloudLabels",
+        "UiGlowCloud"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "Glow Cloud",
+      "description": "A small living mascot: a glowing cloud with pill eyes on a red-to-orange or blue-to-cyan sky that floats, looks around, blinks, follows the mouse and bounces with a wink when pressed.",
+      "pro": false,
+      "files": [
+        {
+          "name": "glow-cloud.ts"
+        }
+      ]
+    },
+    {
+      "name": "integration-beam",
+      "type": "component",
+      "exports": [
+        "BeamTool",
+        "BeamHub",
+        "IntegrationBeamLabels",
+        "UiBeamLogo",
+        "UiIntegrationBeam"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "Integration Beam",
+      "description": "Your product as a dark hub between the tools it connects, joined by curved beams that carry pulses in from the senders and out to the receivers. Hover or focus a tool to bring its beam forward, click or tap it to pause it.",
+      "pro": false,
+      "files": [
+        {
+          "name": "integration-beam.ts"
+        }
+      ]
+    },
+    {
+      "name": "integration-grid",
+      "type": "component",
+      "exports": [
+        "IntegrationGridLogo",
+        "IntegrationGridColumns",
+        "IntegrationGridLabels",
+        "INTEGRATION_GRID_LOGOS",
+        "UiIntegrationGridMark",
+        "UiIntegrationGrid"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "Integration Grid",
+      "description": "A still wall of rounded app tiles, 7 / 9 / 7, around a larger, brighter centre tile with your product mark. The tiles fade gently toward the sides and a hovered logo grows.",
+      "pro": false,
+      "files": [
+        {
+          "name": "integration-grid.ts"
+        }
+      ]
+    },
+    {
+      "name": "layer-stack",
+      "type": "component",
+      "exports": [
+        "LayerStackIcon",
+        "LayerStackItem",
+        "LayerStackLabels",
+        "LAYER_STACK_ITEMS",
+        "UiLayerStack"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "Layer Stack",
+      "description": "An isometric stack of up to five plates beside a vertical list: the chosen entry lifts its plate out in the accent colour with an icon and a glow, while a card glides behind it. It steps by itself until someone picks.",
+      "pro": false,
+      "files": [
+        {
+          "name": "layer-stack.ts"
+        }
+      ]
+    },
+    {
+      "name": "lead-sourcing",
+      "type": "component",
+      "exports": [
+        "LeadSourcingLogo",
+        "LeadSourcingLabels",
+        "UiLeadSourcing"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "Lead Sourcing",
+      "description": "A small card illustration: an assistant tile linked by a thin line to a source app on each side, among four fading empty tiles. Every 3.6s a coloured shine runs along the line from left to right.",
+      "pro": false,
+      "files": [
+        {
+          "name": "lead-sourcing.ts"
+        }
+      ]
+    },
+    {
+      "name": "logo-cluster",
+      "type": "component",
+      "exports": [
+        "LogoClusterLogo",
+        "LOGO_CLUSTER_LOGOS",
+        "UiLogoClusterMark",
+        "UiLogoCluster"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "Logo Cluster",
+      "description": "Your mark on a large disc with seven logo discs bouncing out of it, then turning slowly around it with every logo upright. Hovering a logo grows it with a springy ease.",
+      "pro": false,
+      "files": [
+        {
+          "name": "logo-cluster.ts"
+        }
+      ]
+    },
+    {
+      "name": "model-wheel",
+      "type": "component",
+      "exports": [
+        "ModelWheelItem",
+        "MODEL_WHEEL_DEFAULTS",
+        "UiModelWheel"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "Model Wheel",
+      "description": "Model names on a turning drum: the middle row sits on a soft fill, the rows above and below bend away and fade, and every hold the next one rolls in from above on a spring. Drag or flick it; hovering holds it.",
+      "pro": false,
+      "files": [
+        {
+          "name": "model-wheel.ts"
+        }
+      ]
+    },
+    {
+      "name": "side-folder",
+      "type": "component",
+      "exports": [
+        "UiSideFolder"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "Side Folder",
+      "description": "A glassy blue folder standing on its side with three pages peeking out past its frosted front pocket. Point at it and the pocket swings toward you while each page slides further out.",
+      "pro": false,
+      "files": [
+        {
+          "name": "side-folder.ts"
+        }
+      ]
+    },
+    {
+      "name": "tab-overload",
+      "type": "component",
+      "exports": [
+        "UiTabOverload"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "Tab Overload",
+      "description": "A small card illustration: three overlapping browser windows full of softly pulsing placeholder blocks. The front window is lit with coloured dots and a warm glow; hovering a window behind moves the light to it.",
+      "pro": false,
+      "files": [
+        {
+          "name": "tab-overload.ts"
+        }
+      ]
+    },
+    {
+      "name": "team-invite",
+      "type": "component",
+      "exports": [
+        "TeamInviteAvatar",
+        "TeamInviteAvatars",
+        "TeamInviteLabels",
+        "UiTeamInvite"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "Team Invite",
+      "description": "A looping card illustration: a cursor drags a third avatar into an empty dashed slot next to two linked teammates; the line turns solid and the newcomer comes online.",
+      "pro": false,
+      "files": [
+        {
+          "name": "team-invite.ts"
+        }
+      ]
+    },
+    {
+      "name": "model-orbit",
+      "type": "component",
+      "exports": [
+        "ModelOrbitItem",
+        "ModelOrbitLogoContext",
+        "MODEL_ORBIT_DEFAULTS",
+        "UiModelOrbitLogo",
+        "UiModelOrbit"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "Model Orbit",
+      "description": "A slanted model-gateway illustration: model makers on a tilted track around a hub, wired to it by blue beams with sparks running in; drag or use the arrow keys to turn it, point at a logo for its name.",
+      "pro": false,
+      "files": [
+        {
+          "name": "model-orbit.ts"
+        }
+      ]
+    },
+    {
+      "name": "region-map",
+      "type": "component",
+      "exports": [
+        "RegionMapRegion",
+        "RegionMapLabels",
+        "RegionMapLabelsInput",
+        "UiRegionMap"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "Region Map",
+      "description": "A quiet map of Morocco with a pastel band of light running around its border, and a corner menu that switches to the United States, China, India, Brazil or Japan, shown among fading neighbours.",
+      "pro": false,
+      "files": [
+        {
+          "name": "region-map.ts"
+        }
+      ]
+    },
+    {
+      "name": "agent-checkpoints",
+      "type": "component",
+      "title": "Agent Checkpoints",
+      "description": "An agent run as a line of checkpoints. Rewind to any of them and a new attempt branches out, while the old path stays visible.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
+      "name": "command-menu",
+      "type": "component",
+      "title": "Command Menu",
+      "description": "Search and run anything from one field: tool actions with logos and ⌘1–⌘5, everyday commands with icons, an \"Ask assistant\" row for anything else, and a gliding highlight. Inline, or in a dialog for ⌘K.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
+      "name": "chat-composer",
+      "type": "component",
+      "title": "Chat Composer",
+      "description": "The main input of an assistant that acts on tools: your own textarea, a plus menu, an approval mode, a model picker, voice input and send, over a tray with a folder picker and app connections.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
+      "name": "agent-cursors",
+      "type": "component",
+      "title": "Agent Cursors",
+      "description": "A shared document where AI agents work like teammates: live pointers with name flags, suggestions typed letter by letter, comment pins in the margin and faces you can follow.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
+      "name": "response-stream",
+      "type": "component",
+      "title": "Response Stream",
+      "description": "One agent answer through its whole life: words blur in behind a breathing caret, stop and continue from the exact word, retry after a failure, copy and regenerate when done, with steer and queued messages above it.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
+      "name": "agent-crew",
+      "type": "component",
+      "title": "Agent Crew",
+      "description": "A live org chart of an agent run: the lead, its sub-agents and their helpers as cards with status, activity, context and tools, where every handoff runs a light along the connectors and a click opens usage and steering.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
+      "name": "approval-card",
+      "type": "component",
+      "title": "Approval Card",
+      "description": "An agent asks before it acts: the action, a risk badge, a preview, Approve and Deny with ⌘↵ and Esc, an optional countdown, and a smooth fold into a one-line record.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
+      "name": "cited-answer",
+      "type": "component",
+      "title": "Cited Answer",
+      "description": "A finished AI answer wired to its sources: point at a numbered marker to light its sentence and source, click to unfold the quoted passage with the matching words marked.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    }
+  ]
+}
