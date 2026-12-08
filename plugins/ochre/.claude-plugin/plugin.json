@@ -1,7 +1,7 @@
 {
   "name": "ochre",
   "displayName": "Ochre",
-  "version": "0.0.7",
+  "version": "0.0.8",
   "description": "Ochre Angular components in Claude Code: the hosted Ochre MCP server, the Ochre skill, /ochre:add and /ochre:check.",
   "author": {
     "name": "Ochre",

@@ -1,4 +1,4 @@
-# Publishes ochreui to npm when a v* tag is pushed: npm trusted publishing, no token, with provenance.
+# On a v* tag: publishes ochreui to npm (trusted publishing, provenance), then the MCP Registry entry; no tokens.
 name: Publish to npm
 
 on:
@@ -22,7 +22,9 @@ jobs:
       - name: npm with trusted publishing
         run: npm install -g npm@^11.5.1
       - name: Tag matches the package version
-        run: test "v$(node -p "require('./package/package.json').version")" = "$GITHUB_REF_NAME"
+        run: |
+          test "v$(node -p "require('./package/package.json').version")" = "$GITHUB_REF_NAME"
+          test "v$(node -p "require('./server.json').version")" = "$GITHUB_REF_NAME"
       - name: Only the listed files ship
         working-directory: package
         run: |
@@ -39,3 +41,13 @@ jobs:
       - name: Publish
         working-directory: package
         run: npm publish --access public
+      - name: MCP Registry
+        env:
+          PUBLISHER: v1.8.23
+          SHA256: d338561760933e87af6dfce4673b0b9e76d2bb7b954f8d090a9285a77a2d449c
+        run: |
+          curl -fsSL -o mcp-publisher.tgz "https://github.com/modelcontextprotocol/registry/releases/download/$PUBLISHER/mcp-publisher_linux_amd64.tar.gz"
+          echo "$SHA256  mcp-publisher.tgz" | sha256sum -c -
+          tar -xzf mcp-publisher.tgz mcp-publisher
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish

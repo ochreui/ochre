@@ -1,16 +1,19 @@
 // Ochre MCP protocol core: JSON-RPC 2.0 message handling, no dependencies.
+import { checkUsage } from './check.mjs';
 
 const PROTOCOL_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
 
 const TOOLS = [
   {
     name: 'list_components',
+    title: 'List components',
     description: 'List every Ochre Angular component with its slug, category, entry point and one-line description.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
-    annotations: { readOnlyHint: true },
+    annotations: { readOnlyHint: true, openWorldHint: false },
   },
   {
     name: 'search_components',
+    title: 'Search components',
     description: 'Find Ochre components for a UI need, e.g. "rewind an agent run" or "date picker". Returns the best matches.',
     inputSchema: {
       type: 'object',
@@ -18,10 +21,11 @@ const TOOLS = [
       required: ['query'],
       additionalProperties: false,
     },
-    annotations: { readOnlyHint: true },
+    annotations: { readOnlyHint: true, openWorldHint: false },
   },
   {
     name: 'get_component',
+    title: 'Get component',
     description:
       'Full docs of one component: import line, selector, a complete usage example, inputs, outputs, data types, templates, CSS variables, keyboard and accessibility. Read this before using a component. Pro components return their public docs and how to get the code.',
     inputSchema: {
@@ -30,13 +34,30 @@ const TOOLS = [
       required: ['slug'],
       additionalProperties: false,
     },
-    annotations: { readOnlyHint: true },
+    annotations: { readOnlyHint: true, openWorldHint: false },
   },
   {
     name: 'get_setup',
+    title: 'Get setup',
     description: 'How to install Ochre in an Angular app, theme it, switch dark mode, and the rules for using it correctly.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
-    annotations: { readOnlyHint: true },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  },
+  {
+    name: 'check_usage',
+    title: 'Check usage',
+    description:
+      'Check Angular code you just wrote with Ochre components before handing it over: unknown ui-* elements, unknown inputs and outputs, values outside a string union, package imports instead of ./ui/<slug>, components missing from imports: [...], components not installed yet (with the add command), Pro components, and icon-only buttons with no name. Static analysis only. Returns one line per finding, "line N: <problem>. Fix: <fix>".',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        code: { type: 'string', description: 'An Angular template, or a whole component .ts file.' },
+        installed: { type: 'array', items: { type: 'string' }, description: 'Slugs already added to the app (see ochre.json), e.g. ["button", "dialog"]. Omit to skip the install check.' },
+      },
+      required: ['code'],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: true, openWorldHint: false },
   },
 ];
 
@@ -99,20 +120,26 @@ function callTool(docs, name, args = {}, opts = {}) {
     case 'get_component': {
       const c = docs.components.find((x) => x.slug === args.slug);
       if (!c) return text(`Unknown slug "${args.slug}". Known: ${docs.components.map((x) => x.slug).join(', ')}.`, true);
-      if (!c.pro) return text(c.markdown);
-      if (!opts.proPage) return text(`${c.markdown ?? `# ${c.name} (Pro)\n\n${c.description}\n`}${proNote(c)}`);
+      if (!c.pro) return text(`${c.markdown}\n${CHECK_HINT}\n`);
+      if (!opts.proPage) return text(`${c.markdown ?? `# ${c.name} (Pro)\n\n${c.description}\n`}${proNote(c)}\n${CHECK_HINT}\n`);
       const page = opts.proPage(c.slug);
-      return page.error ? text(page.error, true) : text(page.text);
+      return page.error ? text(page.error, true) : text(`${page.text}\n${CHECK_HINT}\n`);
     }
     case 'get_setup':
-      return text(docs.setup);
+      return text(`${docs.setup}\n\n${CHECK_HINT}\n`);
+    case 'check_usage': {
+      const r = checkUsage(docs, args, { pro: !!opts.proPage });
+      return r.error ? text(r.error, true) : text(r.text);
+    }
     default:
       return null;
   }
 }
 
+const CHECK_HINT = 'After writing code with Ochre components, call check_usage with the template or file (and the installed slugs) and fix what it reports.';
+
 const INSTRUCTIONS =
-  'Ochre is an Angular component library. Use search_components or list_components to find a component, then get_component for its API before writing code. get_setup explains installation, theming and the usage rules.';
+  'Ochre is an Angular component library. Use search_components or list_components to find a component, then get_component for its API before writing code. get_setup explains installation, theming and the usage rules. After writing code, call check_usage on it and fix what it reports.';
 
 /**
  * Handles one JSON-RPC message. Returns the response object, or null for notifications.
