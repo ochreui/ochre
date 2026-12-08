@@ -1,6 +1,6 @@
 {
   "name": "ochreui",
-  "version": "0.0.6",
+  "version": "0.0.7",
   "license": "MIT",
   "peerDependencies": {
     "@angular/common": "^22.1.0",
@@ -30,7 +30,7 @@
   "ng-add": {
     "save": "dependencies"
   },
-  "description": "Angular components for AI products and everyday UI. Signals, CSS-variable tokens, zero dependencies.",
+  "description": "Angular components for AI products: chat, agent runs, tool calls, inputs. Copied into your app, signals, zoneless, zero dependencies, MIT.",
   "homepage": "https://ochreui.dev",
   "repository": {
     "type": "git",
@@ -49,7 +49,19 @@
     "ai",
     "chat",
     "copy-paste",
-    "mcp"
+    "mcp",
+    "angular-library",
+    "angular-ui",
+    "ai-ui",
+    "chat-ui",
+    "ai-agents",
+    "llm",
+    "tool-calls",
+    "streaming",
+    "zoneless",
+    "standalone",
+    "ssr",
+    "cli"
   ],
   "bin": {
     "ochreui": "cli/ochreui.mjs",

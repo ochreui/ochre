@@ -1,0 +1,25 @@
+{
+  "name": "ochre",
+  "displayName": "Ochre",
+  "version": "0.0.7",
+  "description": "Ochre Angular components in Claude Code: the hosted Ochre MCP server, the Ochre skill, /ochre:add and /ochre:check.",
+  "author": {
+    "name": "Ochre",
+    "url": "https://ochreui.dev"
+  },
+  "homepage": "https://ochreui.dev/docs/ai",
+  "repository": "https://github.com/ochreui/ochre",
+  "license": "MIT",
+  "keywords": [
+    "angular",
+    "components",
+    "ui",
+    "design-system",
+    "mcp"
+  ],
+  "icon": "./.claude-plugin/icon.png",
+  "documentationUrl": "https://ochreui.dev/docs/ai",
+  "supportUrl": "https://github.com/ochreui/ochre/issues",
+  "privacyPolicyUrl": "https://ochreui.dev/privacy",
+  "termsOfServiceUrl": "https://ochreui.dev/terms"
+}

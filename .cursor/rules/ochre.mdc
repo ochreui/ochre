@@ -1,0 +1,23 @@
+---
+description: Ochre Angular components (ui-* selectors, files in src/app/ui/, --ui-* tokens). Apply when adding, wiring, theming or reviewing Ochre components.
+globs: src/**/*.ts,src/**/*.html,src/**/*.css,src/**/*.scss
+alwaysApply: false
+---
+
+# Ochre
+
+Ochre is a library of standalone Angular components that the ochreui CLI copies into the app as files it owns.
+Look a component up before using it: the Ochre MCP server (https://ochreui.dev/mcp; tools search_components and get_component),
+or its page as Markdown at https://ochreui.dev/components/<name>.md. Every page: https://ochreui.dev/llms.txt.
+
+## Rules
+
+- Add components with `npx ochreui@latest add <name>`. It copies one file to `src/app/ui/<name>.ts` (the path in `ochre.json`); import from there, e.g. `import { … } from './ui/<name>'`. `UiTheme` comes from `add theme`.
+- Add components to the standalone component's `imports`. Selectors start with `ui-`.
+- Inputs are signals: bind with `[input]="value"`, and use `[(x)]` for model inputs.
+- Components never change your data. Handle their outputs and update your own signals with new arrays and objects.
+- Style with `--ui-*` tokens and the component's own `--ui-<component>-*` variables. Never use `::ng-deep`. Prefer inputs and variables over editing the copied file, so `ochreui update` can keep it current.
+- No hard-coded colors next to Ochre: use `var(--ui-text)`, `var(--ui-bg-surface)`, `var(--ui-accent)` and the other tokens.
+- Dark mode: set `data-ui-theme` on `<html>` or inject `UiTheme`. Don't write per-theme component styles.
+- Give icon-only controls an `aria-label`. Pass translated strings through the `labels` input.
+- Before using a component, read its API with the Ochre MCP server (`get_component`) or its JSON file.

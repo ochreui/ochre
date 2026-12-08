@@ -23,7 +23,7 @@ const TOOLS = [
   {
     name: 'get_component',
     description:
-      'Full docs of one component: import line, selector, a complete usage example, inputs, outputs, data types, templates, CSS variables, keyboard and accessibility. Read this before using a component.',
+      'Full docs of one component: import line, selector, a complete usage example, inputs, outputs, data types, templates, CSS variables, keyboard and accessibility. Read this before using a component. Pro components return their public docs and how to get the code.',
     inputSchema: {
       type: 'object',
       properties: { slug: { type: 'string', description: 'Component slug from list_components, e.g. "progress-tracker".' } },
@@ -40,6 +40,9 @@ const TOOLS = [
   },
 ];
 
+const PRO_GET =
+  'Full docs of one component or Pro item: import line, selector, a complete usage example, inputs, outputs, data types, templates, CSS variables, keyboard and accessibility. Pro items include their complete source files. Read this before using a component.';
+
 const words = (s) => s.toLowerCase().match(/[a-z0-9]+/g) ?? [];
 
 function search(docs, query) {
@@ -47,7 +50,7 @@ function search(docs, query) {
   return docs.components
     .map((c) => {
       const name = words(`${c.name} ${c.slug}`);
-      const body = words(`${c.description} ${c.keywords}`);
+      const body = words(`${c.description} ${c.keywords ?? ''}`);
       let score = 0;
       for (const w of q) {
         if (name.some((n) => n.startsWith(w))) score += 5;
@@ -61,10 +64,26 @@ function search(docs, query) {
     .map((r) => r.c);
 }
 
-const line = (c) => `- ${c.slug}: ${c.name}${c.pro ? ' (Pro)' : ''}. ${c.description} Add with \`npx ochreui@latest add ${c.slug}\`, then import from '${c.entryPoint}'; selector <${c.selector}>.`;
+const SITE = 'https://ochreui.dev';
+
+const line = (c) =>
+  `- ${c.slug}: ${c.name}${c.pro ? ' (Pro)' : ''}. ${c.description} Add with \`npx ochreui@latest add ${c.slug}\`${c.pro ? ' (needs a Pro licence and OCHRE_KEY)' : ''}` +
+  (c.entryPoint ? `, then import from '${c.entryPoint}'; selector <${c.selector}>.` : '.');
+
+/** What a Pro page says on the free server: where the code is and how to get it. */
+const proNote = (c) => `
+
+## Get ${c.name}
+
+${c.name} is an Ochre Pro component: this server gives its public docs and API, not its code.
+- Buy a licence: ${SITE}/pricing
+- Create an access key: ${SITE}/account/keys
+- Add the file: \`OCHRE_KEY=<your key> npx ochreui@latest add ${c.slug}\`
+- Or connect the Pro MCP server, which returns the full source: ${SITE}/mcp/pro with the header \`Authorization: Bearer <your key>\` (\`npx ochreui@latest mcp --pro\` sets it up).
+`;
 const text = (t, isError = false) => ({ content: [{ type: 'text', text: t }], ...(isError ? { isError: true } : {}) });
 
-function callTool(docs, name, args = {}) {
+function callTool(docs, name, args = {}, opts = {}) {
   switch (name) {
     case 'list_components':
       return text(`Ochre ${docs.version}: ${docs.components.length} component(s).\n\n${docs.components.map(line).join('\n')}\n\nCall get_component with a slug for full docs.`);
@@ -80,7 +99,10 @@ function callTool(docs, name, args = {}) {
     case 'get_component': {
       const c = docs.components.find((x) => x.slug === args.slug);
       if (!c) return text(`Unknown slug "${args.slug}". Known: ${docs.components.map((x) => x.slug).join(', ')}.`, true);
-      return text(c.markdown);
+      if (!c.pro) return text(c.markdown);
+      if (!opts.proPage) return text(`${c.markdown ?? `# ${c.name} (Pro)\n\n${c.description}\n`}${proNote(c)}`);
+      const page = opts.proPage(c.slug);
+      return page.error ? text(page.error, true) : text(page.text);
     }
     case 'get_setup':
       return text(docs.setup);
@@ -89,11 +111,16 @@ function callTool(docs, name, args = {}) {
   }
 }
 
+const INSTRUCTIONS =
+  'Ochre is an Angular component library. Use search_components or list_components to find a component, then get_component for its API before writing code. get_setup explains installation, theming and the usage rules.';
+
 /**
  * Handles one JSON-RPC message. Returns the response object, or null for notifications.
+ * With `opts.proPage` (the licensed server), get_component returns a Pro item's page with its files.
  * @param {{version:string, setup:string, components:any[]}} docs
+ * @param {{name?: string, title?: string, instructions?: string, proPage?: (slug: string) => {text?: string, error?: string}}} [opts]
  */
-export function handleMessage(docs, msg) {
+export function handleMessage(docs, msg, opts = {}) {
   const reply = (result) => ({ jsonrpc: '2.0', id: msg.id, result });
   const fail = (code, message) => ({ jsonrpc: '2.0', id: msg?.id ?? null, error: { code, message } });
 
@@ -107,17 +134,16 @@ export function handleMessage(docs, msg) {
       return reply({
         protocolVersion: PROTOCOL_VERSIONS.includes(asked) ? asked : PROTOCOL_VERSIONS[0],
         capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: 'ochre', title: 'Ochre', version: docs.version },
-        instructions:
-          'Ochre is an Angular component library. Use search_components or list_components to find a component, then get_component for its API before writing code. get_setup explains installation, theming and the usage rules.',
+        serverInfo: { name: opts.name ?? 'ochre', title: opts.title ?? 'Ochre', version: docs.version },
+        instructions: opts.instructions ?? INSTRUCTIONS,
       });
     }
     case 'ping':
       return reply({});
     case 'tools/list':
-      return reply({ tools: TOOLS });
+      return reply({ tools: opts.proPage ? TOOLS.map((t) => (t.name === 'get_component' ? { ...t, description: PRO_GET } : t)) : TOOLS });
     case 'tools/call': {
-      const result = callTool(docs, msg.params?.name, msg.params?.arguments);
+      const result = callTool(docs, msg.params?.name, msg.params?.arguments, opts);
       return result ? reply(result) : fail(-32602, `Unknown tool: ${msg.params?.name}`);
     }
     default:

@@ -56,6 +56,10 @@ Read only what the task needs.
 - Dark mode is `data-ui-theme` on `<html>` (or `UiTheme` from `npx ochreui@latest add theme`). Never write separate dark styles for a component.
 - Never use `::ng-deep` or override a component's internal classes.
 
+## Pro components
+
+Some components are Ochre Pro: they are listed under "Pro components" in [references/catalog.md](references/catalog.md), and their docs are public, but their files need a licence. Never write one from memory. To use one: a Pro licence (https://ochreui.dev/pricing), an access key from https://ochreui.dev/account/keys in `OCHRE_KEY`, then `npx ochreui@latest add <name>`. With a licence, `npx ochreui@latest add skill --pro` adds the Ochre Pro skill, and `npx ochreui@latest mcp --pro` connects the Pro MCP server with full source.
+
 ## Commands
 
 The user may type these. Each one is read-only until the user agrees to a change.

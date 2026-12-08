@@ -112,3 +112,16 @@ Every component you can add today, by category. Read `<name>.md` in this folder 
 
 - **code-block**: Code to read and copy: a header with the file name or language and a copy button, optional line numbers, highlighted lines, long lines that scroll inside, and a small built-in colorizer for TypeScript, JSON, shell and Python.
 - **kbd**: A chip for keyboard shortcuts: one key or a whole combo in one chip. mod becomes ⌘ on a Mac and Ctrl elsewhere, and screen readers hear the keys spelled out.
+
+## Pro components
+
+These need a Pro licence (/pricing). With one, create an access key on your account page, set `OCHRE_KEY`, and add them like any other: `npx ochreui@latest add <name>`. Their docs and API are public at `/components/<name>.md`; the Pro MCP server and `npx ochreui@latest add skill --pro` give the code and the Pro skill.
+
+- **agent-checkpoints** (Pro): An agent run as a line of checkpoints. Rewind to any of them and a new attempt branches out, while the old path stays visible.
+- **agent-crew** (Pro): A live org chart of an agent run: the lead, its sub-agents and their helpers as cards with status, activity, context and tools, where every handoff runs a light along the connectors and a click opens usage and steering.
+- **agent-cursors** (Pro): A shared document where AI agents work like teammates: live pointers with name flags, suggestions typed letter by letter, comment pins in the margin and faces you can follow.
+- **approval-card** (Pro): An agent asks before it acts: the action, a risk badge, a preview, Approve and Deny with ⌘↵ and Esc, an optional countdown, and a smooth fold into a one-line record.
+- **chat-composer** (Pro): The main input of an assistant that acts on tools: your own textarea, a plus menu, an approval mode, a model picker, voice input and send, over a tray with a folder picker and app connections.
+- **cited-answer** (Pro): A finished AI answer wired to its sources: point at a numbered marker to light its sentence and source, click to unfold the quoted passage with the matching words marked.
+- **command-menu** (Pro): Search and run anything from one field: tool actions with logos and ⌘1–⌘5, everyday commands with icons, an "Ask assistant" row for anything else, and a gliding highlight. Inline, or in a dialog for ⌘K.
+- **response-stream** (Pro): One agent answer through its whole life: words blur in behind a breathing caret, stop and continue from the exact word, retry after a failure, copy and regenerate when done, with steer and queued messages above it.

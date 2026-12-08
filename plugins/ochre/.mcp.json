@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "ochre": {
+      "type": "http",
+      "url": "https://ochreui.dev/mcp"
+    }
+  }
+}

@@ -1,8 +1,9 @@
 #!/usr/bin/env node
+import { spawnSync } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
+import { delimiter, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const REGISTRY = process.env.OCHREUI_REGISTRY ?? join(dirname(fileURLToPath(import.meta.url)), '..', 'registry');
@@ -28,6 +29,9 @@ ${bold('Usage')}
   npx ochreui@latest init                 Add the design tokens and create ochre.json
   npx ochreui@latest list                 Show every component you can add
   npx ochreui@latest add skill            Add the Ochre skill for Claude Code and other agents
+  npx ochreui@latest add skill --pro      Add the Ochre Pro skill (needs a Pro licence)
+  npx ochreui@latest mcp [--pro]          Connect the Ochre MCP server to Cursor, VS Code, Claude Code and Windsurf
+  npx ochreui@latest plugin [--pro]       Install the Ochre plugin for Claude Code
   npx ochreui@latest diff <component>     Show what changed upstream since your copy
   npx ochreui@latest update [component...] Update copies you haven't edited
   npx ochreui@latest telemetry [on|off]   Show or change anonymous usage data
@@ -38,6 +42,8 @@ ${bold('Options')}
   --overwrite         add: replace an existing file that differs
   --force             update: replace files you have edited
   --dry-run           Show what would change, write nothing
+  --yes               mcp, plugin: make the changes (without it they only show what they would do)
+  --pro               mcp, plugin, add skill: the licensed Pro version, with your access key
   --cwd <dir>         Run in another directory
 
 ${bold('Pro components')}
@@ -51,7 +57,7 @@ ${bold('Telemetry')}
 Docs: https://ochreui.dev/docs/installation`;
 
 function parseArgs(argv) {
-  const flags = { project: undefined, path: undefined, overwrite: false, force: false, dryRun: false, cwd: process.cwd() };
+  const flags = { project: undefined, path: undefined, overwrite: false, force: false, dryRun: false, yes: false, pro: false, cwd: process.cwd() };
   const rest = [];
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -66,6 +72,8 @@ function parseArgs(argv) {
     else if (a === '--overwrite') flags.overwrite = true;
     else if (a === '--force') flags.force = true;
     else if (a === '--dry-run') flags.dryRun = true;
+    else if (a === '--yes' || a === '-y') flags.yes = true;
+    else if (a === '--pro') flags.pro = true;
     else if (a === '-h' || a === '--help') rest.unshift('help');
     else if (a.startsWith('--')) throw new CliError(`Unknown option ${a}. Run ochreui --help.`);
     else rest.push(a);
@@ -127,7 +135,7 @@ function accessKey() {
   return existsSync(KEY_FILE) ? readFileSync(KEY_FILE, 'utf8').trim() || null : null;
 }
 
-const SAFE_FILE = /^[a-z0-9][a-z0-9/_.-]*$/;
+const SAFE_FILE = /^[a-z0-9][A-Za-z0-9/_.-]*$/;
 
 /** Downloads a Pro item with its file contents. Null when the server has no such item. */
 async function fetchPro(name, plan = 'pro') {
@@ -159,7 +167,7 @@ async function fetchPro(name, plan = 'pro') {
 /** Puts the Pro items among `names` into the registry, downloaded with the key. Unknown names are tried too when a key is set. */
 async function withPro(registry, names) {
   for (const name of names) {
-    const local = registry.byName.get(name);
+    const local = registry.byName.get(name) ?? (name === PRO_SKILL ? { name, pro: true, plan: 'pro' } : undefined);
     if (local && !local.pro) continue;
     if (!local && !accessKey()) continue;
     const item = await fetchPro(name, local?.plan);
@@ -291,10 +299,12 @@ function init(ctx, registry, flags, log = true) {
   return config;
 }
 
-const SKILL_DIR = '.claude/skills/ochre';
+const PRO_SKILL = 'skill-pro';
+const SKILL_DIRS = { skill: '.claude/skills/ochre', [PRO_SKILL]: '.claude/skills/ochre-pro' };
+const skillDir = (item) => SKILL_DIRS[item.name] ?? SKILL_DIRS.skill;
 
 function itemTarget(config, item, file) {
-  if (item.type === 'skill') return posix(join(SKILL_DIR, file.name.replace(/^skill\//, '')));
+  if (item.type === 'skill') return posix(join(skillDir(item), file.name.replace(/^skill(-pro)?\//, '')));
   return posix(join(item.type === 'styles' ? config.paths.styles : config.paths.components, file.name));
 }
 
@@ -352,6 +362,10 @@ function resolveWithDeps(registry, names) {
 
 async function add(names, flags) {
   if (!names.length) throw new CliError('Name at least one component, e.g. ochreui add progress-tracker. Run ochreui list to see them all.');
+  if (flags.pro) {
+    if (!names.includes('skill')) throw new CliError('--pro goes with add skill: npx ochreui@latest add skill --pro. Pro components need no flag, only OCHRE_KEY.');
+    names = names.map((n) => (n === 'skill' ? PRO_SKILL : n));
+  }
   const registry = loadRegistry();
   await withPro(registry, names);
   const items = resolveWithDeps(registry, names);
@@ -366,9 +380,14 @@ async function add(names, flags) {
     say(`${yellow('!')} ${users.join(', ')} ${users.length > 1 ? 'import' : 'imports'} ${name}, which this app doesn't list. Install it: ${bold(`npm install ${name}`)}`, flags);
   }
 
-  if (items.some((i) => i.type === 'skill')) {
-    console.log(`\n${bold('Agent skill')}: Claude Code picks up ${SKILL_DIR} on its own. Commit the folder to share it with your team.`);
-    console.log(dim(`  Other agents: paste ${SKILL_DIR}/INSTRUCTIONS.md into AGENTS.md or CLAUDE.md.`));
+  for (const skill of items.filter((i) => i.type === 'skill')) {
+    const dir = skillDir(skill);
+    if (skill.name === PRO_SKILL) {
+      console.log(`\n${bold('Ochre Pro skill')}: Claude Code picks up ${dir} on its own. It is licensed to your team: keep it in private repositories only.`);
+      continue;
+    }
+    console.log(`\n${bold('Agent skill')}: Claude Code picks up ${dir} on its own. Commit the folder to share it with your team.`);
+    console.log(dim(`  Other agents: paste ${dir}/INSTRUCTIONS.md into AGENTS.md or CLAUDE.md.`));
   }
 
   const components = items.filter((i) => i.exports?.length && (i.type === 'component' || names.includes(i.name)));
@@ -478,6 +497,227 @@ async function update(names, flags) {
 }
 
 
+// ---- One-click AI install: `ochreui mcp` and `ochreui plugin`
+
+/** An executable on PATH, or null. */
+function which(cmd) {
+  const exts = process.platform === 'win32' ? (process.env.PATHEXT ?? '.EXE;.CMD;.BAT').split(';') : [''];
+  for (const dir of (process.env.PATH ?? '').split(delimiter)) {
+    if (!dir) continue;
+    for (const ext of exts) {
+      const file = join(dir, cmd + ext);
+      try {
+        if (statSync(file).isFile()) return file;
+      } catch {}
+    }
+  }
+  return null;
+}
+
+/** Runs a command without a shell (no quoting, nothing in shell history); returns its status and output. */
+function exec(bin, args) {
+  const r = spawnSync(bin, args, { encoding: 'utf8', shell: process.platform === 'win32' && /\.(cmd|bat)$/i.test(bin) });
+  return { ok: r.status === 0, out: `${r.stdout ?? ''}${r.stderr ?? ''}`.trim() };
+}
+
+const tilde = (file) => {
+  const home = homedir();
+  return file.startsWith(home + sep) ? `~${file.slice(home.length)}` : file;
+};
+const mask = (key) => `${key.slice(0, 9)}…`;
+const sameJson = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+/** The project root for project-level files: the Angular workspace above --cwd, else --cwd itself. */
+function projectRoot(cwd) {
+  try {
+    return findWorkspace(cwd);
+  } catch {
+    return cwd;
+  }
+}
+
+/** Refuses a key the Pro server won't take, before anything is written; a network error only warns. */
+async function checkProKey(url, key) {
+  let res;
+  try {
+    res = await fetch(url, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'ochreui', version: '1' } } }),
+      signal: AbortSignal.timeout(10_000),
+    });
+  } catch (e) {
+    console.log(`${yellow('!')} Could not reach ${url} to check your key (${e.cause?.message ?? e.message}). Continuing.`);
+    return;
+  }
+  if (res.status === 401) throw new CliError(`Your access key was refused by ${url}. Check it at https://ochreui.dev/account/keys.`);
+  if (res.status === 403) throw new CliError('The account behind your key has no active Pro licence. See https://ochreui.dev/pricing, or run without --pro for the free server.');
+}
+
+/**
+ * Editor config files that get an Ochre entry. User-level files hold the key itself (they live outside any
+ * repository); project files, which get committed, reference OCHRE_KEY instead.
+ */
+function mcpTargets(root, url, name, key) {
+  const home = homedir();
+  const auth = (scope) => (key ? (scope === 'user' ? `Bearer ${key}` : 'Bearer ${env:OCHRE_KEY}') : null);
+  const withAuth = (entry, scope) => (key ? { ...entry, headers: { Authorization: auth(scope) } } : entry);
+  return [
+    { tool: 'Cursor', scope: 'user', dir: join(home, '.cursor'), file: join(home, '.cursor', 'mcp.json'), list: 'mcpServers', entry: withAuth({ url }, 'user') },
+    { tool: 'Cursor', scope: 'project', dir: join(root, '.cursor'), file: join(root, '.cursor', 'mcp.json'), list: 'mcpServers', entry: withAuth({ url }, 'project') },
+    { tool: 'VS Code', scope: 'project', dir: join(root, '.vscode'), file: join(root, '.vscode', 'mcp.json'), list: 'servers', entry: withAuth({ type: 'http', url }, 'project') },
+    { tool: 'Windsurf', scope: 'user', dir: join(home, '.codeium', 'windsurf'), file: join(home, '.codeium', 'windsurf', 'mcp_config.json'), list: 'mcpServers', entry: withAuth({ serverUrl: url }, 'user') },
+  ].map((t) => ({ ...t, name, found: existsSync(t.dir) }));
+}
+
+/** What adding the entry to `t.file` would do: add, update, nothing, or by hand (comments or broken JSON). */
+function planJson(t) {
+  if (!existsSync(t.file)) return { action: 'add', data: { [t.list]: { [t.name]: t.entry } } };
+  const raw = readFileSync(t.file, 'utf8');
+  let data;
+  try {
+    data = raw.trim() ? JSON.parse(raw) : {};
+  } catch {
+    let readable = true;
+    try {
+      JSON.parse(stripJsonComments(raw));
+    } catch {
+      readable = false;
+    }
+    return { action: 'manual', why: readable ? 'it has comments, so it was left as is' : 'it is not valid JSON' };
+  }
+  if (typeof data !== 'object' || !data || Array.isArray(data)) return { action: 'manual', why: 'it is not a JSON object' };
+  const servers = data[t.list] && typeof data[t.list] === 'object' ? data[t.list] : {};
+  if (sameJson(servers[t.name], t.entry)) return { action: 'same' };
+  const action = servers[t.name] ? 'update' : 'add';
+  return { action, data: { ...data, [t.list]: { ...servers, [t.name]: t.entry } } };
+}
+
+const shown = (entry, key) => (key ? JSON.stringify(entry).replace(key, mask(key)) : JSON.stringify(entry));
+
+async function mcp(flags) {
+  const pro = flags.pro;
+  const url = `${API}/mcp${pro ? '/pro' : ''}`;
+  const name = pro ? 'ochre-pro' : 'ochre';
+  const key = pro ? accessKey() : null;
+  if (pro && !key) throw new CliError(`--pro needs your access key: set OCHRE_KEY (or save it in ${KEY_FILE}). Create one at https://ochreui.dev/account/keys.`);
+  if (pro) await checkProKey(url, key);
+  const apply = flags.yes && !flags.dryRun;
+  const root = projectRoot(flags.cwd);
+  console.log(bold(`${pro ? 'Ochre Pro' : 'Ochre'} MCP server: ${url}\n`));
+
+  let changes = 0;
+  const notes = new Set();
+  for (const t of mcpTargets(root, url, name, key)) {
+    const where = `${t.tool} (${t.scope === 'user' ? 'user' : 'this project'})`;
+    const file = t.scope === 'user' ? tilde(t.file) : posix(relative(root, t.file)) || t.file;
+    if (!t.found) {
+      console.log(`${dim('·')} ${where}: not found ${dim(`(no ${tilde(t.dir)})`)}`);
+      continue;
+    }
+    const plan = planJson(t);
+    if (plan.action === 'same') {
+      console.log(`${green('✓')} ${where}: ${file} already has "${name}"`);
+      continue;
+    }
+    if (plan.action === 'manual') {
+      console.log(`${yellow('!')} ${where}: ${file} ${plan.why}. Add this under "${t.list}":\n    "${name}": ${shown(t.entry, key)}`);
+      continue;
+    }
+    changes++;
+    if (apply) {
+      mkdirSync(dirname(t.file), { recursive: true });
+      writeFileSync(t.file, JSON.stringify(plan.data, null, 2) + '\n');
+    }
+    console.log(`${green('+')} ${where}: ${apply ? (plan.action === 'add' ? 'added' : 'updated') : `would ${plan.action}`} "${name}" in ${file}`);
+    if (key && t.scope === 'user') notes.add(`${tilde(t.file)} holds your key: it is your own settings file, outside any repository.`);
+    if (key && t.scope === 'project') notes.add(`${file} reads the key from OCHRE_KEY, never the key itself: start ${t.tool} from a shell where OCHRE_KEY is set.`);
+  }
+
+  // Claude Code: its own command, with the key read from OCHRE_KEY when it connects.
+  const args = ['mcp', 'add', '--transport', 'http', name, url, ...(key ? ['--header', 'Authorization: Bearer ${OCHRE_KEY}'] : [])];
+  const printed = `claude ${args.map((a) => (/[\s$]/.test(a) ? `'${a}'` : a)).join(' ')}`;
+  const claude = which('claude');
+  if (!claude) {
+    console.log(`${dim('·')} Claude Code: not found. When it is installed, run:\n    ${printed}`);
+  } else if (exec(claude, ['mcp', 'get', name]).ok) {
+    console.log(`${green('✓')} Claude Code: "${name}" is already set up ${dim(`(claude mcp remove ${name} to start over)`)}`);
+  } else if (!apply) {
+    changes++;
+    console.log(`${green('+')} Claude Code: would run ${printed}`);
+  } else {
+    changes++;
+    const r = exec(claude, args);
+    if (r.ok) console.log(`${green('✓')} Claude Code: added "${name}"`);
+    else console.log(`${yellow('!')} Claude Code: the command failed${r.out ? `: ${r.out.split('\n')[0]}` : ''}. Run it yourself:\n    ${printed}`);
+    if (key) notes.add('Claude Code reads the key from OCHRE_KEY when it starts: export it in your shell profile.');
+  }
+
+  // Cursor reads project rules from .cursor/rules: add Ochre's when the project uses Cursor.
+  const rules = join(root, '.cursor', 'rules', 'ochre.mdc');
+  if (existsSync(join(root, '.cursor')) && !existsSync(rules)) {
+    changes++;
+    if (!apply) console.log(`${green('+')} Cursor rules: would add .cursor/rules/ochre.mdc`);
+    else {
+      const text = await fetch(`${API}/rules/ochre.mdc`, { signal: AbortSignal.timeout(10_000) })
+        .then((r) => (r.ok ? r.text() : null))
+        .catch(() => null);
+      if (text?.startsWith('---')) {
+        mkdirSync(dirname(rules), { recursive: true });
+        writeFileSync(rules, text);
+        console.log(`${green('✓')} Cursor rules: added .cursor/rules/ochre.mdc`);
+      } else console.log(`${yellow('!')} Cursor rules: could not download ${API}/rules/ochre.mdc. Save it into .cursor/rules/ yourself.`);
+    }
+  }
+
+  for (const n of notes) console.log(dim(`  ${n}`));
+  if (!changes) console.log(`\n${green('✓')} Nothing to change.`);
+  else if (!apply) console.log(`\nNothing was changed. Run again with ${bold('--yes')} to apply.`);
+  else console.log(`\nRestart your editors (or reload their MCP servers) to connect.${pro ? '' : ` Pro licence? ${bold('npx ochreui@latest mcp --pro')}`}`);
+}
+
+/** Claude Code plugin: the public `ochre` from GitHub, or the licensed `ochre-pro` written to a local marketplace. */
+async function plugin(flags) {
+  const apply = flags.yes && !flags.dryRun;
+  const claude = which('claude');
+  let source = 'ochreui/ochre';
+  let id = 'ochre@ochre';
+  if (flags.pro) {
+    const item = await fetchPro('plugin-pro');
+    if (!item) throw new CliError('The Ochre Pro plugin is not available for download yet.');
+    const dir = join(CONFIG_DIR, 'claude-plugins', 'ochre-pro');
+    for (const f of item.files) {
+      const target = resolve(dir, f.name.replace(/^plugin-pro\//, ''));
+      if (!target.startsWith(dir + sep)) throw new CliError('Downloading the plugin failed: the server sent an unexpected file.');
+      if (apply) {
+        mkdirSync(dirname(target), { recursive: true });
+        writeFileSync(target, f.content);
+      }
+    }
+    console.log(`${green(apply ? '✓' : '+')} ${apply ? 'Wrote' : 'Would write'} the Ochre Pro plugin (${item.files.length} files) to ${tilde(dir)}`);
+    console.log(dim('  It reads your key from OCHRE_KEY when Claude Code connects; the key is in none of its files.'));
+    source = dir;
+    id = 'ochre-pro@ochre-pro';
+  }
+  const steps = [
+    ['plugin', 'marketplace', 'add', source],
+    ['plugin', 'install', id],
+  ];
+  const inSession = `/plugin marketplace add ${source}\n    /plugin install ${id}`;
+  if (!claude) {
+    console.log(`${dim('·')} Claude Code: not found. In a Claude Code session, run:\n    ${inSession}`);
+  } else if (!apply) {
+    for (const s of steps) console.log(`${green('+')} Claude Code: would run claude ${s.join(' ')}`);
+  } else {
+    for (const s of steps) {
+      const r = exec(claude, s);
+      console.log(r.ok ? `${green('✓')} claude ${s.join(' ')}` : `${yellow('!')} claude ${s.join(' ')}: ${r.out.split('\n')[0] || 'failed'}`);
+    }
+    console.log(dim('  In a running session, /reload-plugins picks it up.'));
+  }
+  if (!apply) console.log(`\nNothing was changed. Run again with ${bold('--yes')} to apply.`);
+}
+
 /** Why telemetry is off, or null when it is on. */
 function telemetryOff() {
   const env = (k) => String(process.env[k] ?? '').trim().toLowerCase();
@@ -582,6 +822,14 @@ try {
     case 'update':
       await update(names, flags);
       await track('update', names, flags);
+      break;
+    case 'mcp':
+      await mcp(flags);
+      await track('mcp', [], { ...flags, dryRun: !flags.yes || flags.dryRun });
+      break;
+    case 'plugin':
+      await plugin(flags);
+      await track('plugin', [], { ...flags, dryRun: !flags.yes || flags.dryRun });
       break;
     case 'telemetry':
       telemetry(names);

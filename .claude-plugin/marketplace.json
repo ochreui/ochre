@@ -1,0 +1,21 @@
+{
+  "name": "ochre",
+  "description": "Ochre: Angular components for AI products and everyday UI.",
+  "owner": {
+    "name": "Ochre",
+    "url": "https://ochreui.dev"
+  },
+  "plugins": [
+    {
+      "name": "ochre",
+      "source": "./plugins/ochre",
+      "description": "Ochre Angular components in Claude Code: the hosted Ochre MCP server, the Ochre skill, /ochre:add and /ochre:check.",
+      "category": "development",
+      "tags": [
+        "angular",
+        "ui",
+        "mcp"
+      ]
+    }
+  ]
+}
