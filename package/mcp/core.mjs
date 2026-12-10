@@ -1,5 +1,6 @@
 // Ochre MCP protocol core: JSON-RPC 2.0 message handling, no dependencies.
 import { checkUsage } from './check.mjs';
+import { getExample, getRecipe } from './examples.mjs';
 
 const PROTOCOL_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
 
@@ -37,6 +38,34 @@ const TOOLS = [
     annotations: { readOnlyHint: true, openWorldHint: false },
   },
   {
+    name: 'get_example',
+    title: 'Get example',
+    description:
+      'A complete Angular file for one use case of a component, e.g. "confirm" for dialog, ready to adapt, with its install command. Without use_case: the list of the component\'s examples and the main one. Pro components return how to get their code.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        slug: { type: 'string', description: 'Component slug from list_components, e.g. "dialog".' },
+        use_case: { type: 'string', description: 'Example id from the list this tool returns. Omit to see the list.' },
+      },
+      required: ['slug'],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  },
+  {
+    name: 'get_recipe',
+    title: 'Get recipe',
+    description:
+      'A whole working screen in one Angular file, built from several Ochre components: an AI chat page, an agent run monitor, an approval inbox, a settings page, a filtered list, a notifications page. Look here before writing a screen. Without slug: the list of recipes.',
+    inputSchema: {
+      type: 'object',
+      properties: { slug: { type: 'string', description: 'Recipe slug from the list, e.g. "ai-chat". Omit to see the list.' } },
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  },
+  {
     name: 'get_setup',
     title: 'Get setup',
     description: 'How to install Ochre in an Angular app, theme it, switch dark mode, and the rules for using it correctly.',
@@ -63,6 +92,11 @@ const TOOLS = [
 
 const PRO_GET =
   'Full docs of one component or Pro item: import line, selector, a complete usage example, inputs, outputs, data types, templates, CSS variables, keyboard and accessibility. Pro items include their complete source files. Read this before using a component.';
+
+const PRO_DESCRIPTIONS = {
+  get_component: PRO_GET,
+  get_example: TOOLS.find((t) => t.name === 'get_example').description.replace(/Pro components return .*$/, 'Pro components return their main example.'),
+};
 
 const words = (s) => s.toLowerCase().match(/[a-z0-9]+/g) ?? [];
 
@@ -102,7 +136,17 @@ ${c.name} is an Ochre Pro component: this server gives its public docs and API, 
 - Add the file: \`OCHRE_KEY=<your key> npx ochreui@latest add ${c.slug}\`
 - Or connect the Pro MCP server, which returns the full source: ${SITE}/mcp/pro with the header \`Authorization: Bearer <your key>\` (\`npx ochreui@latest mcp --pro\` sets it up).
 `;
+/** A Pro component's example on the free server: where its public docs are, and how to get the code. */
+const proPointer = (c) => `# ${c.name} (Pro)
+
+${c.description}
+
+Its public docs and API: call get_component with "${c.slug}", or read ${SITE}/components/${c.slug}.md.${proNote(c)}`;
+
 const text = (t, isError = false) => ({ content: [{ type: 'text', text: t }], ...(isError ? { isError: true } : {}) });
+
+const answer = (r) => (r.error ? text(r.error, true) : text(r.text));
+const unknownSlug = (docs, slug) => text(`Unknown slug "${slug}". Known: ${docs.components.map((x) => x.slug).join(', ')}.`, true);
 
 function callTool(docs, name, args = {}, opts = {}) {
   switch (name) {
@@ -119,17 +163,26 @@ function callTool(docs, name, args = {}, opts = {}) {
     }
     case 'get_component': {
       const c = docs.components.find((x) => x.slug === args.slug);
-      if (!c) return text(`Unknown slug "${args.slug}". Known: ${docs.components.map((x) => x.slug).join(', ')}.`, true);
+      if (!c) return unknownSlug(docs, args.slug);
       if (!c.pro) return text(`${c.markdown}\n${CHECK_HINT}\n`);
       if (!opts.proPage) return text(`${c.markdown ?? `# ${c.name} (Pro)\n\n${c.description}\n`}${proNote(c)}\n${CHECK_HINT}\n`);
       const page = opts.proPage(c.slug);
       return page.error ? text(page.error, true) : text(`${page.text}\n${CHECK_HINT}\n`);
     }
+    case 'get_example': {
+      const c = docs.components.find((x) => x.slug === args.slug);
+      if (!c) return unknownSlug(docs, args.slug);
+      if (!c.pro) return answer(getExample(docs, c, args.use_case));
+      if (!opts.proPage) return text(proPointer(c));
+      const page = opts.proPage(c.slug);
+      return page.error ? text(page.error, true) : answer(getExample(docs, c, args.use_case, page.text));
+    }
+    case 'get_recipe':
+      return answer(getRecipe(docs, args.slug));
     case 'get_setup':
       return text(`${docs.setup}\n\n${CHECK_HINT}\n`);
     case 'check_usage': {
-      const r = checkUsage(docs, args, { pro: !!opts.proPage });
-      return r.error ? text(r.error, true) : text(r.text);
+      return answer(checkUsage(docs, args, { pro: !!opts.proPage }));
     }
     default:
       return null;
@@ -139,12 +192,12 @@ function callTool(docs, name, args = {}, opts = {}) {
 const CHECK_HINT = 'After writing code with Ochre components, call check_usage with the template or file (and the installed slugs) and fix what it reports.';
 
 const INSTRUCTIONS =
-  'Ochre is an Angular component library. Use search_components or list_components to find a component, then get_component for its API before writing code. get_setup explains installation, theming and the usage rules. After writing code, call check_usage on it and fix what it reports.';
+  'Ochre is an Angular component library. Before writing a whole screen, call get_recipe to look for one to start from. Use search_components or list_components to find a component, then get_component for its API before writing code, and get_example for a complete file of one use case. get_setup explains installation, theming and the usage rules. After writing code, call check_usage on it and fix what it reports.';
 
 /**
  * Handles one JSON-RPC message. Returns the response object, or null for notifications.
- * With `opts.proPage` (the licensed server), get_component returns a Pro item's page with its files.
- * @param {{version:string, setup:string, components:any[]}} docs
+ * With `opts.proPage` (the licensed server), get_component returns a Pro item's page with its files, and get_example its usage.
+ * @param {{version:string, setup:string, components:any[], recipes?:any[]}} docs
  * @param {{name?: string, title?: string, instructions?: string, proPage?: (slug: string) => {text?: string, error?: string}}} [opts]
  */
 export function handleMessage(docs, msg, opts = {}) {
@@ -168,7 +221,7 @@ export function handleMessage(docs, msg, opts = {}) {
     case 'ping':
       return reply({});
     case 'tools/list':
-      return reply({ tools: opts.proPage ? TOOLS.map((t) => (t.name === 'get_component' ? { ...t, description: PRO_GET } : t)) : TOOLS });
+      return reply({ tools: opts.proPage ? TOOLS.map((t) => ({ ...t, description: PRO_DESCRIPTIONS[t.name] ?? t.description })) : TOOLS });
     case 'tools/call': {
       const result = callTool(docs, msg.params?.name, msg.params?.arguments, opts);
       return result ? reply(result) : fail(-32602, `Unknown tool: ${msg.params?.name}`);

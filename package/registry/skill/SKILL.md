@@ -46,6 +46,7 @@ Read only what the task needs.
 - Components never change your data. They emit an output; you update your own signal with a new array or object.
 - Visible and spoken text goes through the `labels` input when a component has one. Translate there, not by editing the file.
 - Templates for custom content are directives on `<ng-template>` (for example `uiSomethingIcon let-item`); their context is typed.
+- With the Ochre MCP server connected, call `get_recipe` before writing a whole screen (it lists ready ones) and `get_example` for a complete file of one use case.
 - With the Ochre MCP server connected, call `check_usage` on every template or component file you write (pass the slugs from `ochre.json` as `installed`) and fix what it reports.
 - Keep the copied files as they are where you can. Change behaviour through inputs and `--ui-<component>-*` variables, so `ochreui update` keeps working. When an edit is really needed, edit the file: it is yours.
 
