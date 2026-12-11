@@ -153,7 +153,7 @@ async function fetchPro(name, plan = 'pro') {
   const body = await res.json().catch(() => null);
   if (res.status === 401) throw new CliError(`Your access key was refused: ${body?.error?.message ?? 'check it on https://ochreui.dev/account.'}`);
   if (res.status === 403 && body?.error?.code === 'complete_required') throw new CliError(body.error.message);
-  if (res.status === 403) throw new CliError(`${name} is a Pro component, and the account behind your key has no active Pro licence. See https://ochreui.dev/pricing.`);
+  if (res.status === 403) throw new CliError(`${name} is ${plan === 'complete' ? 'part of Ochre Complete' : 'a Pro component'}, and the account behind your key has no active ${plan === 'complete' ? 'licence' : 'Pro licence'}. See https://ochreui.dev/pricing.`);
   if (res.status === 404) return null;
   if (!res.ok || !Array.isArray(body?.item?.files)) throw new CliError(`Downloading ${name} failed (HTTP ${res.status}). Try again later.`);
   for (const f of body.item.files) {

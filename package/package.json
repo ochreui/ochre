@@ -1,6 +1,6 @@
 {
   "name": "ochreui",
-  "version": "0.0.9",
+  "version": "0.0.10",
   "license": "MIT",
   "peerDependencies": {
     "@angular/common": "^22.1.0",

@@ -19,6 +19,7 @@
   <img src="https://img.shields.io/badge/Angular-22%2B-4f46e5" alt="Angular 22 or later">
   <img src="https://img.shields.io/badge/dependencies-0-4f46e5" alt="Zero dependencies">
   <a href="https://socket.dev/npm/package/ochreui"><img src="https://badge.socket.dev/npm/package/ochreui" alt="Socket badge"></a>
+  <a href="https://glama.ai/mcp/connectors/io.github.ochreui/ochre"><img src="https://glama.ai/mcp/connectors/io.github.ochreui/ochre/badges/score.svg" alt="Ochre MCP server, rated on Glama"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-4f46e5" alt="MIT license"></a>
 </p>
 

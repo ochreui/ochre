@@ -1,5 +1,5 @@
 {
-  "version": "0.0.9",
+  "version": "0.0.10",
   "items": [
     {
       "name": "tokens",
@@ -2139,12 +2139,30 @@
       "files": []
     },
     {
+      "name": "approval-gates",
+      "type": "component",
+      "title": "Approval Gates",
+      "description": "Every approval an agent run waits for, as a stack of cards: who asks, the diff or arguments, which steps it holds, approve, edit or reject, and a list of what was decided.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
       "name": "cited-answer",
       "type": "component",
       "title": "Cited Answer",
       "description": "A finished AI answer wired to its sources: point at a numbered marker to light its sentence and source, click to unfold the quoted passage with the matching words marked.",
       "pro": true,
       "plan": "pro",
+      "files": []
+    },
+    {
+      "name": "invoice-credit",
+      "type": "component",
+      "title": "Invoice & Credit Note",
+      "description": "An invoice and its credit note as two sheets of paper in a stack: tick the lines to credit, lower the amounts, issue, and the invoice shows the balance, with tax to the exact cent.",
+      "pro": true,
+      "plan": "complete",
       "files": []
     }
   ]

@@ -8,17 +8,17 @@ const TOOLS = [
   {
     name: 'list_components',
     title: 'List components',
-    description: 'List every Ochre Angular component with its slug, category, entry point and one-line description.',
+    description: 'List every Ochre Angular component with its slug, install command, import path, selector and one-line description, as a Markdown list. Use this to browse the whole library; for a specific need, use search_components. Then call get_component before writing code.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     annotations: { readOnlyHint: true, openWorldHint: false },
   },
   {
     name: 'search_components',
     title: 'Search components',
-    description: 'Find Ochre components for a UI need, e.g. "rewind an agent run" or "date picker". Returns the best matches.',
+    description: 'Find Ochre components for a UI need, e.g. "rewind an agent run" or "date picker". Use this first when you know what the UI should do but not the component\'s name; to browse everything, use list_components. Matches words in names, descriptions and keywords, and returns up to 8 components, best first, as a Markdown list with slug, description, install command, import path and selector. Then call get_component before writing code.',
     inputSchema: {
       type: 'object',
-      properties: { query: { type: 'string', description: 'What the UI should do, in plain words.' } },
+      properties: { query: { type: 'string', description: 'What the UI should do, in a few plain English words, e.g. "date picker". Each word also matches longer words that start with it.' } },
       required: ['query'],
       additionalProperties: false,
     },
@@ -31,7 +31,7 @@ const TOOLS = [
       'Full docs of one component: import line, selector, a complete usage example, inputs, outputs, data types, templates, CSS variables, keyboard and accessibility. Read this before using a component. Pro components return their public docs and how to get the code.',
     inputSchema: {
       type: 'object',
-      properties: { slug: { type: 'string', description: 'Component slug from list_components, e.g. "progress-tracker".' } },
+      properties: { slug: { type: 'string', description: 'Component slug from search_components or list_components, e.g. "progress-tracker".' } },
       required: ['slug'],
       additionalProperties: false,
     },
@@ -45,7 +45,7 @@ const TOOLS = [
     inputSchema: {
       type: 'object',
       properties: {
-        slug: { type: 'string', description: 'Component slug from list_components, e.g. "dialog".' },
+        slug: { type: 'string', description: 'Component slug from search_components or list_components, e.g. "dialog".' },
         use_case: { type: 'string', description: 'Example id from the list this tool returns. Omit to see the list.' },
       },
       required: ['slug'],
@@ -68,7 +68,7 @@ const TOOLS = [
   {
     name: 'get_setup',
     title: 'Get setup',
-    description: 'How to install Ochre in an Angular app, theme it, switch dark mode, and the rules for using it correctly.',
+    description: 'How to install Ochre in an Angular app, theme it, switch dark mode, and the rules for using it correctly. Call this once, before adding the first component to an app; for a single component\'s API, use get_component. Takes no input and returns one short Markdown guide with the install commands, requirements and theming attributes.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     annotations: { readOnlyHint: true, openWorldHint: false },
   },
@@ -98,6 +98,16 @@ const PRO_DESCRIPTIONS = {
   get_example: TOOLS.find((t) => t.name === 'get_example').description.replace(/Pro components return .*$/, 'Pro components return their main example.'),
 };
 
+/** The tool list, with the recipe slugs taken from the docs so they can't go stale. */
+const toolsFor = (docs, pro) =>
+  TOOLS.map((t) => {
+    const description = (pro && PRO_DESCRIPTIONS[t.name]) || t.description;
+    const slugs = t.name === 'get_recipe' ? (docs.recipes ?? []).map((r) => r.slug) : [];
+    if (!slugs.length) return { ...t, description };
+    const slug = { type: 'string', description: `One of: ${slugs.join(', ')}. Omit to see the list with descriptions.` };
+    return { ...t, description, inputSchema: { ...t.inputSchema, properties: { slug } } };
+  });
+
 const words = (s) => s.toLowerCase().match(/[a-z0-9]+/g) ?? [];
 
 function search(docs, query) {
@@ -121,8 +131,11 @@ function search(docs, query) {
 
 const SITE = 'https://ochreui.dev';
 
+/** Complete items (blocks, screens…) need a Complete or Team licence. */
+const licence = (c) => (c.plan === 'complete' ? 'Complete' : 'Pro');
+
 const line = (c) =>
-  `- ${c.slug}: ${c.name}${c.pro ? ' (Pro)' : ''}. ${c.description} Add with \`npx ochreui@latest add ${c.slug}\`${c.pro ? ' (needs a Pro licence and OCHRE_KEY)' : ''}` +
+  `- ${c.slug}: ${c.name}${c.pro ? ' (Pro)' : ''}. ${c.description} Add with \`npx ochreui@latest add ${c.slug}\`${c.pro ? ` (needs a ${licence(c)} licence and OCHRE_KEY)` : ''}` +
   (c.entryPoint ? `, then import from '${c.entryPoint}'; selector <${c.selector}>.` : '.');
 
 /** What a Pro page says on the free server: where the code is and how to get it. */
@@ -130,8 +143,8 @@ const proNote = (c) => `
 
 ## Get ${c.name}
 
-${c.name} is an Ochre Pro component: this server gives its public docs and API, not its code.
-- Buy a licence: ${SITE}/pricing
+${c.name} is ${c.plan === 'complete' ? 'part of Ochre Complete' : 'an Ochre Pro component'}: this server gives its public docs and API, not its code.
+- Buy a licence${c.plan === 'complete' ? ' (Complete or Team)' : ''}: ${SITE}/pricing
 - Create an access key: ${SITE}/account/keys
 - Add the file: \`OCHRE_KEY=<your key> npx ochreui@latest add ${c.slug}\`
 - Or connect the Pro MCP server, which returns the full source: ${SITE}/mcp/pro with the header \`Authorization: Bearer <your key>\` (\`npx ochreui@latest mcp --pro\` sets it up).
@@ -221,7 +234,7 @@ export function handleMessage(docs, msg, opts = {}) {
     case 'ping':
       return reply({});
     case 'tools/list':
-      return reply({ tools: opts.proPage ? TOOLS.map((t) => ({ ...t, description: PRO_DESCRIPTIONS[t.name] ?? t.description })) : TOOLS });
+      return reply({ tools: toolsFor(docs, !!opts.proPage) });
     case 'tools/call': {
       const result = callTool(docs, msg.params?.name, msg.params?.arguments, opts);
       return result ? reply(result) : fail(-32602, `Unknown tool: ${msg.params?.name}`);
