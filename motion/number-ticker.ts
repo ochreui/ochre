@@ -214,7 +214,7 @@ export class UiNumberTicker {
   }
 
   private roll(cells: Cell[], dir: number): void {
-    const now = this.win?.performance.now() ?? 0;
+    const now = this.win?.performance?.now() ?? 0;
     const move = !this.pending && this.seen && this.doc.visibilityState !== 'hidden' && !this.still();
     const next = new Map<string, [number, number]>();
     let moving = false;

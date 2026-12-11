@@ -331,7 +331,7 @@ export class UiTooltip {
   }
 
   private now() {
-    return this.doc.defaultView?.performance.now() ?? 0;
+    return this.doc.defaultView?.performance?.now() ?? 0;
   }
 
   private closeSoon() {

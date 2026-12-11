@@ -273,7 +273,7 @@ export class UiModelWheel {
     clearTimeout(g.timer);
     g.anims.forEach((a) => a.cancel());
     if (!keep) return;
-    const t = Number(this.doc.timeline?.currentTime ?? this.win?.performance.now() ?? 0);
+    const t = Number(this.doc.timeline?.currentTime ?? this.win?.performance?.now() ?? 0);
     const j = Math.min(g.ps.length - 1, Math.max(0, Math.floor((t - g.at) / g.step + 1e-6)));
     this.pos = g.ps[j];
     this.vel = g.vs[j];
@@ -318,7 +318,7 @@ export class UiModelWheel {
     });
     const g = { anims, at, step, ps, vs, timer: undefined as ReturnType<typeof setTimeout> | undefined };
     const next = () => {
-      const t = Number(this.doc.timeline?.currentTime ?? this.win?.performance.now() ?? 0) - at;
+      const t = Number(this.doc.timeline?.currentTime ?? this.win?.performance?.now() ?? 0) - at;
       while (marks.length && marks[0][0] <= t + 4) this.active.set(marks.shift()![1]);
       if (t + 4 >= ms && !marks.length) {
         this.glider = undefined;

@@ -1,5 +1,5 @@
 {
-  "version": "0.0.10",
+  "version": "0.0.11",
   "items": [
     {
       "name": "tokens",
@@ -2139,10 +2139,37 @@
       "files": []
     },
     {
+      "name": "agent-plan",
+      "type": "component",
+      "title": "Agent Plan",
+      "description": "A step-by-step plan people check before an agent runs it: rename, drag, remove or add steps, then watch each one run with live times, stop it, or retry from the step that failed.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
+      "name": "data-table",
+      "type": "component",
+      "title": "Data Table",
+      "description": "A table people sort, filter, page and act on: typed columns or your own cells, checkboxes with a bar of actions, pinned columns, a sticky header, and loading, empty and error states.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
       "name": "approval-gates",
       "type": "component",
       "title": "Approval Gates",
       "description": "Every approval an agent run waits for, as a stack of cards: who asks, the diff or arguments, which steps it holds, approve, edit or reject, and a list of what was decided.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
+      "name": "ai-answer",
+      "type": "component",
+      "title": "AI Answer",
+      "description": "A sourced answer from question to next question: source cards, text that streams in with citations that preview their source, stop, copy, regenerate, thumbs with reasons, and related questions.",
       "pro": true,
       "plan": "pro",
       "files": []

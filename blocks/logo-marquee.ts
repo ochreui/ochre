@@ -506,7 +506,7 @@ export class UiLogoMarquee {
 
   /** Brings drifting rows back to the frame loop, where they are; returns the moment they were read at. */
   private settle(): number | undefined {
-    const now = Number(this.doc.timeline?.currentTime ?? this.view?.performance.now() ?? 0);
+    const now = Number(this.doc.timeline?.currentTime ?? this.view?.performance?.now() ?? 0);
     let any = false;
     this.state.forEach((r, i) => {
       const d = r?.run;

@@ -468,7 +468,7 @@ export class UiIntegrationBeam {
         const dy = old[k][1] - y;
         el.animate?.([{ translate: `${dx}px ${dy}px` }, { translate: '0 0' }], { duration: GLIDE * this.scale(), easing: 'cubic-bezier(0.16, 1, 0.3, 1)' });
       });
-      this.glideEnd = (this.win?.performance.now() ?? 0) + GLIDE * this.scale() + 20;
+      this.glideEnd = (this.win?.performance?.now() ?? 0) + GLIDE * this.scale() + 20;
       this.kick();
     }
     this.stacked = v;

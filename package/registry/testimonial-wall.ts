@@ -531,7 +531,7 @@ export class UiTestimonialWall {
     this.poll = undefined;
     if (!this.raf) {
       this.resumed = true;
-      this.last = Number(this.doc.timeline?.currentTime ?? this.win?.performance.now() ?? 0);
+      this.last = Number(this.doc.timeline?.currentTime ?? this.win?.performance?.now() ?? 0);
     }
   }
 
