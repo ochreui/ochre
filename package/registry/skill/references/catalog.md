@@ -9,6 +9,7 @@ Every component you can add today, by category. Read `<name>.md` in this folder 
 ## Blocks
 
 - **logo-marquee**: The endless "Trusted by" strip: a seamless loop of logos that eases to a stop on hover or focus, scrubs with inertia, and lifts the hovered logo to its colour.
+- **pricing**: A pricing section: plan cards with a monthly or yearly switch that shows the saving, one-time and free plans, prices formatted for any currency and locale, and an optional comparison table, guarantee line and questions. The buttons hold no payment code: they emit the plan and period picked, with a busy state while your checkout opens.
 - **testimonial-wall**: A landing-page wall of customer quotes in up to three columns that scroll endlessly in opposite directions. A column eases to a stop under the pointer, on keyboard focus or a touch hold, and the mouse can drag it and fling it.
 
 ## Buttons
@@ -107,6 +108,7 @@ Every component you can add today, by category. Read `<name>.md` in this folder 
 - **popover**: A small card attached to its trigger: a title, a quiet line and any content, such as a short form. It flips and shortens to stay on screen, closes on a press outside, Escape or Tab, and gives focus back to the trigger.
 - **profile-menu**: The account card behind the avatar in an app header: who is signed in, the account actions as a keyboard-friendly menu, and an optional profile-setup bar with the next step.
 - **segmented-control**: Two to six options, one picked, with an indicator that glides to the choice, its leading edge a little ahead, and can be dragged along the row. A tray, chips or an underline; icons, counts and badges; a radiogroup or a tablist that works with every kind of Angular form.
+- **site-search**: A search button with a ⌘K shortcut that opens a search palette for a docs site or help center: typo-tolerant matching, other names, grouped results with matched letters marked, "Did you mean", recent picks in localStorage, extra rows after the results, and an index that can load on first open. The app navigates on pick.
 
 ## Text
 
@@ -126,7 +128,9 @@ These need a Pro licence (/pricing). With one, create an access key on your acco
 - **approval-gates** (Pro): Every approval an agent run waits for, as a stack of cards: who asks, the diff or arguments, which steps it holds, approve, edit or reject, and a list of what was decided.
 - **chat-composer** (Pro): The main input of an assistant that acts on tools: your own textarea, a plus menu, an approval mode, a model picker, voice input and send, over a tray with a folder picker and app connections.
 - **cited-answer** (Pro): A finished AI answer wired to its sources: point at a numbered marker to light its sentence and source, click to unfold the quoted passage with the matching words marked.
+- **combobox** (Pro): Pick one or many values from a long, grouped list by typing: matched letters tinted, chips with avatars or colour dots, a Create row, and options from your server with loading and error states. Works with signal forms, reactive forms, ngModel or [(value)].
 - **command-menu** (Pro): Search and run anything from one field: tool actions with logos and ⌘1–⌘5, everyday commands with icons, an "Ask assistant" row for anything else, and a gliding highlight. Inline, or in a dialog for ⌘K.
 - **data-table** (Pro): A table people sort, filter, page and act on: typed columns or your own cells, checkboxes with a bar of actions, pinned columns, a sticky header, and loading, empty and error states.
 - **invoice-credit** (Complete): An invoice and its credit note as two sheets of paper in a stack: tick the lines to credit, lower the amounts, issue, and the invoice shows the balance, with tax to the exact cent.
 - **response-stream** (Pro): One agent answer through its whole life: words blur in behind a breathing caret, stop and continue from the exact word, retry after a failure, copy and regenerate when done, with steer and queued messages above it.
+- **toaster** (Pro): Short messages any code can raise at the edge of the screen: a small deck that fans out on hover, promise toasts that turn from spinner to check, Undo, swipe to dismiss, F8 to reach them, and each read out once.

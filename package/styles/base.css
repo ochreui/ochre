@@ -498,3 +498,123 @@ svg.ui-tf-affix {
   }
 }
 /* ═══════════ End of menu rows ═══════════ */
+
+/* ═══════════ Option rows: Select, Combobox ═══════════ */
+.ui-option {
+  --_t: var(--ui-look-tray, 0);
+  --_ic: var(--ui-icon);
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  box-sizing: border-box;
+  min-block-size: calc(var(--ui-space-8) + 2px * var(--_t));
+  padding: calc(var(--ui-space-1-5) + 1px * var(--_t)) calc(var(--ui-space-2) + 2px * var(--_t));
+  border-radius: calc(var(--ui-radius-sm) + 3px * var(--_t));
+  color: var(--ui-text);
+  font-size: calc(var(--ui-text-base) + 0.5px * var(--_t));
+  line-height: var(--ui-leading-base);
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.ui-option[aria-disabled='true'] {
+  --_ic: var(--ui-text-disabled);
+  color: var(--ui-text-disabled);
+  cursor: default;
+}
+.ui-option-check {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--ui-icon-md);
+  block-size: var(--ui-icon-md);
+}
+.ui-option-check > svg {
+  inline-size: var(--ui-icon-sm);
+  block-size: var(--ui-icon-sm);
+  stroke-width: calc(var(--ui-icon-stroke) + 0.25px);
+}
+@media (pointer: coarse) {
+  .ui-option {
+    min-block-size: var(--ui-space-10);
+  }
+}
+@media (forced-colors: active) {
+  .ui-option[data-active] {
+    --_ic: HighlightText;
+    forced-color-adjust: none;
+    color: HighlightText;
+  }
+  .ui-option[aria-disabled='true'] {
+    --_ic: GrayText;
+    color: GrayText;
+  }
+}
+
+/* ═══════════ Chips: Tag Input, Combobox. The component sets --_row, the chip height. ═══════════ */
+.ui-chip {
+  --_t: var(--ui-look-tray, 0);
+  --_cw: calc(0.5px + 0.5px * var(--_t));
+  --_cr: light-dark(var(--ui-border), color-mix(in srgb, var(--ui-border-strong) calc(100% * (1 - var(--_t))), var(--ui-border)));
+  --_chip: light-dark(var(--ui-bg-subtle), color-mix(in srgb, var(--ui-bg-muted) calc(100% * (1 - var(--_t))), var(--ui-bg-subtle)));
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--ui-space-1) + 1px);
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  block-size: var(--_row);
+  border-radius: calc(var(--ui-radius-sm) - 1px + 2px * var(--_t));
+  background: var(--_chip);
+  box-shadow: inset 0 0 0 var(--_cw) var(--_cr);
+  font-size: calc(var(--ui-text-code) + 0.5px * var(--_t));
+  white-space: nowrap;
+  cursor: default;
+  transition: calc(140ms * var(--ui-motion-scale)) var(--ui-ease-out);
+  transition-property: background-color, box-shadow;
+}
+.ui-chip:has(.ui-chip-x:focus-visible) {
+  outline: var(--ui-focus-width) solid var(--ui-focus-ring);
+  outline-offset: var(--ui-focus-offset);
+}
+.ui-chip[data-armed] {
+  --_cw: 1px;
+  --_cr: color-mix(in srgb, var(--ui-text) 8%, var(--ui-border));
+  background: light-dark(color-mix(in srgb, var(--ui-text) 6%, var(--_chip)), color-mix(in srgb, var(--ui-text) 9%, var(--_chip)));
+}
+.ui-chip-x {
+  --_s: calc(var(--ui-space-5) - var(--ui-space-0-5));
+  position: relative;
+  border-radius: var(--ui-space-1);
+  outline: 0 !important;
+  color: color-mix(in srgb, var(--ui-text-muted) 74%, var(--_chip));
+  transition-duration: calc(140ms * var(--ui-motion-scale));
+}
+.ui-chip-x::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--ui-space-1) * -1 - 1px);
+}
+@media (hover: hover) {
+  .ui-chip .ui-chip-x:hover {
+    background: light-dark(color-mix(in srgb, var(--ui-text) 12%, transparent), color-mix(in srgb, var(--ui-text) 15%, transparent));
+  }
+}
+@media (pointer: coarse) {
+  .ui-chip {
+    font-size: var(--ui-text-md);
+  }
+  .ui-chip-x {
+    --_s: var(--ui-space-6);
+  }
+}
+@media (forced-colors: active) {
+  .ui-chip {
+    outline: 1px solid transparent;
+    outline-offset: -1px;
+  }
+  .ui-chip[data-armed] {
+    outline: 2px solid Highlight;
+  }
+}

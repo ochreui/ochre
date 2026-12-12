@@ -94,7 +94,7 @@ No account needed. There's also an agent skill (`npx ochreui@latest add skill`) 
 
 ## What's inside
 
-**75 free items**, each with a live demo, keyboard map and API reference on [ochreui.dev](https://ochreui.dev/components).
+**77 free items**, each with a live demo, keyboard map and API reference on [ochreui.dev](https://ochreui.dev/components).
 
 | | |
 |---|---|
@@ -102,10 +102,10 @@ No account needed. There's also an agent skill (`npx ochreui@latest add skill`) 
 | **Inputs** | Text Field · Text Area · Number Input · OTP Input · Select · Checkbox · Switch · Rating · Tag Input · Form Field · Filter Menu · Date Picker · Time Picker · Color Picker |
 | **Buttons** | Button · Icon Button |
 | **Menus and overlays** | Dropdown Menu · Context Menu · Popover · Hover Card · Tooltip · Dialog · Profile Menu |
-| **Layout and data** | Card · Tree View · Scroll Area · Resizable · Avatar · Badge · Separator · Code Block · Kbd · Breadcrumb · Pagination · Segmented Control · Toggle Group |
+| **Layout and data** | Card · Tree View · Scroll Area · Resizable · Avatar · Badge · Separator · Code Block · Kbd · Breadcrumb · Pagination · Site Search · Segmented Control · Toggle Group |
 | **Feedback** | Progress Tracker · Notification Stack · Empty State · Tips Panel · Skeleton · Spinner · Reaction Bar · Email Draft |
 | **Motion** | Grid Background · Number Ticker · Shimmer Loader · Text Reveal |
-| **Blocks** | Logo Marquee · Testimonial Wall |
+| **Blocks** | Logo Marquee · Testimonial Wall · Pricing |
 | **Illustrations** | 18 small animated scenes for feature cards, empty states and landing pages |
 
 ## Make it yours

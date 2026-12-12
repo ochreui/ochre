@@ -338,10 +338,112 @@ function writeItem(ctx, config, item, version, flags) {
       mkdirSync(dirname(abs), { recursive: true });
       writeFileSync(abs, next);
     }
+    (ctx.written ??= new Set()).add(target);
     record.files[target] = hash(next);
     say(`${green('✓')} ${flags.dryRun ? 'Would write' : 'Wrote'} ${target}`, flags);
   }
   config.installed[item.name] = record;
+}
+
+// ---- Shared styles: a component may need rules from a newer ochre.css than the one in the app.
+
+const stripCss = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '');
+const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const hasClass = (css, name) => new RegExp(`\\.${escapeRe(name)}(?![\\w-])`).test(css);
+const hasFrames = (css, name) => new RegExp(`@keyframes\\s+${escapeRe(name)}(?![\\w-])`).test(css);
+
+/** The top-level blocks of a stylesheet, comments removed: { prelude, body }. */
+function cssBlocks(css) {
+  const text = stripCss(css);
+  const out = [];
+  let depth = 0;
+  let start = 0;
+  let open = -1;
+  let quote = null;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quote) {
+      if (c === '\\') i++;
+      else if (c === quote) quote = null;
+    } else if (c === '"' || c === "'") quote = c;
+    else if (c === '{' && depth++ === 0) open = i;
+    else if (c === '}' && depth > 0 && --depth === 0) {
+      out.push({ prelude: text.slice(start, open).trim(), body: text.slice(open + 1, i) });
+      start = i + 1;
+    } else if (c === ';' && depth === 0) start = i + 1;
+  }
+  return out;
+}
+
+/** The rules of `css` that style one of `classes`, or define one of `frames`, inside their at-rules. */
+function pickRules(css, classes, frames) {
+  const out = [];
+  for (const { prelude, body } of cssBlocks(css)) {
+    const kf = prelude.match(/^@keyframes\s+([\w-]+)/);
+    if (kf) {
+      if (frames.has(kf[1])) out.push(`${prelude} {${body}}`);
+    } else if (/^@(media|supports|container|layer)\b/.test(prelude)) {
+      const inner = pickRules(body, classes, frames);
+      if (inner.length) out.push(`${prelude} {\n${inner.map((r) => '  ' + r).join('\n')}\n}`);
+    } else if (!prelude.startsWith('@') && [...prelude.matchAll(/\.(ui-[\w-]+)/g)].some((m) => classes.has(m[1]))) {
+      out.push(`${prelude} {${body}}`);
+    }
+  }
+  return out;
+}
+
+/** Makes sure the app's ochre.css has the shared rules `items` use: refreshes it if untouched, else appends what is missing. */
+function ensureStyles(ctx, config, registry, items, flags) {
+  const tokens = registry.byName.get('tokens');
+  const users = items.filter((i) => i.type !== 'styles' && i.type !== 'skill');
+  if (!tokens?.files?.length || !users.length) return;
+  const file = tokens.files[0];
+  const target = itemTarget(config, tokens, file);
+  const abs = join(ctx.root, target);
+  const theirs = fileText(file);
+  const ours = stripCss(theirs);
+  const defined = new Set([...ours.matchAll(/\.(ui-[\w-]+)/g)].map((m) => m[1]));
+  const framesDefined = new Set([...ours.matchAll(/@keyframes\s+([\w-]+)/g)].map((m) => m[1]));
+  const needs = new Map();
+  for (const item of users) {
+    for (const f of item.files ?? []) {
+      if (!f.name.endsWith('.ts')) continue;
+      for (const [name] of fileText(f).matchAll(/(?<![\w-])ui-[a-z0-9]+(?:-[a-z0-9]+)*/g)) {
+        if (defined.has(name) || framesDefined.has(name)) needs.set(name, new Set([...(needs.get(name) ?? []), item.name]));
+      }
+    }
+  }
+  if (!needs.size) return;
+  const who = (names) => [...new Set(names.flatMap((n) => [...needs.get(n)]))].join(', ');
+  const need = (list) => (list.includes(',') ? 'need' : 'needs');
+  if (!existsSync(abs)) {
+    say(`${yellow('!')} ${target} is missing, and ${who([...needs.keys()])} ${need(who([...needs.keys()]))} its shared styles. Run ${bold('npx ochreui@latest init')} to put it back.`, flags);
+    return;
+  }
+  const mine = readFileSync(abs, 'utf8');
+  const plain = stripCss(mine);
+  const classes = new Set([...needs.keys()].filter((n) => defined.has(n) && !hasClass(plain, n)));
+  const frames = new Set([...needs.keys()].filter((n) => framesDefined.has(n) && !hasFrames(plain, n)));
+  if (!classes.size && !frames.size) return;
+  const missing = [...classes].map((c) => `.${c}`).concat([...frames].map((f) => `@keyframes ${f}`));
+  const needers = who([...classes, ...frames]);
+  const recorded = config.installed.tokens?.files?.[target];
+  if (ctx.written?.has(target)) return;
+  if (recorded === hash(mine)) {
+    if (!flags.dryRun) writeFileSync(abs, theirs);
+    config.installed.tokens = { version: registry.index.version, files: { ...config.installed.tokens?.files, [target]: hash(theirs) } };
+    say(`${green('✓')} ${flags.dryRun ? 'Would update' : 'Updated'} ${target}: ${needers} ${need(needers)} its newer shared styles (${missing.join(', ')})`, flags);
+    return;
+  }
+  const rules = pickRules(theirs, classes, frames);
+  const block = `\n/* ochreui ${registry.index.version}: shared styles for ${needers}, added because this file has your edits. */\n${rules.join('\n')}\n/* ochreui: end */\n`;
+  if (!flags.dryRun) writeFileSync(abs, mine.replace(/\s*$/, '\n') + block);
+  say(`${green('✓')} ${flags.dryRun ? 'Would add' : 'Added'} the ${missing.join(', ')} rules ${needers} ${need(needers)} to the end of ${target}, between "ochreui" comments. Your edits stay.`, flags);
+  const vars = new Set([...rules.join('\n').matchAll(/var\((--ui-[\w-]+)/g)].map((m) => m[1]));
+  const unset = [...vars].filter((v) => new RegExp(`${escapeRe(v)}\\s*:`).test(ours) && !new RegExp(`${escapeRe(v)}\\s*:`).test(plain));
+  if (unset.length) {
+    say(`${yellow('!')} Those rules use tokens ${target} doesn't define: ${unset.join(', ')}. Copy their lines from Ochre's ochre.css (${bold('npx ochreui@latest diff tokens')} shows them) into your :root and dark theme blocks.`, flags);
+  }
 }
 
 function say(message, flags) {
@@ -374,6 +476,7 @@ async function add(names, flags) {
   for (const item of items) checkAngular(ctx.root, item);
   const config = items.every((i) => i.type === 'skill') ? (ctx.config ?? freshConfig(ctx, flags)) : init(ctx, registry, flags);
   for (const item of items) if (item.name !== 'tokens') writeItem(ctx, config, item, registry.index.version, flags);
+  ensureStyles(ctx, config, registry, items, flags);
   if (!flags.dryRun) writeJson(ctx.configFile, config);
 
   for (const [name, users] of missingPackages(ctx.root, items)) {
@@ -493,6 +596,7 @@ async function update(names, flags) {
     }
   }
   for (const name of ready) writeItem(ctx, ctx.config, findItem(registry, name), registry.index.version, { ...flags, update: true });
+  ensureStyles(ctx, ctx.config, registry, ready.map((n) => findItem(registry, n)), flags);
   if (!flags.dryRun) writeJson(ctx.configFile, ctx.config);
 }
 

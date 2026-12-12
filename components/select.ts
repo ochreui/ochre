@@ -1,7 +1,7 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Select, from Ochre (https://ochreui.dev).
- * Needs ochre.css (`npx ochreui init`) and overlay.ts (`npx ochreui add overlay`).
+ * Needs ochre.css (`npx ochreui init`, with the option row styles) and overlay.ts (`npx ochreui add overlay`).
  *
  * <ui-select label="Region"><button uiSelect [formField]="form.region"></button>
  *   @for (r of regions; track r.id) {<ui-option [value]="r.id" [description]="r.note">{{ r.name }}</ui-option>}
@@ -76,6 +76,7 @@ export class UiOptionIcon {
 @Component({
   selector: 'ui-option',
   host: {
+    class: 'ui-option',
     role: 'option',
     '[id]': 'id',
     '[attr.aria-selected]': 'selected()',
@@ -92,45 +93,17 @@ export class UiOptionIcon {
       <span #label class="label" [id]="id + '-l'"><ng-content /></span>
       @if (description()) {<span class="desc" [id]="id + '-d'">{{ description() }}</span>}
     </span>
-    <span class="check" aria-hidden="true">
+    <span class="ui-option-check" aria-hidden="true">
       @if (selected()) {<svg class="ui-icon" viewBox="0 0 16 16"><path class="ui-draw" pathLength="1" d="M3.5 8.5l3 3 6-7" /></svg>}
     </span>
   `,
   styles: `
-    :host {
-      --_t: var(--ui-look-tray, 0);
-      --_ic: var(--ui-icon);
-      position: relative;
-      display: flex;
-      align-items: center;
-      gap: var(--ui-space-2);
-      box-sizing: border-box;
-      min-block-size: calc(var(--ui-space-8) + 2px * var(--_t));
-      padding: calc(var(--ui-space-1-5) + 1px * var(--_t)) calc(var(--ui-space-2) + 2px * var(--_t));
-      border-radius: calc(var(--ui-radius-sm) + 3px * var(--_t));
-      color: var(--ui-text);
-      font-size: calc(var(--ui-text-base) + 0.5px * var(--_t));
-      line-height: var(--ui-leading-base);
-      cursor: pointer;
-      user-select: none;
-      -webkit-tap-highlight-color: transparent;
-    }
     .text { display: flex; flex: 1; flex-direction: column; min-inline-size: 0; }
     .label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     :host([aria-selected='true']) .label { font-weight: var(--ui-weight-medium); }
     .desc { color: var(--ui-text-muted); font-size: var(--ui-text-sm); line-height: var(--ui-leading-xs); }
-    .check { display: flex; flex: none; align-items: center; justify-content: center; inline-size: var(--ui-icon-md); block-size: var(--ui-icon-md); }
-    svg { inline-size: var(--ui-icon-sm); block-size: var(--ui-icon-sm); stroke-width: calc(var(--ui-icon-stroke) + 0.25px); }
-    :host([aria-disabled]) { --_ic: var(--ui-text-disabled); color: var(--ui-text-disabled); cursor: default; }
     :host([aria-disabled]) .desc { color: inherit; }
-    @media (pointer: coarse) {
-      :host { min-block-size: var(--ui-space-10); }
-      .label { font-size: calc(var(--ui-text-md) + 1px); }
-    }
-    @media (forced-colors: active) {
-      :host([data-active]) { --_ic: HighlightText; forced-color-adjust: none; color: HighlightText; }
-      :host([aria-disabled]) { --_ic: GrayText; color: GrayText; }
-    }
+    @media (pointer: coarse) { .label { font-size: calc(var(--ui-text-md) + 1px); } }
   `,
 })
 export class UiOption {

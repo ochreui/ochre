@@ -5,6 +5,7 @@
  * it from './overlay'. A change here reaches every overlay. No styles and no dependencies.
  *
  * - placeOverlay(): where a layer goes; flips, caps its height, switches alignment, stays 8px inside.
+ * - visibleArea(): the part of the viewport people see, above an on-screen keyboard.
  * - overlayStack(): one stack per document handling outside presses, Escape and Tab-out, innermost first.
  * - OverlayRef: top layer, enter motion, follows scroll and resize, focus on open and return on close. Browser only.
  * Hosts carry popover="manual" and these styles: position: fixed; inset: auto; margin: 0; z-index: var(--ui-z-popover);
@@ -67,6 +68,16 @@ export function placeOverlay(
     maxHeight,
     origin: v ? `${OPPOSITE[side]} ${edge}` : `${edge} ${OPPOSITE[side]}`,
   };
+}
+
+/** The viewport less what an on-screen keyboard covers: `top` and `height` follow `visualViewport` when unzoomed. */
+export function visibleArea(doc: Document): { top: number; width: number; height: number } {
+  const root = doc.documentElement;
+  const [width, height] = [root.clientWidth, root.clientHeight];
+  const vv = doc.defaultView?.visualViewport;
+  if (!vv || !(Math.abs(vv.scale - 1) < 0.01) || !(vv.height > 0)) return { top: 0, width, height };
+  const top = Math.min(Math.max(0, vv.offsetTop), height);
+  return { top, width, height: Math.max(0, Math.min(height, vv.offsetTop + vv.height) - top) };
 }
 
 /** The elements Tab can reach, before filtering out the disabled, inert and hidden ones. */
@@ -202,6 +213,7 @@ export class OverlayRef implements OverlayLayer {
   private frame = 0;
   private resize?: ResizeObserver;
   private seen?: IntersectionObserver;
+  private vv?: VisualViewport | null;
 
   constructor(
     readonly el: HTMLElement,
@@ -242,6 +254,9 @@ export class OverlayRef implements OverlayLayer {
     el.addEventListener('focusin', this.mark);
     win.addEventListener('scroll', this.follow, { capture: true, passive: true });
     win.addEventListener('resize', this.follow, { passive: true });
+    this.vv = win.visualViewport;
+    this.vv?.addEventListener?.('resize', this.follow, { passive: true });
+    this.vv?.addEventListener?.('scroll', this.follow, { passive: true });
     if (win.ResizeObserver) {
       this.resize = new win.ResizeObserver(this.follow);
       for (const node of [el, anchor, this.doc.documentElement]) if (node) this.resize.observe(node);
@@ -265,6 +280,9 @@ export class OverlayRef implements OverlayLayer {
     el.removeEventListener('focusin', this.mark);
     win.removeEventListener('scroll', this.follow, { capture: true });
     win.removeEventListener('resize', this.follow);
+    this.vv?.removeEventListener?.('resize', this.follow);
+    this.vv?.removeEventListener?.('scroll', this.follow);
+    this.vv = null;
     win.cancelAnimationFrame?.(this.frame);
     this.resize?.disconnect();
     this.seen?.disconnect();
@@ -288,17 +306,18 @@ export class OverlayRef implements OverlayLayer {
       el.style.visibility = 'hidden';
       return;
     }
-    const root = this.doc.documentElement;
+    const area = visibleArea(this.doc);
+    const r = anchor.getBoundingClientRect();
     const spot = placeOverlay(
-      anchor.getBoundingClientRect(),
+      { left: r.left, right: r.right, width: r.width, height: r.height, top: r.top - area.top, bottom: r.bottom - area.top },
       { width: el.offsetWidth, height: el.offsetHeight - el.clientHeight + el.scrollHeight },
-      { width: root.clientWidth, height: root.clientHeight },
+      area,
       this.o.side(),
       this.o.align(),
       this.o.offset(),
       this.win.getComputedStyle(anchor).direction === 'rtl',
     );
-    Object.assign(el.style, { left: `${spot.x}px`, top: `${spot.y}px`, maxHeight: `${spot.maxHeight}px`, transformOrigin: spot.origin });
+    Object.assign(el.style, { left: `${spot.x}px`, top: `${spot.y + area.top}px`, maxHeight: `${spot.maxHeight}px`, transformOrigin: spot.origin });
     el.dataset['side'] = spot.side;
     el.dataset['align'] = spot.align;
   }

@@ -1,7 +1,7 @@
 // Ochre (https://ochreui.dev), MIT License, Copyright (c) 2026 Ochre. Keep this notice in copies of this file.
 /**
  * Tag Input, from Ochre (https://ochreui.dev).
- * Needs ochre.css (tokens and shared keyframes), added once by `npx ochreui init`.
+ * Needs ochre.css (tokens, shared keyframes and the chip styles), added once by `npx ochreui init`.
  *
  * <ui-tag-input label="Invite people" avatar><input uiTagInput [formField]="form.emails" splitOnSpace [validate]="isEmail" /></ui-tag-input>
  * Your own <input> goes inside. Enter, comma, semicolon or Tab (Space with `splitOnSpace`) turns the typed text
@@ -395,11 +395,11 @@ export class UiTag implements ControlValueAccessor {
     }
     <div #box class="box" [style]="BOX" (pointerdown)="focusInput($event)">
       @for (tag of tags(); track tag; let i = $index, last = $last) {
-        <span class="chip" [title]="tag" [style]="CHIP" [style.padding-inline]="pad()" [attr.data-armed]="(last && c()?.armed()) || null">
+        <span class="chip ui-chip" [title]="tag" [style.padding-inline]="pad()" [attr.data-armed]="(last && c()?.armed()) || null">
           @if (avatar()) {<span aria-hidden="true" [style]="AV">{{ initial(tag) }}</span>}
           <span dir="auto" style="overflow: hidden; text-overflow: ellipsis">{{ tag }}</span>
           @if (editable()) {
-            <button type="button" class="ui-btn-icon x" tabindex="-1" [attr.aria-label]="fmt(l().remove, tag)" (click)="c()?.removeAt(i, $event.detail === 0)" (keydown)="c()?.chipKey($event, i)">
+            <button type="button" class="ui-btn-icon ui-chip-x x" tabindex="-1" [attr.aria-label]="fmt(l().remove, tag)" (click)="c()?.removeAt(i, $event.detail === 0)" (keydown)="c()?.chipKey($event, i)">
               <svg class="ui-icon" viewBox="0 0 12 12" aria-hidden="true" style="width: var(--ui-space-2-5); height: var(--ui-space-2-5)"><path d="M3 3l6 6M9 3l-6 6" /></svg>
             </button>
           }
@@ -418,17 +418,14 @@ export class UiTag implements ControlValueAccessor {
   `,
   styles: `
     :host {
-      --_cr: initial;
       --_t: var(--ui-look-tray, 0);
       --_h: calc(var(--ui-control-h-md) + var(--ui-space-1) * var(--_t));
       --_row: var(--ui-space-6);
       --_e: var(--ui-text-field-edge, var(--ui-hairline));
       --_w: calc(0.5px + 0.5px * var(--_t));
-      --_cw: calc(0.5px + 0.5px * var(--_t));
       --_d: calc(140ms * var(--ui-motion-scale));
       --_well: light-dark(var(--ui-bg-surface), color-mix(in srgb, var(--ui-text) calc(3.5% * (1 - var(--_t))), var(--ui-bg-surface)));
       --_fill: var(--_well);
-      --_chip: light-dark(var(--ui-bg-subtle), color-mix(in srgb, var(--ui-bg-muted) calc(100% * (1 - var(--_t))), var(--ui-bg-subtle)));
       --ui-text-placeholder: light-dark(color-mix(in srgb, var(--ui-text-muted) 68%, var(--_fill)), color-mix(in srgb, var(--ui-text-muted) 57%, var(--_fill)));
       display: flex;
       flex-direction: column;
@@ -454,30 +451,14 @@ export class UiTag implements ControlValueAccessor {
     }
     :host([data-readonly]) .box { --_fill: var(--ui-bg-subtle); }
     :host([data-disabled]) .box { cursor: not-allowed; --_e: var(--ui-hairline); }
-    .chip {
-      background: var(--_chip);
-      box-shadow: inset 0 0 0 var(--_cw) var(--_cr, light-dark(var(--ui-border), color-mix(in srgb, var(--ui-border-strong) calc(100% * (1 - var(--_t))), var(--ui-border))));
-      font-size: calc(var(--ui-text-code) + 0.5px * var(--_t));
-      transition: var(--_d) var(--ui-ease-out);
-      transition-property: background-color, box-shadow;
-    }
-    .chip:has(.x:focus-visible) { outline: var(--ui-focus-width) solid var(--ui-focus-ring); outline-offset: var(--ui-focus-offset); }
-    .chip[data-armed] { --_cw: 1px; --_cr: color-mix(in srgb, var(--ui-text) 8%, var(--ui-border)); background: light-dark(color-mix(in srgb, var(--ui-text) 6%, var(--_chip)), color-mix(in srgb, var(--ui-text) 9%, var(--_chip))); }
-    .x { --_s: calc(var(--ui-space-5) - var(--ui-space-0-5)); color: color-mix(in srgb, var(--ui-text-muted) 74%, var(--_chip)); position: relative; border-radius: var(--ui-space-1); outline: 0 !important; transition-duration: var(--_d); }
-    @media (hover: hover) { .chip .x:hover { background: light-dark(color-mix(in srgb, var(--ui-text) 12%, transparent), color-mix(in srgb, var(--ui-text) 15%, transparent)); } }
-    .x::before { content: ''; position: absolute; inset: calc(var(--ui-space-1) * -1 - 1px); }
     @media (pointer: coarse) {
       :host { --_h: calc(var(--ui-space-8) + var(--ui-space-1-5) + var(--ui-space-1) * var(--_t)); --_row: calc(var(--ui-space-6) + var(--ui-space-1-5)); }
       .box { font-size: var(--ui-text-field-touch); }
-      .chip { font-size: var(--ui-text-md); }
-      .x { --_s: var(--ui-space-6); }
     }
     @media (forced-colors: active) {
       .box { border: 1px solid CanvasText; }
       .box:has(input:focus) { outline: 2px solid Highlight; }
       :host([data-invalid]) .box { outline: 1px solid CanvasText; }
-      .chip { outline: 1px solid transparent; outline-offset: -1px; }
-      .chip[data-armed] { outline: 2px solid Highlight; }
     }
   `,
 })
@@ -513,8 +494,6 @@ export class UiTagInput {
   });
   protected readonly BOX =
     'display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-1); box-sizing: border-box; min-block-size: var(--_h); max-block-size: var(--ui-tag-input-max-height, calc(var(--ui-space-6) * (6.5 + 0.5 * var(--_t)))); overflow-y: auto; scrollbar-width: thin; padding: calc(var(--ui-space-1) - 1px + 2px * var(--_t)) calc(var(--ui-space-1) + 2px * var(--_t)); border-radius: var(--ui-text-field-radius, calc(var(--ui-radius-sm) + 1px + 3px * var(--_t)))';
-  protected readonly CHIP =
-    'display: inline-flex; align-items: center; gap: calc(var(--ui-space-1) + 1px); box-sizing: border-box; max-inline-size: 100%; block-size: var(--_row); border-radius: calc(var(--ui-radius-sm) - 1px + 2px * var(--_t)); white-space: nowrap; cursor: default';
   protected readonly SMALL =
     'color: color-mix(in srgb, var(--ui-text-muted) 90%, var(--_fill)); font-size: calc(var(--ui-text-sm) + 0.5px * var(--_t)); line-height: calc(var(--ui-leading-xs) + 1px * var(--_t))';
   protected readonly AV =

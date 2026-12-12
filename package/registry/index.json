@@ -1,5 +1,5 @@
 {
-  "version": "0.0.11",
+  "version": "0.0.12",
   "items": [
     {
       "name": "tokens",
@@ -208,6 +208,9 @@
           "name": "skill/references/popover.md"
         },
         {
+          "name": "skill/references/pricing.md"
+        },
+        {
           "name": "skill/references/profile-menu.md"
         },
         {
@@ -242,6 +245,9 @@
         },
         {
           "name": "skill/references/side-folder.md"
+        },
+        {
+          "name": "skill/references/site-search.md"
         },
         {
           "name": "skill/references/skeleton.md"
@@ -1149,6 +1155,47 @@
       ]
     },
     {
+      "name": "site-search",
+      "type": "component",
+      "exports": [
+        "UiSiteSearch",
+        "SiteSearchItem",
+        "SiteSearchSynonym",
+        "SiteSearchTuning",
+        "SiteSearchLabels",
+        "SiteSearchHit",
+        "SiteSearchIndex",
+        "SiteSearchOptions",
+        "SearchSeg",
+        "SearchWord",
+        "SearchWordMatch",
+        "prepareSearch",
+        "searchItems",
+        "suggestItem",
+        "groupHits",
+        "siteSearchKey",
+        "foldText",
+        "searchStem",
+        "searchWords",
+        "searchTerms",
+        "typoBudget",
+        "editDistance",
+        "markSegments"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "Site Search",
+      "description": "A search button with a ⌘K shortcut that opens a search palette for a docs site or help center: typo-tolerant matching, other names, grouped results with matched letters marked, \"Did you mean\", recent picks in localStorage, extra rows after the results, and an index that can load on first open. The app navigates on pick.",
+      "pro": false,
+      "files": [
+        {
+          "name": "site-search.ts"
+        }
+      ]
+    },
+    {
       "name": "pagination",
       "type": "component",
       "exports": [
@@ -1690,6 +1737,34 @@
       ]
     },
     {
+      "name": "pricing",
+      "type": "component",
+      "exports": [
+        "UiPricing",
+        "pricingFormat",
+        "PricingBilling",
+        "PricingPlan",
+        "PricingRow",
+        "PricingFaq",
+        "PricingGuarantee",
+        "PricingChoice",
+        "PricingLabels"
+      ],
+      "dependencies": [
+        "tokens",
+        "segmented-control"
+      ],
+      "angular": 22,
+      "title": "Pricing",
+      "description": "A pricing section: plan cards with a monthly or yearly switch that shows the saving, one-time and free plans, prices formatted for any currency and locale, and an optional comparison table, guarantee line and questions. The buttons hold no payment code: they emit the plan and period picked, with a busy state while your checkout opens.",
+      "pro": false,
+      "files": [
+        {
+          "name": "pricing.ts"
+        }
+      ]
+    },
+    {
       "name": "agent-team",
       "type": "component",
       "exports": [
@@ -2076,6 +2151,15 @@
       ]
     },
     {
+      "name": "combobox",
+      "type": "component",
+      "title": "Combobox",
+      "description": "Pick one or many values from a long, grouped list by typing: matched letters tinted, chips with avatars or colour dots, a Create row, and options from your server with loading and error states. Works with signal forms, reactive forms, ngModel or [(value)].",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
       "name": "agent-checkpoints",
       "type": "component",
       "title": "Agent Checkpoints",
@@ -2152,6 +2236,15 @@
       "type": "component",
       "title": "Data Table",
       "description": "A table people sort, filter, page and act on: typed columns or your own cells, checkboxes with a bar of actions, pinned columns, a sticky header, and loading, empty and error states.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
+      "name": "toaster",
+      "type": "component",
+      "title": "Toaster",
+      "description": "Short messages any code can raise at the edge of the screen: a small deck that fans out on hover, promise toasts that turn from spinner to check, Undo, swipe to dismiss, F8 to reach them, and each read out once.",
       "pro": true,
       "plan": "pro",
       "files": []
