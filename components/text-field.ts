@@ -19,6 +19,7 @@ import {
   DestroyRef,
   Directive,
   ElementRef,
+  Injector,
   afterRenderEffect,
   afterNextRender,
   booleanAttribute,
@@ -33,6 +34,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { FORM_FIELD } from '@angular/forms/signals';
 
 export type TextFieldSize = 'sm' | 'md' | 'lg';
 
@@ -70,7 +72,6 @@ let nextId = 0;
     '[attr.aria-invalid]': 'field.invalid() || null',
     '(input)': 'read()',
     '(keydown.escape)': 'field.escape($event)',
-    '(document:reset)': 'reset($event)',
   },
 })
 export class UiInput {
@@ -81,6 +82,8 @@ export class UiInput {
   readonly el = inject<ElementRef<HTMLInputElement>>(ElementRef).nativeElement;
   protected readonly field = inject(UiTextField);
   private readonly destroy = inject(DestroyRef);
+  private readonly injector = inject(Injector);
+  private initial: unknown;
   readonly value = signal('');
   readonly disabled = signal(false);
   readonly readOnly = signal(false);
@@ -106,6 +109,11 @@ export class UiInput {
     }
     afterNextRender(() => {
       this.read();
+      const root = el.getRootNode();
+      const reset = (e: Event) => this.reset(e);
+      root.addEventListener('reset', reset);
+      this.destroy.onDestroy(() => root.removeEventListener('reset', reset));
+      this.initial = this.injector.get(FORM_FIELD, null, { self: true, optional: true })?.state().value();
       const view = el.ownerDocument.defaultView;
       if (!view?.MutationObserver) return;
       const watch = new view.MutationObserver(() => this.read());
@@ -123,8 +131,13 @@ export class UiInput {
     this.secret.set(el.type === 'password' || this.field.revealed());
   }
 
+  /** A native form reset; a signal form field puts back its first value and ends pristine and untouched. */
   protected reset(e: Event) {
-    if (e.target === this.el.form) setTimeout(() => this.read());
+    if (e.target !== this.el.form) return;
+    setTimeout(() => {
+      if (!e.defaultPrevented) this.injector.get(FORM_FIELD, null, { self: true, optional: true })?.state().reset(this.initial);
+      this.read();
+    });
   }
 }
 
@@ -198,6 +211,8 @@ const SIZES: Record<TextFieldSize, Record<string, string>> = {
   styles: `
     :host {
       --_t: var(--ui-look-tray, 0);
+      --_ph: var(--ui-text-placeholder);
+      --_pd: 0%;
       --_h: calc(var(--_h0) + var(--ui-space-1) * var(--_t));
       --_e: var(--ui-text-field-edge, var(--ui-hairline));
       --_w: calc(0.5px + 0.5px * var(--_t));
@@ -213,6 +228,7 @@ const SIZES: Record<TextFieldSize, Record<string, string>> = {
     label { font-weight: var(--ui-weight-medium); }
     .opt, .foot { color: var(--ui-text-muted); font-size: calc(var(--ui-text-sm) + 0.5px * var(--_t)); line-height: calc(var(--ui-leading-xs) + 1px * var(--_t)); }
     .box {
+      --ui-text-placeholder: color-mix(in srgb, var(--ui-text) var(--_pd), var(--_ph));
       display: flex;
       align-items: center;
       gap: var(--ui-space-1-5);
@@ -235,9 +251,10 @@ const SIZES: Record<TextFieldSize, Record<string, string>> = {
       --_w: 1px;
       --_e: color-mix(in srgb, var(--ui-danger) 55%, transparent);
       --_fill: color-mix(in srgb, var(--ui-danger-soft) calc(50% * var(--_t)), var(--ui-bg-surface));
+      --_pd: calc(10% * var(--_t));
     }
     :host([data-invalid]) .box:focus-within { --_e: var(--ui-danger); }
-    :host([data-readonly]) .box { --_fill: var(--ui-bg-subtle); }
+    :host([data-readonly]) .box { --_fill: var(--ui-bg-subtle); --_pd: 10%; }
     :host([data-disabled]) { opacity: var(--ui-disabled-opacity); }
     :host([data-disabled]) .box { cursor: not-allowed; --_e: var(--ui-hairline); }
     .box[data-nudge] { animation: ui-nudge calc(320ms * var(--ui-motion-scale)) var(--ui-ease-out); }
@@ -254,9 +271,6 @@ const SIZES: Record<TextFieldSize, Record<string, string>> = {
     @media (pointer: coarse) {
       :host { --_h: calc(var(--_ht) + var(--ui-space-1) * var(--_t)); }
       .box { font-size: var(--ui-text-field-touch); }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .box[data-nudge] { animation: none; }
     }
     @media (forced-colors: active) {
       .box { border-color: CanvasText; }

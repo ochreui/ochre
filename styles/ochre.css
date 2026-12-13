@@ -460,11 +460,11 @@
 .ui-textarea[data-grow] {
   transition: height var(--ui-duration-4) var(--ui-ease-out);
 }
-.ui-textarea::placeholder,
 /* The box around the field shows focus; keep page-wide focus rings off the bare input. */
 .ui-input:focus-visible {
   outline: 0;
 }
+.ui-textarea::placeholder,
 .ui-input::placeholder {
   color: var(--ui-text-placeholder);
 }

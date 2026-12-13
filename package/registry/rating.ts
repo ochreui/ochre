@@ -15,8 +15,10 @@
  */
 import {
   Component,
+  DestroyRef,
   Directive,
   ElementRef,
+  Injector,
   afterNextRender,
   booleanAttribute,
   computed,
@@ -30,8 +32,8 @@ import {
   signal,
   type WritableSignal,
 } from '@angular/core';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import type { FormValueControl } from '@angular/forms/signals';
+import { ControlValueAccessor, NG_VALUE_ACCESSOR, NgControl } from '@angular/forms';
+import { FORM_FIELD, type FormValueControl } from '@angular/forms/signals';
 
 export type RatingSize = 'sm' | 'md' | 'lg';
 export type ThumbsValue = 'up' | 'down' | null;
@@ -95,15 +97,21 @@ abstract class Group<T> implements ControlValueAccessor {
   private onChange: (v: T) => void = () => {};
   private onTouched: () => void = () => {};
   private initial?: T;
+  private readonly injector = inject(Injector);
 
   protected abstract readonly tag: string;
 
   constructor() {
     // defineProperty, not assignment: the server-side DOM makes focus read-only.
     Object.defineProperty(this.host, 'focus', { value: (options?: FocusOptions) => this.focus(options), configurable: true, writable: true });
+    const destroy = inject(DestroyRef);
     afterNextRender(() => {
       const el = this.host;
       this.initial = this.state();
+      const root = el.getRootNode();
+      const reset = (e: Event) => this.formReset(e);
+      root.addEventListener('reset', reset);
+      destroy.onDestroy(() => root.removeEventListener('reset', reset));
       if (isDevMode() && !this.readonly() && !this.ariaLabel() && !el.hasAttribute('aria-labelledby')) {
         console.warn(`${this.tag}: give it an aria-label or aria-labelledby that says what is being rated.`, el);
       }
@@ -121,12 +129,17 @@ abstract class Group<T> implements ControlValueAccessor {
     this.onChange(v);
   }
 
-  /** With a name, a native form reset puts back the value it started with. */
+  /** A native form reset puts back the first value with a name or a signal field (ending pristine); form directives reset their own. */
   protected formReset(e: Event) {
-    if (!this.name() || e.target !== this.host.closest('form')) return;
+    if (e.target !== this.host.closest('form')) return;
     setTimeout(() => {
+      if (e.defaultPrevented) return;
       const v = this.initial as T;
-      if (!e.defaultPrevented && this.state() !== v) this.commit(v);
+      const opts = { self: true, optional: true } as const;
+      const signalField = this.injector.get(FORM_FIELD, null, opts);
+      if (signalField) return signalField.state().reset(v);
+      if (!this.name() || (this.injector.get(NgControl, null, opts) as { formDirective?: unknown } | null)?.formDirective) return;
+      if (this.state() !== v) this.commit(v);
     });
   }
 
@@ -171,7 +184,6 @@ abstract class Group<T> implements ControlValueAccessor {
     '(keydown)': 'key($event)',
     '(pointerleave)': 'hover.set(null)',
     '(focusout)': 'left($event)',
-    '(document:reset)': 'formReset($event)',
   },
   template: `
     @for (i of stars(); track i) {
@@ -363,7 +375,6 @@ export class UiRating extends Group<number | null> implements FormValueControl<n
     '[attr.data-readonly]': 'readonly() || null',
     '(keydown)': 'key($event)',
     '(focusout)': 'left($event)',
-    '(document:reset)': 'formReset($event)',
   },
   template: `
     @for (k of kinds; track k) {

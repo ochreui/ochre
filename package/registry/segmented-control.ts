@@ -22,6 +22,7 @@ import {
   DestroyRef,
   Directive,
   ElementRef,
+  Injector,
   OnInit,
   afterNextRender,
   afterRenderEffect,
@@ -37,8 +38,8 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import type { FormValueControl } from '@angular/forms/signals';
+import { ControlValueAccessor, NG_VALUE_ACCESSOR, NgControl } from '@angular/forms';
+import { FORM_FIELD, type FormValueControl } from '@angular/forms/signals';
 
 export type SegmentedVariant = 'tray' | 'buttons' | 'underline';
 export type SegmentedSize = 'sm' | 'md' | 'lg';
@@ -111,7 +112,6 @@ const SIZES: Record<SegmentedSize, Record<string, string>> = {
     '(pointerup)': 'up()',
     '(pointercancel)': 'end()',
     '(focusout)': 'left($event)',
-    '(document:reset)': 'formReset($event)',
   },
   template: `
     <div class="sc" #sc (scroll)="fade()" [style]="scStyle">
@@ -243,6 +243,7 @@ export class UiSegmentedControl<T = string> implements ControlValueAccessor, For
   private readonly ro?: ResizeObserver;
   private lastLeft?: number;
   private initial: T | null = null;
+  private readonly injector = inject(Injector);
   private onChange: (v: T | null) => void = () => {};
   private onTouched: () => void = () => {};
 
@@ -264,6 +265,10 @@ export class UiSegmentedControl<T = string> implements ControlValueAccessor, For
     });
     afterNextRender(() => {
       this.initial = this.current();
+      const root = this.host.getRootNode();
+      const reset = (e: Event) => this.formReset(e);
+      root.addEventListener('reset', reset);
+      this.destroy.onDestroy(() => root.removeEventListener('reset', reset));
       const watch = view?.MutationObserver && new view.MutationObserver(() => this.place());
       watch?.observe(this.doc.documentElement, { attributes: true, subtree: true, attributeFilter: ['dir'] });
       if (isDevMode()) {
@@ -343,10 +348,16 @@ export class UiSegmentedControl<T = string> implements ControlValueAccessor, For
     this.onChange(v);
   }
 
-  /** A native form reset puts back the value the control started with. */
+  /** A native form reset puts back the first value with a name or a signal field (ending pristine); form directives reset their own. */
   protected formReset(e: Event) {
-    if (!this.name() || e.target !== this.host.closest('form')) return;
-    setTimeout(() => e.defaultPrevented || this.pick(this.initial));
+    if (e.target !== this.host.closest('form')) return;
+    setTimeout(() => {
+      if (e.defaultPrevented) return;
+      const opts = { self: true, optional: true } as const;
+      const signalField = this.injector.get(FORM_FIELD, null, opts);
+      if (signalField) return signalField.state().reset(this.initial);
+      if (this.name() && !(this.injector.get(NgControl, null, opts) as { formDirective?: unknown } | null)?.formDirective) this.pick(this.initial);
+    });
   }
 
   private hit(target: EventTarget | null) {

@@ -18,6 +18,7 @@ import {
   DestroyRef,
   Directive,
   ElementRef,
+  Injector,
   LOCALE_ID,
   afterNextRender,
   afterRenderEffect,
@@ -35,7 +36,8 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { ControlValueAccessor, NG_VALUE_ACCESSOR, NgControl } from '@angular/forms';
+import { FORM_FIELD } from '@angular/forms/signals';
 
 export type NumberInputSize = 'sm' | 'md' | 'lg';
 
@@ -83,7 +85,6 @@ const decimals = (n: number) => {
     '(compositionend)': 'typed()',
     '(blur)': 'commit(); touched()',
     '(keydown)': 'key($event)',
-    '(document:reset)': 'reset($event)',
   },
 })
 export class UiNumber implements ControlValueAccessor {
@@ -115,6 +116,8 @@ export class UiNumber implements ControlValueAccessor {
   readonly readOnly = signal(false);
   private readonly text = signal('');
   private committed: number | null = null;
+  private initial: number | null = null;
+  private readonly injector = inject(Injector);
   private roll?: Animation;
   private onChange: (v: number | null) => void = () => {};
   private onTouched: () => void = () => {};
@@ -161,6 +164,11 @@ export class UiNumber implements ControlValueAccessor {
         this.readOnly.set(el.readOnly);
       };
       read();
+      this.initial = this.current();
+      const root = el.getRootNode();
+      const reset = (e: Event) => this.reset(e);
+      root.addEventListener('reset', reset);
+      this.destroy.onDestroy(() => root.removeEventListener('reset', reset));
       const view = el.ownerDocument.defaultView;
       if (!view?.MutationObserver) return;
       const watch = new view.MutationObserver(read);
@@ -308,9 +316,17 @@ export class UiNumber implements ControlValueAccessor {
     }
   }
 
-  /** A native form reset puts back the input's value attribute; reading that beats a pending redraw of the old number. */
+  /** A native form reset puts back the input's value attribute; signal forms end pristine, form directives reset their own. */
   protected reset(e: Event) {
-    if (e.target === this.el.form) setTimeout(() => this.set(this.parse(this.el.defaultValue)));
+    if (e.target !== this.el.form) return;
+    setTimeout(() => {
+      if (e.defaultPrevented) return;
+      const opts = { self: true, optional: true } as const;
+      const signalField = this.injector.get(FORM_FIELD, null, opts);
+      signalField?.state().reset(this.initial);
+      if (signalField || (this.injector.get(NgControl, null, opts) as { formDirective?: unknown } | null)?.formDirective) this.show(this.current());
+      else this.set(this.parse(this.el.defaultValue));
+    });
   }
 
   writeValue(v: unknown) {
@@ -382,6 +398,8 @@ const SIZES: Record<NumberInputSize, Record<string, string>> = {
   styles: `
     :host {
       --_t: var(--ui-look-tray, 0);
+      --_ph: var(--ui-text-placeholder);
+      --_pd: 0%;
       --_h: calc(var(--_h0) + var(--ui-space-1) * var(--_t));
       --_e: var(--ui-text-field-edge, var(--ui-hairline));
       --_w: calc(0.5px + 0.5px * var(--_t));
@@ -397,6 +415,7 @@ const SIZES: Record<NumberInputSize, Record<string, string>> = {
     label { font-weight: var(--ui-weight-medium); }
     .opt, .foot { color: var(--ui-text-muted); font-size: calc(var(--ui-text-sm) + 0.5px * var(--_t)); line-height: calc(var(--ui-leading-xs) + 1px * var(--_t)); }
     .box {
+      --ui-text-placeholder: color-mix(in srgb, var(--ui-text) var(--_pd), var(--_ph));
       display: flex;
       align-items: center;
       gap: var(--ui-space-1);
@@ -418,9 +437,10 @@ const SIZES: Record<NumberInputSize, Record<string, string>> = {
       --_w: 1px;
       --_e: color-mix(in srgb, var(--ui-danger) 55%, transparent);
       --_fill: color-mix(in srgb, var(--ui-danger-soft) calc(50% * var(--_t)), var(--ui-bg-surface));
+      --_pd: calc(10% * var(--_t));
     }
     :host([data-invalid]) .box:has(input:focus) { --_e: var(--ui-danger); }
-    :host([data-readonly]) .box { --_fill: var(--ui-bg-subtle); }
+    :host([data-readonly]) .box { --_fill: var(--ui-bg-subtle); --_pd: 10%; }
     :host([data-disabled]) { opacity: var(--ui-disabled-opacity); }
     :host([data-disabled]) .box { cursor: not-allowed; --_e: var(--ui-hairline); }
     :host([data-disabled]) .steps button { opacity: 1; }
@@ -436,9 +456,6 @@ const SIZES: Record<NumberInputSize, Record<string, string>> = {
       :host { --_h: calc(var(--_ht) + var(--ui-space-1) * var(--_t)); }
       .box { font-size: var(--ui-text-field-touch); }
       .steps button { touch-action: manipulation; user-select: none; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .box[data-nudge] { animation: none; }
     }
     @media (forced-colors: active) {
       .box { border-color: CanvasText; }

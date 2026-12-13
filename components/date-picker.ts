@@ -17,7 +17,7 @@
  *   --ui-date-picker-radius           card corners (default 10px; Classic 16px)
  *   --ui-date-picker-cell             one day's cell (default 32px; Classic 34px; touch 40px)
  *   --ui-date-picker-day              the day inside it (default 28px; Classic 30px; touch 36px)
- *   --ui-date-picker-selected-bg      chosen day's chip (default: ink; Classic: sky blue)
+ *   --ui-date-picker-selected-bg      chosen day's chip (default: ink; Classic: blue)
  *   --ui-date-picker-selected-fg      its number
  *   --ui-date-picker-today            today's number (default: the blue of the today dot; Classic: ink)
  */
@@ -27,6 +27,7 @@ import {
   DestroyRef,
   Directive,
   ElementRef,
+  Injector,
   LOCALE_ID,
   PLATFORM_ID,
   afterNextRender,
@@ -46,7 +47,8 @@ import {
   viewChild,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { ControlValueAccessor, NG_VALUE_ACCESSOR, NgControl } from '@angular/forms';
+import { FORM_FIELD } from '@angular/forms/signals';
 import { OverlayRef } from './overlay';
 
 export type DateRule = (date: Date) => boolean;
@@ -61,9 +63,11 @@ export interface CalendarLabels {
 export interface DatePickerLabels extends CalendarLabels {
   optional: string;
   placeholder: string;
+  /** Read in the field's description when it is required. */
+  required: string;
 }
 
-const LABELS: DatePickerLabels = { previousMonth: 'Previous month', nextMonth: 'Next month', optional: 'Optional', placeholder: 'Pick a date' };
+const LABELS: DatePickerLabels = { previousMonth: 'Previous month', nextMonth: 'Next month', optional: 'Optional', placeholder: 'Pick a date', required: 'Required' };
 const OFFSET = 6;
 
 let nextId = 0;
@@ -194,7 +198,7 @@ const CHEVRON = 'M10 3.5 5.5 8l4.5 4.5';
     }
     [role='gridcell']:not([aria-disabled]):active { scale: 0.94; }
     [aria-selected='true'] {
-      background: var(--ui-date-picker-selected-bg, color-mix(in srgb, light-dark(color-mix(in oklab, var(--ui-hue-blue) 70%, var(--ui-bg-overlay)), var(--ui-info)) calc(100% * var(--_t)), var(--ui-bg-neutral-solid)));
+      background: var(--ui-date-picker-selected-bg, color-mix(in srgb, var(--ui-info) calc(100% * var(--_t)), var(--ui-bg-neutral-solid)));
       color: var(--ui-date-picker-selected-fg, var(--ui-text-on-neutral));
       font-weight: calc(500 + 100 * var(--_t));
       animation: pop calc(380ms * var(--_m)) var(--ui-ease-spring);
@@ -409,21 +413,20 @@ export class UiCalendar {
     type: 'button',
     'aria-haspopup': 'dialog',
     style:
-      'position: absolute; inset: 0; box-sizing: border-box; margin: 0; padding: 0 var(--_pe) 0 var(--_ps); border: 0; border-radius: inherit; outline: 0; background: none; color: var(--_fg); font: inherit; text-align: start; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: inherit; touch-action: manipulation; -webkit-tap-highlight-color: transparent',
+      'position: absolute; inset: 0; box-sizing: border-box; margin: 0; padding: 0 var(--_pe) 0 var(--_ps); border: 0; border-radius: inherit; outline: 0; background: none; color: color-mix(in srgb, var(--ui-text) var(--_pd), var(--_fg)); font: inherit; text-align: start; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: inherit; touch-action: manipulation; -webkit-tap-highlight-color: transparent',
     '[id]': 'id()',
     '[attr.name]': 'null',
     '[attr.required]': 'null',
+    '[attr.readonly]': 'null',
     '[attr.aria-labelledby]': 'labelledBy()',
     '[attr.aria-expanded]': 'open()',
     '[attr.aria-controls]': 'open() ? field.panelId : null',
     '[attr.aria-describedby]': 'describedBy()',
     '[attr.aria-invalid]': 'field.invalid() || null',
-    '[attr.aria-required]': 'required() || null',
     '[textContent]': 'display()',
     '(click)': 'field.toggle()',
     '(keydown)': 'field.key($event)',
     '(blur)': 'open() || onTouched()',
-    '(document:reset)': 'formReset($event)',
   },
 })
 export class UiDatePickerTrigger implements ControlValueAccessor {
@@ -447,8 +450,10 @@ export class UiDatePickerTrigger implements ControlValueAccessor {
   readonly placeholder = input<string>();
   /** Submits the day as `YYYY-MM-DD` with a native form, through a hidden input. */
   readonly name = input<string>();
-  /** Sets `aria-required`. Signal forms set it from the schema. */
+  /** Reads "Required" in the field's description. Signal forms set it from the schema. */
   readonly required = input(false, { transform: booleanAttribute });
+  /** Shows the day without opening the card. Signal forms set it from the schema. */
+  readonly readonly = input(false, { transform: booleanAttribute });
   readonly id = input(`ui-date-picker-${nextId++}`);
   /** Your own descriptions, kept alongside the field's. Set it as `aria-describedby="…"`, not `[attr.aria-describedby]`. */
   readonly ariaDescribedby = input<string>(undefined, { alias: 'aria-describedby' });
@@ -462,6 +467,7 @@ export class UiDatePickerTrigger implements ControlValueAccessor {
   /** Marks the field touched: on blur while closed, and when the card closes. */
   onTouched: () => void = () => {};
   private initial: Date | null = null;
+  private readonly injector = inject(Injector);
 
   readonly display = computed(() => {
     const v = this.value();
@@ -480,6 +486,10 @@ export class UiDatePickerTrigger implements ControlValueAccessor {
       this.initial = this.value();
       const read = () => this.disabled.set(el.disabled);
       read();
+      const root = el.getRootNode();
+      const reset = (e: Event) => this.formReset(e);
+      root.addEventListener('reset', reset);
+      destroy.onDestroy(() => root.removeEventListener('reset', reset));
       const view = el.ownerDocument.defaultView;
       if (!view?.MutationObserver) return;
       const watch = new view.MutationObserver(read);
@@ -501,13 +511,16 @@ export class UiDatePickerTrigger implements ControlValueAccessor {
     this.onChange(d);
   }
 
-  /** With a name, a native form reset puts back the day it started with. */
+  /** A native form reset puts back the first day with a name or a signal field (ending pristine); form directives reset their own. */
   protected formReset(event: Event) {
-    if (!this.name() || event.target !== this.el.form) return;
+    if (event.target !== this.el.form) return;
     setTimeout(() => {
       if (event.defaultPrevented) return;
       this.open.set(false);
-      this.choose(this.initial);
+      const opts = { self: true, optional: true } as const;
+      const signalField = this.injector.get(FORM_FIELD, null, opts);
+      if (signalField) return signalField.state().reset(this.initial);
+      if (this.name() && !(this.injector.get(NgControl, null, opts) as { formDirective?: unknown } | null)?.formDirective) this.choose(this.initial);
     });
   }
 
@@ -544,6 +557,7 @@ const SIZES: Record<DatePickerSize, Record<string, string>> = {
     '[attr.data-open]': 'open() || null',
     '[attr.data-invalid]': 'invalid() || null',
     '[attr.data-disabled]': 'trigger()?.disabled() || null',
+    '[attr.data-readonly]': 'trigger()?.readonly() || null',
     '[attr.data-empty]': '!trigger()?.value() || null',
     '[style]': 'sizes[size()]',
   },
@@ -570,11 +584,13 @@ const SIZES: Record<DatePickerSize, Record<string, string>> = {
     <div class="foot" [class.ui-sr]="!message()">
       <p #msg style="margin: 0" [id]="messageId" dir="auto" aria-live="polite">{{ message() }}</p>
     </div>
+    @if (trigger()?.required()) {<span hidden [id]="requiredId">{{ t().required }}</span>}
     @if (trigger()?.name(); as name) {<input type="hidden" [name]="name" [value]="submitted()" />}
   `,
   styles: `
     :host {
       --_t: var(--ui-look-tray, 0);
+      --_pd: 0%;
       --_h: calc(var(--_h0) + var(--ui-space-1) * var(--_t));
       --_e: var(--ui-text-field-edge, var(--ui-hairline));
       --_w: calc(0.5px + 0.5px * var(--_t));
@@ -590,12 +606,7 @@ const SIZES: Record<DatePickerSize, Record<string, string>> = {
       color: var(--ui-text);
       font: var(--ui-text-base) / var(--ui-leading-base) var(--ui-font-sans);
     }
-    :host([data-empty]) {
-      --_fg: light-dark(
-        color-mix(in srgb, var(--ui-text-muted) calc(44.5% - 6.5% * var(--_t)), var(--ui-bg-surface)),
-        color-mix(in srgb, var(--ui-text-muted) calc(47.5% - 11% * var(--_t)), var(--ui-bg-surface))
-      );
-    }
+    :host([data-empty]) { --_fg: var(--ui-text-placeholder); }
     .top, .foot { padding-inline: calc(2px * var(--_t)); }
     .opt, .foot { color: var(--ui-text-muted); font-size: calc(var(--ui-text-sm) + 0.5px * var(--_t)); line-height: calc(var(--ui-leading-xs) + 1px * var(--_t)); }
     .box {
@@ -618,10 +629,12 @@ const SIZES: Record<DatePickerSize, Record<string, string>> = {
       --_w: 1px;
       --_e: color-mix(in srgb, var(--ui-danger) 55%, transparent);
       --_fill: color-mix(in srgb, var(--ui-danger-soft) calc(50% * var(--_t)), var(--ui-bg-surface));
+      --_pd: calc(10% * var(--_t));
     }
     :host([data-invalid][data-open]) .box { --_e: var(--ui-danger); }
     :host([data-disabled]) { opacity: var(--ui-disabled-opacity); }
     :host([data-disabled]) .box { cursor: not-allowed; --_e: var(--ui-hairline); }
+    :host([data-readonly]) .box { cursor: default; }
     .box[data-nudge] { animation: ui-nudge calc(var(--ui-duration-4) * 1.07) var(--ui-ease-out); }
     :host([data-open]) .chev { rotate: 180deg; }
     :host([data-invalid]) p { color: var(--ui-danger); }
@@ -661,10 +674,11 @@ export class UiDatePicker {
   readonly panelId = `ui-date-picker-card-${this.uid}`;
   readonly labelId = `ui-date-picker-label-${this.uid}`;
   protected readonly messageId = `ui-date-picker-msg-${this.uid}`;
+  protected readonly requiredId = `ui-date-picker-req-${this.uid}`;
 
   readonly invalid = computed(() => !!this.error());
   protected readonly message = computed(() => this.error() || this.hint() || '');
-  readonly describers = computed(() => (this.message() ? [this.messageId] : []));
+  readonly describers = computed(() => [this.trigger()?.required() && this.requiredId, this.message() && this.messageId].filter((id): id is string => !!id));
   readonly open = computed(() => !!this.trigger()?.open());
   protected readonly submitted = computed(() => {
     const v = this.trigger()?.value();
@@ -693,7 +707,8 @@ export class UiDatePicker {
       was = now;
     });
     effect(() => {
-      if (this.trigger()?.disabled()) untracked(() => this.close(false));
+      const t = this.trigger();
+      if (t?.open() && (t.disabled() || t.readonly())) untracked(() => this.close(false));
     });
     let shown: string | undefined;
     afterRenderEffect(() => {
@@ -726,7 +741,7 @@ export class UiDatePicker {
   /** Opens the card with focus on the chosen day, else today, else the nearest day that can be picked. */
   show() {
     const t = this.trigger();
-    if (!t || t.disabled()) return;
+    if (!t || t.disabled() || t.readonly()) return;
     this.focusOnOpen = true;
     t.open.set(true);
   }
@@ -738,7 +753,7 @@ export class UiDatePicker {
   }
 
   key(e: KeyboardEvent) {
-    if (e.key === 'ArrowDown' && !e.altKey && !this.open()) {
+    if (e.key === 'ArrowDown' && !e.altKey && !this.open() && !this.trigger()?.readonly()) {
       e.preventDefault();
       this.show();
     }

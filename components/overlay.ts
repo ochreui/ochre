@@ -26,7 +26,7 @@ export interface OverlaySpot { side: OverlaySide; align: OverlayAlign; x: number
 
 const OPPOSITE = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' } as const;
 
-/** Where a layer of `size` goes next to `anchor`. `start` and `end` are logical: in RTL, start is the right edge. */
+/** Where a layer of `size` goes next to `anchor`. `start` and `end` are logical: in RTL, start is the right edge. With `keep`, `side` never flips. */
 export function placeOverlay(
   anchor: OverlayRect,
   size: { width: number; height: number },
@@ -36,6 +36,7 @@ export function placeOverlay(
   offset: number,
   rtl = false,
   margin = 8,
+  keep = false,
 ): OverlaySpot {
   const room = {
     top: anchor.top - offset - margin,
@@ -45,8 +46,8 @@ export function placeOverlay(
   };
   const across = (s: OverlaySide) => s === 'left' || s === 'right';
   const fits = (s: OverlaySide) => room[s] >= (across(s) ? size.width : size.height);
-  if (!fits(side) && room[OPPOSITE[side]] > room[side]) side = OPPOSITE[side];
-  if (across(side) && !fits(side)) side = fits('bottom') || (!fits('top') && room.bottom >= room.top) ? 'bottom' : 'top';
+  if (!keep && !fits(side) && room[OPPOSITE[side]] > room[side]) side = OPPOSITE[side];
+  if (!keep && across(side) && !fits(side)) side = fits('bottom') || (!fits('top') && room.bottom >= room.top) ? 'bottom' : 'top';
 
   const v = across(side);
   const maxHeight = Math.max(0, v ? view.height - 2 * margin : room[side]);
@@ -201,6 +202,8 @@ export interface OverlayOptions {
   side(): OverlaySide;
   align(): OverlayAlign;
   offset(): number;
+  /** Opt-in: while the anchor and the viewport stay put, growing never flips it; its height is capped instead. */
+  keepSide?(): boolean;
   /** Asked to close: set your open state to false, then call hide(). */
   dismiss(reason: OverlayDismiss): void;
 }
@@ -211,6 +214,7 @@ export class OverlayRef implements OverlayLayer {
   private held = false;
   private back: (Element | null)[] = [];
   private frame = 0;
+  private last?: { side: OverlaySide; at: string };
   private resize?: ResizeObserver;
   private seen?: IntersectionObserver;
   private vv?: VisualViewport | null;
@@ -243,6 +247,7 @@ export class OverlayRef implements OverlayLayer {
     const anchor = this.o.anchor();
     this.shown = true;
     this.held = false;
+    this.last = undefined;
     this.back = [this.o.trigger() ?? (anchor?.matches(TABBABLE) ? anchor : anchor && firstFocusable(anchor)), this.doc.activeElement];
     overlayStack(this.doc).add(this, anchor, settle);
     el.setAttribute('data-open', '');
@@ -308,18 +313,23 @@ export class OverlayRef implements OverlayLayer {
     }
     const area = visibleArea(this.doc);
     const r = anchor.getBoundingClientRect();
+    const at = [r.top, r.bottom, r.left, r.right, area.top, area.width, area.height].join();
+    const kept = this.o.keepSide?.() && this.last?.at === at ? this.last.side : undefined;
     const spot = placeOverlay(
       { left: r.left, right: r.right, width: r.width, height: r.height, top: r.top - area.top, bottom: r.bottom - area.top },
       { width: el.offsetWidth, height: el.offsetHeight - el.clientHeight + el.scrollHeight },
       area,
-      this.o.side(),
+      kept ?? this.o.side(),
       this.o.align(),
       this.o.offset(),
       this.win.getComputedStyle(anchor).direction === 'rtl',
+      8,
+      !!kept,
     );
     Object.assign(el.style, { left: `${spot.x}px`, top: `${spot.y + area.top}px`, maxHeight: `${spot.maxHeight}px`, transformOrigin: spot.origin });
     el.dataset['side'] = spot.side;
     el.dataset['align'] = spot.align;
+    this.last = { side: spot.side, at };
   }
 
   private readonly mark = () => (this.held = true);

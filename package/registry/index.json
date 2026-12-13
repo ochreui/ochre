@@ -1,5 +1,5 @@
 {
-  "version": "0.0.12",
+  "version": "0.0.13",
   "items": [
     {
       "name": "tokens",
@@ -518,6 +518,9 @@
         "tokens"
       ],
       "angular": 22,
+      "needs": [
+        "@angular/forms"
+      ],
       "title": "Text Field",
       "description": "One input for every form: label, hint and error in place, prefix and suffix, a clear ×, show password, copy, and a character count. Your own input inside, so every kind of Angular form just works.",
       "pro": false,
@@ -539,6 +542,9 @@
         "tokens"
       ],
       "angular": 22,
+      "needs": [
+        "@angular/forms"
+      ],
       "title": "Text Area",
       "description": "Several lines of text with a label, hint and error in place. It grows with what you type, gives more room on request, counts characters, and sends on ⌘ Enter. Your own textarea inside, so every kind of Angular form just works.",
       "pro": false,
@@ -587,6 +593,9 @@
         "tokens"
       ],
       "angular": 22,
+      "needs": [
+        "@angular/forms"
+      ],
       "title": "Switch",
       "description": "An on/off setting that takes effect at once, with a label and a description, at the start or the end of the row. Your own checkbox inside, so every kind of Angular form just works.",
       "pro": false,
@@ -608,6 +617,9 @@
         "tokens"
       ],
       "angular": 22,
+      "needs": [
+        "@angular/forms"
+      ],
       "title": "Checkbox",
       "description": "A real checkbox with a label and a quiet second line, a some-of-them dash for Select all, an inline error and a card row. The check draws itself. Your own input inside, so every kind of Angular form just works.",
       "pro": false,
@@ -715,6 +727,9 @@
         "tokens"
       ],
       "angular": 22,
+      "needs": [
+        "@angular/forms"
+      ],
       "title": "OTP Input",
       "description": "A verification code drawn as a row of boxes over one real input, so paste and SMS autofill fill it at once. A focus ring glides between the boxes; verifying shimmers, an error shakes and clears, and success turns into a Verified chip. A resend countdown is built in.",
       "pro": false,
@@ -2160,6 +2175,15 @@
       "files": []
     },
     {
+      "name": "date-range-picker",
+      "type": "component",
+      "title": "Date Range Picker",
+      "description": "A period for reports and dashboards: presets, two months with a live preview while you pick, a comparison with the period or the year before, and nothing changes until Apply.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
       "name": "agent-checkpoints",
       "type": "component",
       "title": "Agent Checkpoints",
@@ -2236,6 +2260,24 @@
       "type": "component",
       "title": "Data Table",
       "description": "A table people sort, filter, page and act on: typed columns or your own cells, checkboxes with a bar of actions, pinned columns, a sticky header, and loading, empty and error states.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
+      "name": "trend-chart",
+      "type": "component",
+      "title": "Trend Chart",
+      "description": "The chart on its own, for your card, tile or table row: a line, an area, bars or a sparkline from the same data, with a tooltip, this period against the last, and one highlighted day that several charts share.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
+      "name": "stat-card",
+      "type": "component",
+      "title": "Stat Card",
+      "description": "One number in a card: a quiet label, the value counting up, how it changed against the last period in green or red (lower can be better), and a sparkline under or beside it. The whole card can be a link, a button or a tab.",
       "pro": true,
       "plan": "pro",
       "files": []

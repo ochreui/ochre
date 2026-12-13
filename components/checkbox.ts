@@ -15,8 +15,10 @@
  */
 import {
   Component,
+  DestroyRef,
   Directive,
   ElementRef,
+  Injector,
   afterNextRender,
   booleanAttribute,
   computed,
@@ -27,6 +29,7 @@ import {
   isDevMode,
   signal,
 } from '@angular/core';
+import { FORM_FIELD } from '@angular/forms/signals';
 
 export type CheckboxVariant = 'plain' | 'card';
 
@@ -63,6 +66,17 @@ export class UiCheckboxInput {
 
   constructor() {
     effect(() => this.sync());
+    const injector = inject(Injector);
+    const destroy = inject(DestroyRef);
+    afterNextRender(() => {
+      const field = () => injector.get(FORM_FIELD, null, { self: true, optional: true });
+      const initial = field()?.state().value();
+      const root = this.el.getRootNode();
+      // A native reset flips the box without telling a signal form.
+      const reset = (e: Event) => e.target === this.el.form && setTimeout(() => e.defaultPrevented || field()?.state().reset(initial));
+      root.addEventListener('reset', reset);
+      destroy.onDestroy(() => root.removeEventListener('reset', reset));
+    });
   }
 
   /** A click clears the native flag; put it back until the app says otherwise. */

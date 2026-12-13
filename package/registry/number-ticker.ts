@@ -149,7 +149,14 @@ export class UiNumberTicker {
   constructor() {
     let first = true;
     let io: IntersectionObserver | undefined;
+    /** Hydrating server HTML: keep the printed digits unless the ticker turns out to be off-screen. */
+    let hydrating = !!this.host.firstChild;
     const onVisibility = () => this.doc.visibilityState === 'hidden' && this.frame && this.land();
+    const onPrint = () => {
+      clearTimeout(this.timer);
+      this.pending = false;
+      this.settle();
+    };
 
     afterRenderEffect(() => {
       const cells = this.cells();
@@ -165,23 +172,33 @@ export class UiNumberTicker {
         if (isDevMode() && !Number.isFinite(value)) {
           console.warn('ui-number-ticker: value is not a finite number, so it shows and announces as text.', this.host);
         }
-        this.pending = !this.still() && !!this.win?.IntersectionObserver;
+        const can = !!this.win?.IntersectionObserver;
+        this.pending = can && !hydrating && !this.still();
         for (const c of cells) if (c.d >= 0) this.track.set(c.key, this.pending ? [0, 0] : [c.d, c.d]);
         this.paint(0);
         this.doc.addEventListener('visibilitychange', onVisibility);
-        if (!this.win?.IntersectionObserver) return;
-        io = new this.win.IntersectionObserver(
+        this.win?.addEventListener('beforeprint', onPrint);
+        if (!can) return;
+        io = new this.win!.IntersectionObserver(
           (entries) => {
             const e = entries[entries.length - 1];
+            if (hydrating) {
+              hydrating = false;
+              if (!e.isIntersecting && !this.still()) {
+                this.pending = true;
+                for (const k of this.track.keys()) this.track.set(k, [0, 0]);
+                this.paint(0);
+              }
+            }
             this.seen = e.isIntersecting;
             if (!this.seen && this.frame) this.land();
             const view = e.rootBounds?.height ?? this.win?.innerHeight ?? 0;
-            if (this.pending && e.isIntersecting && (e.intersectionRatio >= 0.3 || (view > 0 && e.intersectionRect.height >= 0.3 * view))) {
+            if (this.pending && e.isIntersecting && (e.intersectionRatio >= 0.1 || e.intersectionRect.height >= Math.min(24, view / 4))) {
               this.pending = false;
               this.timer = setTimeout(() => this.roll(this.cells(), 1), this.delay());
             }
           },
-          { threshold: [0, ...Array.from({ length: 10 }, (_, i) => 0.3 / 2 ** i)] },
+          { threshold: [0, 0.1, ...Array.from({ length: 10 }, (_, i) => 0.25 / 2 ** i)] },
         );
         io.observe(this.host);
       });
@@ -192,6 +209,7 @@ export class UiNumberTicker {
       if (this.frame) this.win?.cancelAnimationFrame?.(this.frame);
       io?.disconnect();
       this.doc.removeEventListener('visibilitychange', onVisibility);
+      this.win?.removeEventListener('beforeprint', onPrint);
     });
   }
 
@@ -242,6 +260,12 @@ export class UiNumberTicker {
     this.paint(now);
     this.frame = this.win!.requestAnimationFrame(this.step);
   };
+
+  /** Puts every column on the digit of the current value at once. */
+  private settle(): void {
+    this.track = new Map(this.cells().filter((c) => c.d >= 0).map((c) => [c.key, [c.d, c.d]]));
+    this.land();
+  }
 
   /** Puts every column on its final digit at once. */
   private land(): void {

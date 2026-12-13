@@ -38,7 +38,8 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { ControlValueAccessor, NG_VALUE_ACCESSOR, NgControl } from '@angular/forms';
+import { FORM_FIELD } from '@angular/forms/signals';
 
 export interface TagInputLabels {
   optional: string;
@@ -97,7 +98,6 @@ const trimTag = (tag: string) => tag.trim();
     '(input)': 'typed($event)',
     '(keydown)': 'key($event)',
     '(paste)': 'paste($event)',
-    '(document:reset)': 'formReset($event)',
   },
 })
 export class UiTag implements ControlValueAccessor {
@@ -167,6 +167,10 @@ export class UiTag implements ControlValueAccessor {
         this.readOnly.set(el.readOnly);
       };
       read();
+      const root = el.getRootNode();
+      const reset = (e: Event) => this.formReset(e);
+      root.addEventListener('reset', reset);
+      this.destroy.onDestroy(() => root.removeEventListener('reset', reset));
       const view = el.ownerDocument.defaultView;
       if (!view?.MutationObserver) return;
       const watch = new view.MutationObserver(read);
@@ -341,15 +345,20 @@ export class UiTag implements ControlValueAccessor {
     this.onTouched();
   }
 
-  /** A native form reset puts back the chips it started with. */
+  /** A native form reset puts back the chips it started with; signal forms end pristine, form directives reset their own. */
   protected formReset(e: Event) {
-    if (!(e.target as Element | null)?.contains?.(this.el)) return;
+    const form = e.target as HTMLFormElement | null;
+    if (!form || (form !== this.el.form && !form.contains?.(this.el))) return;
     setTimeout(() => {
       if (e.defaultPrevented) return;
       this.write('');
       this.rejected.set('');
       this.over.set(false);
       this.armed.set(false);
+      const opts = { self: true, optional: true } as const;
+      const signalField = this.injector.get(FORM_FIELD, null, opts);
+      if (signalField) return signalField.state().reset([...this.initial]);
+      if ((this.injector.get(NgControl, null, opts) as { formDirective?: unknown } | null)?.formDirective) return;
       if (this.list().join('\n') !== this.initial.join('\n')) this.set(this.initial);
     });
   }
@@ -419,6 +428,8 @@ export class UiTag implements ControlValueAccessor {
   styles: `
     :host {
       --_t: var(--ui-look-tray, 0);
+      --_ph: var(--ui-text-placeholder);
+      --_pd: 0%;
       --_h: calc(var(--ui-control-h-md) + var(--ui-space-1) * var(--_t));
       --_row: var(--ui-space-6);
       --_e: var(--ui-text-field-edge, var(--ui-hairline));
@@ -426,7 +437,6 @@ export class UiTag implements ControlValueAccessor {
       --_d: calc(140ms * var(--ui-motion-scale));
       --_well: light-dark(var(--ui-bg-surface), color-mix(in srgb, var(--ui-text) calc(3.5% * (1 - var(--_t))), var(--ui-bg-surface)));
       --_fill: var(--_well);
-      --ui-text-placeholder: light-dark(color-mix(in srgb, var(--ui-text-muted) 68%, var(--_fill)), color-mix(in srgb, var(--ui-text-muted) 57%, var(--_fill)));
       display: flex;
       flex-direction: column;
       gap: calc(var(--ui-space-1-5) + 1px * var(--_t));
@@ -435,6 +445,7 @@ export class UiTag implements ControlValueAccessor {
       font: var(--ui-text-base) / var(--ui-leading-base) var(--ui-font-sans);
     }
     .box {
+      --ui-text-placeholder: color-mix(in srgb, var(--ui-text) var(--_pd), var(--_ph));
       background: var(--_fill);
       box-shadow: 0 0 0 var(--_w) var(--_e), 0 1px 2px color-mix(in srgb, var(--ui-gray-1000) 6%, transparent);
       font-size: calc(var(--ui-text-base) + 0.5px * var(--_t));
@@ -448,8 +459,9 @@ export class UiTag implements ControlValueAccessor {
       --_w: 1px;
       --_e: color-mix(in srgb, var(--ui-danger) 42%, transparent);
       --_fill: color-mix(in srgb, var(--ui-danger-soft) calc(50% * var(--_t)), var(--_well));
+      --_pd: calc(10% * var(--_t));
     }
-    :host([data-readonly]) .box { --_fill: var(--ui-bg-subtle); }
+    :host([data-readonly]) .box { --_fill: var(--ui-bg-subtle); --_pd: 10%; }
     :host([data-disabled]) .box { cursor: not-allowed; --_e: var(--ui-hairline); }
     @media (pointer: coarse) {
       :host { --_h: calc(var(--ui-space-8) + var(--ui-space-1-5) + var(--ui-space-1) * var(--_t)); --_row: calc(var(--ui-space-6) + var(--ui-space-1-5)); }

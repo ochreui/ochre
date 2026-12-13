@@ -22,6 +22,7 @@ import {
   DestroyRef,
   Directive,
   ElementRef,
+  Injector,
   PLATFORM_ID,
   Signal,
   afterEveryRender,
@@ -42,7 +43,8 @@ import {
   viewChild,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { ControlValueAccessor, NG_VALUE_ACCESSOR, NgControl } from '@angular/forms';
+import { FORM_FIELD } from '@angular/forms/signals';
 import { OverlayOptions, OverlayRef, placeOverlay } from './overlay';
 
 export type SelectSize = 'sm' | 'md' | 'lg';
@@ -141,7 +143,7 @@ export class UiOption {
     role: 'combobox',
     'aria-haspopup': 'listbox',
     style:
-      'position: absolute; inset: 0; box-sizing: border-box; margin: 0; padding: 0 var(--_pe) 0 var(--_ps); border: 0; border-radius: inherit; outline: 0; background: none; color: var(--_fg); font: inherit; text-align: start; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: inherit; touch-action: manipulation; -webkit-tap-highlight-color: transparent',
+      'position: absolute; inset: 0; box-sizing: border-box; margin: 0; padding: 0 var(--_pe) 0 var(--_ps); border: 0; border-radius: inherit; outline: 0; background: none; color: color-mix(in srgb, var(--ui-text) var(--_pd), var(--_fg)); font: inherit; text-align: start; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: inherit; touch-action: manipulation; -webkit-tap-highlight-color: transparent',
     '[id]': 'id()',
     '[attr.name]': 'null',
     '[attr.required]': 'null',
@@ -156,7 +158,6 @@ export class UiOption {
     '(keydown)': 'field.key($event)',
     '(keyup)': 'keyup($event)',
     '(blur)': 'blurred()',
-    '(document:reset)': 'formReset($event)',
   },
 })
 export class UiSelectTrigger<T = unknown> implements ControlValueAccessor {
@@ -182,6 +183,7 @@ export class UiSelectTrigger<T = unknown> implements ControlValueAccessor {
   private onChange: (v: T | null) => void = () => {};
   private onTouched: () => void = () => {};
   private initial: T | null = null;
+  private readonly injector = inject(Injector);
 
   protected readonly describedBy = computed(
     () => [this.ariaDescribedby(), ...this.field.describers()].filter(Boolean).join(' ') || null,
@@ -194,6 +196,10 @@ export class UiSelectTrigger<T = unknown> implements ControlValueAccessor {
       this.initial = this.value();
       const read = () => this.disabled.set(el.disabled);
       read();
+      const root = el.getRootNode();
+      const reset = (e: Event) => this.formReset(e);
+      root.addEventListener('reset', reset);
+      destroy.onDestroy(() => root.removeEventListener('reset', reset));
       const view = el.ownerDocument.defaultView;
       if (!view?.MutationObserver) return;
       const watch = new view.MutationObserver(read);
@@ -224,13 +230,16 @@ export class UiSelectTrigger<T = unknown> implements ControlValueAccessor {
     if (event.key === ' ') event.preventDefault();
   }
 
-  /** With a name, a native form reset puts back the value it started with. */
+  /** A native form reset puts back the first value with a name or a signal field (ending pristine); form directives reset their own. */
   protected formReset(event: Event) {
-    if (!this.name() || event.target !== this.el.form) return;
+    if (event.target !== this.el.form) return;
     setTimeout(() => {
       if (event.defaultPrevented) return;
       this.open.set(false);
-      this.choose(this.initial);
+      const opts = { self: true, optional: true } as const;
+      const signalField = this.injector.get(FORM_FIELD, null, opts);
+      if (signalField) return signalField.state().reset(this.initial);
+      if (this.name() && !(this.injector.get(NgControl, null, opts) as { formDirective?: unknown } | null)?.formDirective) this.choose(this.initial);
     });
   }
 
@@ -381,6 +390,7 @@ export class UiSelectList {
   styles: `
     :host {
       --_t: var(--ui-look-tray, 0);
+      --_pd: 0%;
       --_h: calc(var(--_h0) + var(--ui-space-1) * var(--_t));
       --_e: var(--ui-text-field-edge, var(--ui-hairline));
       --_w: calc(0.5px + 0.5px * var(--_t));
@@ -423,6 +433,7 @@ export class UiSelectList {
       --_w: 1px;
       --_e: color-mix(in srgb, var(--ui-danger) 55%, transparent);
       --_fill: color-mix(in srgb, var(--ui-danger-soft) calc(50% * var(--_t)), var(--ui-bg-surface));
+      --_pd: calc(10% * var(--_t));
     }
     :host([data-invalid][data-open]) .box { --_e: var(--ui-danger); }
     :host([data-disabled]) { opacity: var(--ui-disabled-opacity); }

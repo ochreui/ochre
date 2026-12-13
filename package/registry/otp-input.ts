@@ -21,6 +21,7 @@ import {
   DestroyRef,
   Directive,
   ElementRef,
+  Injector,
   afterNextRender,
   afterRenderEffect,
   booleanAttribute,
@@ -35,6 +36,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { FORM_FIELD } from '@angular/forms/signals';
 
 export type OtpStatus = 'idle' | 'verifying' | 'error' | 'success';
 export type OtpMode = 'numeric' | 'alphanumeric';
@@ -98,12 +100,11 @@ const ascii = (s: string) => s.replace(/[\uff01-\uff5e]/g, (c) => String.fromCha
     '(compositionend)': 'typed()',
     '(keydown)': 'key($event)',
     '(focus)': 'go(value().length)',
-    '(document:reset)': 'reset($event)',
   },
 })
 export class UiOtp {
   readonly id = input(`ui-otp-input-${nextId++}`);
-  /** Your own name for the field. Without it, the field's label or "Verification code, 6 digits". */
+  /** Your own name for the field. Without it, the label (or "Verification code") and the length: "Backup code, 8 characters". */
   readonly ariaLabel = input<string>(undefined, { alias: 'aria-label' });
   /** Your own descriptions, kept alongside the field's. Set it as `aria-describedby="…"`, not `[attr.aria-describedby]`. */
   readonly ariaDescribedby = input<string>(undefined, { alias: 'aria-describedby' });
@@ -111,6 +112,8 @@ export class UiOtp {
   readonly el = inject<ElementRef<HTMLInputElement>>(ElementRef).nativeElement;
   protected readonly field = inject(UiOtpInput);
   private readonly destroy = inject(DestroyRef);
+  private readonly injector = inject(Injector);
+  private initial: unknown;
   readonly value = signal('');
   readonly disabled = signal(false);
   private readonly at = signal(0);
@@ -122,8 +125,8 @@ export class UiOtp {
 
   protected readonly name = computed(() => {
     if (this.ariaLabel()) return this.ariaLabel();
-    if (this.labelled || this.field.label()) return null;
-    return [this.field.t().name, this.field.count()].filter(Boolean).join(', ');
+    if (this.labelled) return null;
+    return [this.field.label() || this.field.t().name, this.field.count()].filter(Boolean).join(', ');
   });
   protected readonly describedBy = computed(
     () => [this.ariaDescribedby(), this.field.message() ? this.field.msgId : ''].filter(Boolean).join(' ') || null,
@@ -144,6 +147,11 @@ export class UiOtp {
     }
     afterNextRender(() => {
       this.read();
+      const root = el.getRootNode();
+      const reset = (e: Event) => this.reset(e);
+      root.addEventListener('reset', reset);
+      this.destroy.onDestroy(() => root.removeEventListener('reset', reset));
+      this.initial = this.injector.get(FORM_FIELD, null, { self: true, optional: true })?.state().value();
       if (el.hasAttribute('autofocus')) el.focus({ preventScroll: true });
       const view = el.ownerDocument.defaultView;
       if (!view?.MutationObserver) return;
@@ -224,9 +232,11 @@ export class UiOtp {
     this.field.edited(prev, next);
   }
 
+  /** A native form reset; a signal form field puts back its first value and ends pristine and untouched. */
   protected reset(e: Event) {
     if (e.target !== this.el.form) return;
     setTimeout(() => {
+      if (!e.defaultPrevented) this.injector.get(FORM_FIELD, null, { self: true, optional: true })?.state().reset(this.initial);
       this.read();
       this.go(this.value().length);
     });
@@ -456,7 +466,7 @@ class UiOtpFoot {
   template: `
     <div class="q">
       @if (label()) {
-        <label [for]="ctl()?.id()">{{ label() }}<span class="ui-sr">, {{ count() }}</span></label>
+        <label [for]="ctl()?.id()">{{ label() }}</label>
       }
       <div class="row" (pointerdown)="press($event)" (click)="point($event)">
         <ui-otp-boxes />

@@ -309,6 +309,7 @@ class UiPricingAct {
     :host([data-lead]) { order: -1; }
     @container (width >= 520px) { :host([data-lead='5']) { order: 0; } }
     @container (width >= 700px) { :host([data-lead='7']) { order: 0; } :host(.wide) { grid-column: 1 / -1; display: grid; grid-template-columns: 200px minmax(0, 1fr) auto; align-items: center; } :host(.wide) .feats { display: grid; grid-template-columns: 1fr 1fr; } :host(.wide) .act { padding: 0; } :host(.sp.wide) { grid-template-columns: 210px minmax(0, 1fr) auto; gap: var(--ui-space-8); padding: calc(var(--_p) + 8px * (1 - var(--_t))); } }
+    :host { --_pm: initial; --_dm: initial; --_dl: initial; --_fg: initial; }
     :host(.sp) { --_pm: var(--ui-space-5); --_dm: 0; --_dl: 18px; }
     :host(.sp.wide) { --_pm: 0; --_fg: 10px 28px; }
     p, .nm { margin: 0; }

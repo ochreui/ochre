@@ -72,7 +72,7 @@ export class VerifyEmail {
 - Put <input uiOtp> inside <ui-otp-input>; bind it with [formField], formControl, formControlName or ngModel.
 - The app owns status: on (completed) set verifying, then success or error. The field goes quiet on the next keystroke by itself.
 - Set resendIn to show the resend line; (resend) fires when the button is pressed.
-- Without label, the input is named by labels.name plus the count; or set aria-label on the input.
+- The input is named by label (or labels.name) plus the count; or set aria-label on the input.
 
 ## Inputs
 
@@ -86,7 +86,7 @@ export class VerifyEmail {
 | `clearOnError` | `boolean` | true | Empties the boxes about 1 s after an error; typing cancels it. |
 | `resendIn` | `number` | none | Seconds before resend. Set it to show the countdown and the Resend button. |
 | `align` | `'start' \| 'center'` | 'start' | Where the boxes and the lines under them sit. |
-| `label` | `string` | none | Visible label above the boxes; otherwise the input is named "Verification code, 6 digits". |
+| `label` | `string` | none | Visible label above the boxes; the input is named by it plus the count ("Backup code, 8 characters"), otherwise "Verification code, 6 digits". |
 | `hint` | `string` | none | Quiet line under the boxes; the error replaces it. |
 | `labels` | `Partial<OtpInputLabels>` | English | Translations: name, digits, characters, verifying, verified, error, noCode, resendIn, resend, canResend, resent. |
 

@@ -20,6 +20,7 @@ import {
   DestroyRef,
   Directive,
   ElementRef,
+  Injector,
   PLATFORM_ID,
   ViewContainerRef,
   afterNextRender,
@@ -41,7 +42,8 @@ import {
   type ComponentRef,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { ControlValueAccessor, NG_VALUE_ACCESSOR, NgControl } from '@angular/forms';
+import { FORM_FIELD } from '@angular/forms/signals';
 import { OverlayDismiss, OverlayRef } from './overlay';
 
 export type ColorPreset = string | { value: string; label: string };
@@ -518,7 +520,6 @@ let nextId = 0;
     '(click)': 'toggle()',
     '(keydown.arrowdown)': 'arrow($event)',
     '(blur)': 'open() || onTouched()',
-    '(document:reset)': 'reset($event)',
   },
   template: `<span class="sw" aria-hidden="true"></span>@if (showValue()) {<span class="hex"><span class="ui-sr">{{ label() }}: </span>{{ face() }}</span>}@if (name()) {<input type="hidden" [name]="name()" [value]="hex()" />}`,
   styles: `
@@ -588,9 +589,11 @@ export class UiColorPicker extends UiColorControl {
   private shown = false;
   private first = true;
   private initial = '';
+  private readonly injector = inject(Injector);
 
   constructor() {
     super();
+    const destroy = inject(DestroyRef);
     afterRenderEffect(() => {
       const on = this.open() && !this.isDisabled();
       untracked(() => this.sync(on));
@@ -605,11 +608,15 @@ export class UiColorPicker extends UiColorControl {
     });
     afterNextRender(() => {
       this.initial = this.hex();
+      const root = this.el.getRootNode();
+      const reset = (e: Event) => this.reset(e);
+      root.addEventListener('reset', reset);
+      destroy.onDestroy(() => root.removeEventListener('reset', reset));
       if (isDevMode() && !this.label() && !this.ariaLabel() && !this.el.hasAttribute('aria-labelledby')) {
         console.warn('button[uiColorPicker]: give it a label or an aria-label.', this.el);
       }
     });
-    inject(DestroyRef).onDestroy(() => this.overlay?.hide(false));
+    destroy.onDestroy(() => this.overlay?.hide(false));
   }
 
   toggle() {
@@ -624,9 +631,16 @@ export class UiColorPicker extends UiColorControl {
     this.open.set(true);
   }
 
-  /** A native form reset puts back the first color. */
+  /** A native form reset puts back the first color; signal forms end pristine, form directives reset their own. */
   protected reset(e: Event) {
-    if (e.target === this.el.form) setTimeout(() => this.pick(read(this.initial, this.alpha(), this.hsva())));
+    if (e.target !== this.el.form) return;
+    setTimeout(() => {
+      if (e.defaultPrevented) return;
+      const opts = { self: true, optional: true } as const;
+      const signalField = this.injector.get(FORM_FIELD, null, opts);
+      if (signalField) return signalField.state().reset(this.initial);
+      if (!(this.injector.get(NgControl, null, opts) as { formDirective?: unknown } | null)?.formDirective) this.pick(read(this.initial, this.alpha(), this.hsva()));
+    });
   }
 
   private dismiss(reason: OverlayDismiss) {

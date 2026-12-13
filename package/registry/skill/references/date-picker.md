@@ -46,7 +46,7 @@ export class ExportSchedule {
 ## Rules
 - Put uiDatePicker on an empty <button> inside ui-date-picker.
 - Bind [formField], formControl(Name), ngModel or [(value)] on the button; the value is a Date at local midnight or null.
-- Use minDate / maxDate, not min / max; with [formField], set required and disabled in the schema.
+- Use minDate / maxDate, not min / max; with [formField], set required, readonly and disabled in the schema.
 - name posts YYYY-MM-DD (toIsoDay), never toISOString().
 - Pass the error string you want shown; the field doesn't read form state itself.
 - Without a label, give the button an aria-label.
@@ -73,7 +73,8 @@ export class ExportSchedule {
 | `today (UiDatePickerTrigger)` | `Date \| null \| undefined` | today | Where the today marker sits. |
 | `placeholder (UiDatePickerTrigger)` | `string` | labels.placeholder | Shown while no day is chosen. |
 | `name (UiDatePickerTrigger)` | `string` | none | Posts YYYY-MM-DD with a native form through a hidden input. |
-| `required (UiDatePickerTrigger)` | `boolean` | false | Sets aria-required; signal forms set it from the schema. |
+| `required (UiDatePickerTrigger)` | `boolean` | false | Reads "Required" in the field's description (a button can't carry aria-required); signal forms set it from the schema. |
+| `readonly (UiDatePickerTrigger)` | `boolean` | false | Shows the day but never opens (click, ArrowDown or open); default cursor. Signal forms set it from the schema. |
 | `id (UiDatePickerTrigger)` | `string` | generated | The button id. |
 | `aria-describedby (UiDatePickerTrigger)` | `string` | none | Your own descriptions, merged with the hint or error. |
 | `value (UiCalendar)` | `Date \| null` | null | Model. The chosen day; changes when a day is picked. |
@@ -95,6 +96,7 @@ export class ExportSchedule {
 | --- | --- | --- |
 | `optional` | `string` | Tag after the label. |
 | `placeholder` | `string` | Default placeholder ("Pick a date"). |
+| `required` | `string` | Read in the description of a required field ("Required"). |
 | `previousMonth` | `string` | Name of the previous-month arrow. |
 | `nextMonth` | `string` | Name of the next-month arrow. |
 
@@ -128,7 +130,7 @@ export class ExportSchedule {
 | `--ui-date-picker-radius` | `10px; Classic 16px` | Card corners. |
 | `--ui-date-picker-cell` | `32px; Classic 34px; touch 40px` | One day's cell; sets the card width. |
 | `--ui-date-picker-day` | `28px; Classic 30px; touch 36px` | The day inside the cell. |
-| `--ui-date-picker-selected-bg` | `var(--ui-bg-neutral-solid); Classic a sky blue mixed from var(--ui-hue-blue) (dark: var(--ui-info))` | Chosen day's chip. |
+| `--ui-date-picker-selected-bg` | `var(--ui-bg-neutral-solid); Classic var(--ui-info)` | Chosen day's chip. |
 | `--ui-date-picker-selected-fg` | `var(--ui-text-on-neutral)` | Chosen day's number. |
 | `--ui-date-picker-today` | `var(--ui-hue-blue), the today dot's blue; Classic var(--ui-text)` | Today's number. |
 
@@ -146,7 +148,7 @@ export class ExportSchedule {
 | Tab | Arrows, then the day tab stop, then out: the card closes. |
 
 ## Accessibility
-- Button with aria-haspopup=dialog, named by label + chosen day (aria-labelledby), described by hint or error.
+- Button with aria-haspopup=dialog, named by label + chosen day (aria-labelledby), described by "Required" when required, then hint or error.
 - Non-modal dialog named by the month title (aria-live polite).
 - Grid with one roving tab stop; gridcells carry the full date once, aria-selected, aria-current=date, aria-disabled.
 - Ruled-out and out-of-range days stay focusable; Enter, Space and clicks do nothing on them.

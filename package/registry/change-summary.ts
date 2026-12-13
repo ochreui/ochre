@@ -87,7 +87,7 @@ export class UiChangeSummaryIcon {}
                 <span class="tile" [attr.data-tone]="c.tone" aria-hidden="true" style="display: grid; flex: none; place-items: center; inline-size: 20px; block-size: 20px; border-radius: calc(5px + 1px * var(--_t)); background: var(--_b); color: var(--_c)"
                   ><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" [style.rotate]="turn[c.direction ?? direction[c.tone]]" style="inline-size: var(--ui-icon-xs); block-size: var(--ui-icon-xs); stroke-width: calc(1.25px + .35px * var(--_t))"><path d="M6 9.5v-7M3 5.5l3-3 3 3" /></svg
                 ></span>
-                <span dir="auto" style="position: relative; min-inline-size: 0; color: var(--ui-text-muted); white-space: pre-line; overflow-wrap: anywhere">{{ c.change }}@if (words()[c.tone]; as w) {<span class="ui-sr">, {{ w }}</span>}</span>
+                <span dir="auto" style="position: relative; min-inline-size: 0; color: var(--ui-text-muted); white-space: pre-line; overflow-wrap: anywhere">@if (words()[c.tone]; as w) {<span aria-hidden="true">{{ c.change }}</span><span class="ui-sr">{{ c.change }}, {{ w }}</span>} @else {<span>{{ c.change }}</span>}</span>
               </dd>
             </div>
           }

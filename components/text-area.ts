@@ -18,6 +18,7 @@ import {
   DestroyRef,
   Directive,
   ElementRef,
+  Injector,
   LOCALE_ID,
   afterNextRender,
   afterRenderEffect,
@@ -35,6 +36,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { FORM_FIELD } from '@angular/forms/signals';
 
 export interface TextAreaLabels {
   optional: string;
@@ -68,7 +70,6 @@ function inserted(was: string, now: string) {
     '[attr.aria-keyshortcuts]': "field.submitShortcut() ? 'Meta+Enter Control+Enter' : null",
     '(input)': 'read(); field.typed()',
     '(keydown)': 'field.key($event)',
-    '(document:reset)': 'reset($event)',
   },
 })
 export class UiTextarea {
@@ -79,6 +80,8 @@ export class UiTextarea {
   readonly el = inject<ElementRef<HTMLTextAreaElement>>(ElementRef).nativeElement;
   protected readonly field = inject(UiTextArea);
   private readonly destroy = inject(DestroyRef);
+  private readonly injector = inject(Injector);
+  private initial: unknown;
   readonly value = signal('');
   readonly disabled = signal(false);
   readonly readOnly = signal(false);
@@ -103,6 +106,11 @@ export class UiTextarea {
     }
     afterNextRender(() => {
       this.read();
+      const root = el.getRootNode();
+      const reset = (e: Event) => this.reset(e);
+      root.addEventListener('reset', reset);
+      this.destroy.onDestroy(() => root.removeEventListener('reset', reset));
+      this.initial = this.injector.get(FORM_FIELD, null, { self: true, optional: true })?.state().value();
       const view = el.ownerDocument.defaultView;
       if (!view?.MutationObserver) return;
       const watch = new view.MutationObserver(() => this.read());
@@ -119,9 +127,11 @@ export class UiTextarea {
     this.maxLength.set(el.maxLength);
   }
 
+  /** A native form reset; a signal form field puts back its first value and ends pristine and untouched. */
   protected reset(e: Event) {
     if (e.target !== this.el.form) return;
     setTimeout(() => {
+      if (!e.defaultPrevented) this.injector.get(FORM_FIELD, null, { self: true, optional: true })?.state().reset(this.initial);
       this.read();
       this.field.fit();
     });
@@ -163,6 +173,8 @@ export class UiTextarea {
   styles: `
     :host {
       --_t: var(--ui-look-tray, 0);
+      --_ph: var(--ui-text-placeholder);
+      --_pd: 0%;
       --_e: var(--ui-text-field-edge, var(--ui-hairline));
       --_w: calc(0.5px + 0.5px * var(--_t));
       --_fill: var(--ui-bg-surface);
@@ -182,6 +194,7 @@ export class UiTextarea {
     label { font-weight: var(--ui-weight-medium); }
     .opt, .foot { color: var(--ui-text-muted); font-size: calc(var(--ui-text-sm) + 0.5px * var(--_t)); line-height: calc(var(--ui-leading-xs) + 1px * var(--_t)); }
     .box {
+      --ui-text-placeholder: color-mix(in srgb, var(--ui-text) var(--_pd), var(--_ph));
       position: relative;
       display: flex;
       border: 1px solid transparent;
@@ -198,9 +211,10 @@ export class UiTextarea {
       --_w: 1px;
       --_e: color-mix(in srgb, var(--ui-danger) 55%, transparent);
       --_fill: color-mix(in srgb, var(--ui-danger-soft) calc(50% * var(--_t)), var(--ui-bg-surface));
+      --_pd: calc(10% * var(--_t));
     }
     :host([data-invalid]) .box:focus-within { --_e: var(--ui-danger); }
-    :host([data-readonly]) .box { --_fill: var(--ui-bg-subtle); }
+    :host([data-readonly]) .box { --_fill: var(--ui-bg-subtle); --_pd: 10%; }
     :host([data-disabled]) { opacity: var(--ui-disabled-opacity); }
     :host([data-disabled]) .box { cursor: not-allowed; --_e: var(--ui-hairline); }
     :host([data-disabled]) .corner { opacity: 1; }

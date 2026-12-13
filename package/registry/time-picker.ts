@@ -20,6 +20,7 @@ import {
   DestroyRef,
   Directive,
   ElementRef,
+  Injector,
   LOCALE_ID,
   PLATFORM_ID,
   afterNextRender,
@@ -39,7 +40,8 @@ import {
   viewChild,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { ControlValueAccessor, NG_VALUE_ACCESSOR, NgControl } from '@angular/forms';
+import { FORM_FIELD } from '@angular/forms/signals';
 import { OverlayOptions, OverlayRef, placeOverlay } from './overlay';
 
 export type TimePickerSize = 'sm' | 'md' | 'lg';
@@ -163,7 +165,6 @@ export interface TimeRow {
     '(click)': 'field.clicked()',
     '(keydown)': 'field.key($event)',
     '(blur)': 'blurred()',
-    '(document:reset)': 'reset($event)',
   },
 })
 export class UiTimeInput implements ControlValueAccessor {
@@ -196,6 +197,7 @@ export class UiTimeInput implements ControlValueAccessor {
   private readonly appLocale = inject(LOCALE_ID);
   readonly disabled = signal(false);
   private initial: string | null = null;
+  private readonly injector = inject(Injector);
   private onChange: (v: string | null) => void = () => {};
   private onTouched: () => void = () => {};
 
@@ -251,6 +253,10 @@ export class UiTimeInput implements ControlValueAccessor {
       this.initial = this.value();
       const read = () => this.disabled.set(el.disabled);
       read();
+      const root = el.getRootNode();
+      const reset = (e: Event) => this.reset(e);
+      root.addEventListener('reset', reset);
+      destroy.onDestroy(() => root.removeEventListener('reset', reset));
       const view = el.ownerDocument.defaultView;
       if (!view?.MutationObserver) return;
       const watch = new view.MutationObserver(read);
@@ -315,13 +321,17 @@ export class UiTimeInput implements ControlValueAccessor {
     this.open.set(false);
   }
 
-  /** A native form reset puts back the time it started with. */
+  /** A native form reset puts back the time it started with; signal forms end pristine, form directives reset their own. */
   protected reset(event: Event) {
     if (event.target !== this.el.form) return;
     setTimeout(() => {
       if (event.defaultPrevented) return;
       this.open.set(false);
-      this.choose(asTime(this.initial));
+      const opts = { self: true, optional: true } as const;
+      const signalField = this.injector.get(FORM_FIELD, null, opts);
+      signalField?.state().reset(asTime(this.initial));
+      if (signalField || (this.injector.get(NgControl, null, opts) as { formDirective?: unknown } | null)?.formDirective) this.revert();
+      else this.choose(asTime(this.initial));
     });
   }
 
@@ -508,11 +518,12 @@ type Scroll = 'center' | 'near' | 'none';
   styles: `
     :host {
       --_t: var(--ui-look-tray, 0);
+      --_ph: var(--ui-text-placeholder);
+      --_pd: 0%;
       --_h: calc(var(--_h0) + var(--ui-space-1) * var(--_t));
       --_e: var(--ui-text-field-edge, var(--ui-hairline));
       --_w: calc(0.5px + 0.5px * var(--_t));
       --_fill: var(--ui-bg-surface);
-      --ui-text-placeholder: light-dark(color-mix(in srgb, var(--ui-text-muted) 49%, var(--_fill)), color-mix(in srgb, var(--ui-text-muted) 51%, var(--_fill)));
       display: flex;
       flex-direction: column;
       gap: calc(var(--ui-space-1-5) + 1px * var(--_t));
@@ -524,6 +535,7 @@ type Scroll = 'center' | 'near' | 'none';
     label { font-weight: var(--ui-weight-medium); }
     .opt, .foot { color: var(--ui-text-muted); font-size: calc(var(--ui-text-sm) + 0.5px * var(--_t)); line-height: calc(var(--ui-leading-xs) + 1px * var(--_t)); }
     .box {
+      --ui-text-placeholder: color-mix(in srgb, var(--ui-text) var(--_pd), var(--_ph));
       display: flex;
       align-items: center;
       gap: var(--ui-space-2);
@@ -545,6 +557,7 @@ type Scroll = 'center' | 'near' | 'none';
       --_w: 1px;
       --_e: color-mix(in srgb, var(--ui-danger) 55%, transparent);
       --_fill: color-mix(in srgb, var(--ui-danger-soft) calc(50% * var(--_t)), var(--ui-bg-surface));
+      --_pd: calc(10% * var(--_t));
     }
     :host([data-invalid]) .box:focus-within { --_e: var(--ui-danger); }
     :host([data-disabled]) { opacity: var(--ui-disabled-opacity); }

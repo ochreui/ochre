@@ -13,7 +13,8 @@
  *   --ui-switch-thumb        off thumb (default: light in both themes)
  *   --ui-switch-thumb-on     on thumb (default: the text colour on ink)
  */
-import { Component, Directive, ElementRef, afterNextRender, computed, contentChild, inject, input, isDevMode } from '@angular/core';
+import { Component, DestroyRef, Directive, ElementRef, Injector, afterNextRender, computed, contentChild, inject, input, isDevMode } from '@angular/core';
+import { FORM_FIELD } from '@angular/forms/signals';
 
 export type SwitchSize = 'sm' | 'md';
 export type SwitchPlacement = 'start' | 'end';
@@ -45,6 +46,20 @@ export class UiSwitchInput {
   protected readonly describedBy = computed(
     () => [this.ariaDescribedby(), this.field.description() ? this.field.descId : ''].filter(Boolean).join(' ') || null,
   );
+
+  constructor() {
+    const injector = inject(Injector);
+    const destroy = inject(DestroyRef);
+    afterNextRender(() => {
+      const field = () => injector.get(FORM_FIELD, null, { self: true, optional: true });
+      const initial = field()?.state().value();
+      const root = this.el.getRootNode();
+      // A native reset flips the box without telling a signal form.
+      const reset = (e: Event) => e.target === this.el.form && setTimeout(() => e.defaultPrevented || field()?.state().reset(initial));
+      root.addEventListener('reset', reset);
+      destroy.onDestroy(() => root.removeEventListener('reset', reset));
+    });
+  }
 }
 
 @Component({

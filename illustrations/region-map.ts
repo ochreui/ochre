@@ -203,7 +203,7 @@ let nextId = 0;
     .hl, [role=option] { box-sizing: border-box; block-size: 32px; border-radius: var(--ui-region-map-row-radius, 10px); }
     .hl { position: absolute; top: 5px; left: 5px; inline-size: 160px; background: color-mix(in srgb, var(--ui-text) 4%, var(--ui-bg-overlay)); transition: opacity calc(160ms * var(--_k)); }
     .hl[data-glide] { transition: opacity calc(160ms * var(--_k)), translate calc(190ms * var(--_k)) cubic-bezier(0.1, 0.9, 0.2, 1); }
-    [data-kbd] .hl { box-shadow: inset 0 0 0 1px var(--ui-border-input); }
+    [data-kbd] .hl { box-shadow: inset 0 0 0 1px var(--ui-text-muted); }
     [role=option] { position: relative; display: flex; align-items: center; gap: var(--ui-space-2); padding-block: 7px; padding-inline: var(--ui-space-2-5) var(--ui-space-2); cursor: pointer; user-select: none; }
     .ck { margin-inline-start: auto; inline-size: 15px; block-size: 15px; opacity: 0; scale: 0.6; transition: calc(160ms * var(--_k)) var(--ui-ease-out); transition-property: opacity, scale; }
     [aria-selected=true] .ck { opacity: 1; scale: 1; transition-duration: calc(260ms * var(--_k)); }
