@@ -141,12 +141,14 @@ export class UiOption {
   host: {
     type: 'button',
     role: 'combobox',
-    'aria-haspopup': 'listbox',
     style:
       'position: absolute; inset: 0; box-sizing: border-box; margin: 0; padding: 0 var(--_pe) 0 var(--_ps); border: 0; border-radius: inherit; outline: 0; background: none; color: color-mix(in srgb, var(--ui-text) var(--_pd), var(--_fg)); font: inherit; text-align: start; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: inherit; touch-action: manipulation; -webkit-tap-highlight-color: transparent',
     '[id]': 'id()',
     '[attr.name]': 'null',
     '[attr.required]': 'null',
+    '[attr.readonly]': 'null',
+    '[attr.aria-readonly]': 'readonly() || null',
+    '[attr.aria-haspopup]': "readonly() ? null : 'listbox'",
     '[attr.aria-expanded]': 'open()',
     '[attr.aria-controls]': 'open() ? field.listId : null',
     '[attr.aria-activedescendant]': 'open() ? (field.activeOption()?.id ?? null) : null',
@@ -173,6 +175,8 @@ export class UiSelectTrigger<T = unknown> implements ControlValueAccessor {
   readonly name = input<string>();
   /** Sets `aria-required`. Signal forms set it from the schema. */
   readonly required = input(false, { transform: booleanAttribute });
+  /** Shows the value without opening the list. Signal forms set it from the schema. */
+  readonly readonly = input(false, { transform: booleanAttribute });
   readonly id = input(`ui-select-${nextId++}`);
   /** Your own descriptions, kept alongside the field's. Set it as `aria-describedby="…"`, not `[attr.aria-describedby]`. */
   readonly ariaDescribedby = input<string>(undefined, { alias: 'aria-describedby' });
@@ -362,6 +366,7 @@ export class UiSelectList {
     '[attr.data-open]': 'open() || null',
     '[attr.data-invalid]': 'invalid() || null',
     '[attr.data-disabled]': 'trigger()?.disabled() || null',
+    '[attr.data-readonly]': 'trigger()?.readonly() || null',
     '[attr.data-empty]': '!selected() || null',
     '[attr.data-icon]': '!!selected()?.icon() || null',
     '[style]': 'sizes[size()]',
@@ -373,7 +378,7 @@ export class UiSelectList {
         @if (optional()) {<span class="opt" aria-hidden="true">{{ t().optional }}</span>}
       </div>
     }
-    <div #box class="box" [attr.title]="clipped() ? display() : null" [attr.data-nudge]="nudge() || null" (animationend)="$event.target === $event.currentTarget && nudge.set(false)" (animationcancel)="$event.target === $event.currentTarget && nudge.set(false)">
+    <div #box class="box" [style.cursor]="trigger()?.readonly() ? 'default' : null" [attr.title]="clipped() ? display() : null" [attr.data-nudge]="nudge() || null" (animationend)="$event.target === $event.currentTarget && nudge.set(false)" (animationcancel)="$event.target === $event.currentTarget && nudge.set(false)">
       <ng-content select="button" />
       <span #icon class="icon" aria-hidden="true"></span>
       <svg class="chev ui-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 6.25 8 9.75l3.5-3.5" /></svg>
@@ -522,7 +527,8 @@ export class UiSelect {
       was = now;
     });
     effect(() => {
-      if (this.trigger()?.disabled()) untracked(() => this.close());
+      const t = this.trigger();
+      if (t?.open() && (t.disabled() || t.readonly())) untracked(() => this.close());
     });
     let shown: string | undefined;
     afterRenderEffect(() => {
@@ -584,7 +590,7 @@ export class UiSelect {
   /** Opens the list with the chosen option active. `keyboard` shows the ring on the active option. */
   show(keyboard: boolean) {
     const t = this.trigger();
-    if (!t || t.disabled()) return;
+    if (!t || t.disabled() || t.readonly()) return;
     this.kbd.set(keyboard);
     if (!t.open()) this.prime();
     t.open.set(true);
@@ -610,7 +616,7 @@ export class UiSelect {
 
   key(e: KeyboardEvent) {
     const t = this.trigger();
-    if (!t || t.disabled() || e.isComposing) return;
+    if (!t || t.disabled() || t.readonly() || e.isComposing) return;
     const open = t.open();
     const k = e.key;
     const go = (fn: () => unknown) => {

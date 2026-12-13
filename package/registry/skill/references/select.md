@@ -71,6 +71,7 @@ export class DeploySettings {
 | `compareWith (UiSelectTrigger)` | `(a: T, b: T) => boolean` | Object.is | Matches the value to an option, for object values. |
 | `name (UiSelectTrigger)` | `string` | none | Submits String(value) through a hidden input. |
 | `required (UiSelectTrigger)` | `boolean` | false | Sets aria-required; signal forms set it from the schema. |
+| `readonly (UiSelectTrigger)` | `boolean` | false | Shows the value but never opens (click, keys, type-ahead or open); default cursor. Signal forms set it from the schema. |
 | `id (UiSelectTrigger)` | `string` | generated | Kept; the label's for points at it. |
 | `aria-describedby (UiSelectTrigger)` | `string` | none | Your own descriptions, kept alongside the hint or error. Set it as aria-describedby="…", not [attr.aria-describedby]. |
 | `value (UiOption)` | `unknown` | none | What the form gets when it is picked. |

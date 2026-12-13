@@ -73,6 +73,7 @@ export class AgentColor {
 | `name (UiColorPicker)` | `string` | none | Submits the hex through a hidden input; native form reset restores the first color. |
 | `aria-label (UiColorPicker)` | `string` | none | Replaces the spoken name (label + hex) on the button; the card keeps label. |
 | `disabled` | `boolean` | false | Dimmed and closed. With [formField] it comes from the schema. |
+| `readonly` | `boolean` | false | Shows the color without letting it change: the button never opens; the panel stays readable (sliders, hex and swatches are read-only) but takes no input. Signal forms set it from the schema. |
 | `labels` | `Partial<ColorPickerLabels>` | English | Spoken words: area, areaValue, hue, hueValue, hueNames, opacity, opacityValue, hex, presets. |
 
 ## Outputs

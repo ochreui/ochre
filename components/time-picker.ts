@@ -153,6 +153,7 @@ export interface TimeRow {
     '[id]': 'id()',
     '[attr.name]': 'null',
     '[attr.required]': 'null',
+    '[readOnly]': 'readonly()',
     '[placeholder]': 'placeholder() ?? display(540)',
     '[attr.aria-expanded]': 'open()',
     '[attr.aria-controls]': 'open() ? field.listId : null',
@@ -188,6 +189,8 @@ export class UiTimeInput implements ControlValueAccessor {
   readonly name = input<string>();
   /** Sets `aria-required`. Signal forms set it from the schema. */
   readonly required = input(false, { transform: booleanAttribute });
+  /** Shows the time without the list; it can still be selected and copied. Signal forms set it from the schema. */
+  readonly readonly = input(false, { transform: booleanAttribute });
   readonly id = input(`ui-time-picker-${nextId++}`);
   /** Your own descriptions, kept alongside the field's. Set it as `aria-describedby="…"`, not `[attr.aria-describedby]`. */
   readonly ariaDescribedby = input<string>(undefined, { alias: 'aria-describedby' });
@@ -491,6 +494,7 @@ type Scroll = 'center' | 'near' | 'none';
     '[attr.data-open]': 'open() || null',
     '[attr.data-invalid]': 'invalid() || null',
     '[attr.data-disabled]': 'control()?.disabled() || null',
+    '[attr.data-readonly]': 'control()?.readonly() || null',
     '[style]': 'sizes[size()]',
   },
   template: `
@@ -504,7 +508,7 @@ type Scroll = 'center' | 'near' | 'none';
       <svg class="clock ui-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" /><path d="M8 5.25V8l1.75 1.25" /></svg>
       <ng-content select="input" />
       <button type="button" class="chev ui-btn-icon" tabindex="-1" [id]="buttonId" [attr.aria-label]="t().showTimes"
-        [attr.aria-labelledby]="label() ? buttonId + ' ' + labelId : null" [disabled]="control()?.disabled()" (click)="toggle()">
+        [attr.aria-labelledby]="label() ? buttonId + ' ' + labelId : null" [disabled]="control()?.disabled() || control()?.readonly()" [style.opacity]="control()?.readonly() ? 1 : null" (click)="toggle()">
         <svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 6.25 8 9.75l3.5-3.5" /></svg>
       </button>
     </div>
@@ -563,6 +567,7 @@ type Scroll = 'center' | 'near' | 'none';
     :host([data-disabled]) { opacity: var(--ui-disabled-opacity); }
     :host([data-disabled]) .box { cursor: not-allowed; --_e: var(--ui-hairline); }
     :host([data-disabled]) .chev { opacity: 1; }
+    :host([data-readonly]) .chev { cursor: default; }
     .box[data-nudge] { animation: ui-nudge calc(var(--ui-duration-4) * 1.07) var(--ui-ease-out); }
     .clock { inline-size: var(--ui-icon-md); block-size: var(--ui-icon-md); color: var(--ui-icon); stroke-width: calc(var(--ui-icon-stroke) * 0.85); }
     .chev svg { inline-size: var(--ui-icon-sm); block-size: var(--ui-icon-sm); transition: rotate calc(var(--ui-duration-4) * 0.8) var(--ui-ease-out); }
@@ -642,7 +647,8 @@ export class UiTimePicker {
       was = now;
     });
     effect(() => {
-      if (this.control()?.disabled()) untracked(() => this.close());
+      const c = this.control();
+      if (c?.open() && (c.disabled() || c.readonly())) untracked(() => this.close());
     });
     let shown: string | undefined;
     afterRenderEffect(() => {
@@ -674,7 +680,7 @@ export class UiTimePicker {
   /** Opens the list on the chosen time, else the next listed time from now. `keyboard` shows the ring on the active row. */
   show(keyboard: boolean) {
     const c = this.control();
-    if (!c || c.disabled()) return;
+    if (!c || c.disabled() || c.readonly()) return;
     this.kbd.set(keyboard);
     if (!c.open()) this.prime();
     c.open.set(true);
@@ -710,7 +716,7 @@ export class UiTimePicker {
   /** While typing: the list jumps to what the text reads as so far. */
   typed(text: string) {
     const c = this.control();
-    if (!c || c.disabled()) return;
+    if (!c || c.disabled() || c.readonly()) return;
     if (!c.open()) this.show(true);
     this.kbd.set(true);
     this.typing = true;
@@ -720,7 +726,7 @@ export class UiTimePicker {
 
   key(e: KeyboardEvent) {
     const c = this.control();
-    if (!c || c.disabled() || e.isComposing) return;
+    if (!c || c.disabled() || c.readonly() || e.isComposing) return;
     const open = c.open();
     const rows = this.rows();
     const move = (by: number) => {

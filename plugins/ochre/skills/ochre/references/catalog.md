@@ -47,6 +47,7 @@ Every component you can add today, by category. Read `<name>.md` in this folder 
 
 - **decision-inbox**: Open decisions in a small card, each with two quick answers. The chosen answer turns green, holds for a moment, then the row folds away until the card is all caught up.
 - **dialog**: A modal window on a dimmed backdrop: a fixed header and footer around content that scrolls, focus kept inside, a sheet on phones, and an alert dialog that confirms before something can't be undone.
+- **drawer**: A panel that slides in from the start or end edge, or up from the bottom as a sheet, over a dimmed page: focus kept inside, page scroll locked, and focus back on the trigger when it closes.
 - **empty-state**: What a list, table or panel shows while it has nothing: an icon on a soft tile, a title, one quiet line and the first step. Framed, or bare to fill a panel.
 - **notification-stack**: A small deck of notice cards: only the front one is readable, two blank edges peek out below it, and its × flicks it aside while the next card settles forward. Badge, title, text, one action and a faint corner drawing per card.
 - **progress-tracker**: An onboarding checklist card with a title, a done/total count and a thin progress bar. Ticking a step pops its dot, draws the tick, strikes the label and fills the bar; auto play can run the list by itself.
@@ -109,6 +110,7 @@ Every component you can add today, by category. Read `<name>.md` in this folder 
 - **profile-menu**: The account card behind the avatar in an app header: who is signed in, the account actions as a keyboard-friendly menu, and an optional profile-setup bar with the next step.
 - **segmented-control**: Two to six options, one picked, with an indicator that glides to the choice, its leading edge a little ahead, and can be dragged along the row. A tray, chips or an underline; icons, counts and badges; a radiogroup or a tablist that works with every kind of Angular form.
 - **site-search**: A search button with a ⌘K shortcut that opens a search palette for a docs site or help center: typo-tolerant matching, other names, grouped results with matched letters marked, "Did you mean", recent picks in localStorage, extra rows after the results, and an index that can load on first open. The app navigates on pick.
+- **tabs**: Switch between views that share one space: a classic tab bar with a sliding underline, or a browser-like strip of raised chips that close, add, narrow and scroll. Lazy panels, roving focus and Delete to close.
 
 ## Text
 
@@ -124,6 +126,7 @@ These need a Pro licence (/pricing). With one, create an access key on your acco
 - **agent-cursors** (Pro): A shared document where AI agents work like teammates: live pointers with name flags, suggestions typed letter by letter, comment pins in the margin and faces you can follow.
 - **agent-plan** (Pro): A step-by-step plan people check before an agent runs it: rename, drag, remove or add steps, then watch each one run with live times, stop it, or retry from the step that failed.
 - **ai-answer** (Pro): A sourced answer from question to next question: source cards, text that streams in with citations that preview their source, stop, copy, regenerate, thumbs with reasons, and related questions.
+- **app-shell** (Pro): The frame of an app screen: a sidebar that folds to an icon rail, the page as the only scroll area and a tabbed work area on the right, both edges resizable, and drawers on small screens.
 - **approval-card** (Pro): An agent asks before it acts: the action, a risk badge, a preview, Approve and Deny with ⌘↵ and Esc, an optional countdown, and a smooth fold into a one-line record.
 - **approval-gates** (Pro): Every approval an agent run waits for, as a stack of cards: who asks, the diff or arguments, which steps it holds, approve, edit or reject, and a list of what was decided.
 - **chat-composer** (Pro): The main input of an assistant that acts on tools: your own textarea, a plus menu, an approval mode, a model picker, voice input and send, over a tray with a folder picker and app connections.

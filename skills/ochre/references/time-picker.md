@@ -68,6 +68,7 @@ export class DigestSchedule {
 | `placeholder (UiTimeInput)` | `string` | 9:00 in the field's format | Shown while empty. |
 | `name (UiTimeInput)` | `string` | none | Submits "HH:mm" through a hidden input. |
 | `required (UiTimeInput)` | `boolean` | false | Sets aria-required; signal forms set it from the schema. |
+| `readonly (UiTimeInput)` | `boolean` | false | Shows the time as a native read-only input: no typing, the list never opens, the text can still be selected and copied. Signal forms set it from the schema. |
 | `id (UiTimeInput)` | `string` | generated | Kept; the label's for points at it. |
 | `aria-describedby (UiTimeInput)` | `string` | none | Your own descriptions, kept alongside the hint or error. Set it as aria-describedby="…", not [attr.aria-describedby]. |
 

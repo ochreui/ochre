@@ -263,6 +263,7 @@ export class UiDialog {
     afterRenderEffect(() => {
       const on = this.open();
       untracked(() => (on ? this.enter() : this.exit()));
+      this.first = false;
     });
     inject(DestroyRef).onDestroy(() => {
       overlayStack(this.doc).remove(this.layer);
@@ -351,7 +352,6 @@ export class UiDialog {
   private enter() {
     const dlg = this.dlg().nativeElement;
     const first = this.first;
-    this.first = false;
     if (this.phase === 'open') return;
     if (this.phase === 'leaving') {
       dlg.removeAttribute('data-leaving');

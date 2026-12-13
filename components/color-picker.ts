@@ -150,15 +150,16 @@ function read(text: string, alpha: boolean, prev?: ColorHsva): ColorHsva {
     '[style.--_hue]': 'hsva().h',
     '[style.--_c]': 'solid()',
     '[style.--_ca]': 'css()',
+    '[attr.data-readonly]': 'readonly() || null',
   },
   template: `
-    <div class="area" role="slider" tabindex="0" dir="ltr" aria-valuemin="0" aria-valuemax="100" [attr.aria-label]="t().area"
+    <div class="area" role="slider" tabindex="0" dir="ltr" [attr.aria-readonly]="readonly() || null" [style.cursor]="readonly() ? 'default' : null" aria-valuemin="0" aria-valuemax="100" [attr.aria-label]="t().area"
       [attr.aria-valuenow]="round(hsva().s)" [attr.aria-valuetext]="areaText()"
       style="block-size: var(--_ah); border-radius: calc(var(--ui-radius-sm) + 4px * var(--_t)); background: linear-gradient(transparent, black), linear-gradient(90deg, white, hsl(var(--_hue) 100% 50%)); cursor: crosshair"
       (pointerdown)="down($event, 0)" (pointermove)="move($event, 0)" (lostpointercapture)="drag = -1" (keydown)="key($event, 0)">
       <span class="thumb" [style.left.%]="hsva().s" [style.top.%]="100 - hsva().v" style="inline-size: var(--_at)"></span>
     </div>
-    <div class="track" role="slider" tabindex="0" dir="ltr" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="360"
+    <div class="track" role="slider" tabindex="0" dir="ltr" [attr.aria-readonly]="readonly() || null" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="360"
       [attr.aria-label]="t().hue" [attr.aria-valuenow]="round(hsva().h)" [attr.aria-valuetext]="hueText()" [style.--_f]="hsva().h / 360"
       style="background: linear-gradient(90deg in hsl longer hue, red, red)"
       (pointerdown)="down($event, 1)" (pointermove)="move($event, 1)" (lostpointercapture)="drag = -1" (keydown)="key($event, 1)">
@@ -166,7 +167,7 @@ function read(text: string, alpha: boolean, prev?: ColorHsva): ColorHsva {
     </div>
     @if (alpha()) {
       <div style="display: flex; align-items: center; gap: var(--ui-space-2)">
-        <div class="track" role="slider" tabindex="0" dir="ltr" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="100"
+        <div class="track" role="slider" tabindex="0" dir="ltr" [attr.aria-readonly]="readonly() || null" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="100"
           [attr.aria-label]="t().opacity" [attr.aria-valuenow]="round(hsva().a)" [attr.aria-valuetext]="alphaText()" [style.--_f]="hsva().a / 100"
           style="background: linear-gradient(90deg, transparent, var(--_c)), var(--_chk)"
           (pointerdown)="down($event, 2)" (pointermove)="move($event, 2)" (lostpointercapture)="drag = -1" (keydown)="key($event, 2)">
@@ -181,11 +182,11 @@ function read(text: string, alpha: boolean, prev?: ColorHsva): ColorHsva {
         style="flex: 1; display: flex; align-items: center; gap: var(--ui-space-0-5); box-sizing: border-box; block-size: var(--_h); min-inline-size: 0; padding-inline: calc(7px + 2px * var(--_t)); border: 1px solid transparent; border-radius: var(--_r); cursor: text">
         <span aria-hidden="true" style="color: var(--ui-text-muted)">#</span>
         <input class="ui-input" style="outline: 0" spellcheck="false" autocomplete="off" autocapitalize="off" [attr.aria-label]="t().hex"
-          [attr.aria-invalid]="invalid() || null" [value]="text()" (input)="typed($event)" (keydown.enter)="enter($event)" (blur)="draft.set(null); invalid.set(false)" />
+          [attr.aria-invalid]="invalid() || null" [value]="text()" [readOnly]="readonly()" (input)="typed($event)" (keydown.enter)="enter($event)" (blur)="draft.set(null); invalid.set(false)" />
       </label>
     </div>
     @if (items().length) {
-      <div role="radiogroup" [attr.aria-label]="t().presets" style="display: flex; flex-wrap: wrap; gap: var(--_pg); padding: var(--ui-space-0-5)" (keydown)="presetKey($event)">
+      <div role="radiogroup" [attr.aria-readonly]="readonly() || null" [attr.aria-label]="t().presets" style="display: flex; flex-wrap: wrap; gap: var(--_pg); padding: var(--ui-space-0-5)" (keydown)="presetKey($event)">
         @for (p of items(); track $index) {
           <button type="button" role="radio" [attr.aria-checked]="$index === checked()" [attr.aria-label]="p.label" [title]="p.label"
             [tabIndex]="$index === stop() ? 0 : -1" [style.--_c]="p.hex" (click)="choose($index)"></button>
@@ -216,6 +217,7 @@ function read(text: string, alpha: boolean, prev?: ColorHsva): ColorHsva {
     }
     [role='slider'] { position: relative; box-shadow: var(--_in); touch-action: none; forced-color-adjust: none; outline-offset: var(--ui-focus-offset); }
     .track { flex: 1; block-size: var(--_th); border-radius: var(--ui-radius-full); cursor: pointer; }
+    :host([data-readonly]) .track { cursor: default; }
     .track::before { content: ''; position: absolute; inset: calc(var(--_th) / 2 - 10px) 0; }
     .thumb {
       position: absolute;
@@ -276,6 +278,7 @@ class UiColorCard {
   readonly alpha = input(false);
   readonly presets = input<readonly ColorPreset[]>([]);
   readonly labels = input<Partial<ColorPickerLabels>>({});
+  readonly readonly = input(false);
   readonly pick = output<ColorHsva>();
 
   protected readonly t = computed(() => ({ ...LABELS, ...this.labels() }));
@@ -314,7 +317,7 @@ class UiColorCard {
 
   /** 0 is the area, 1 the hue, 2 the opacity. The thumb follows the pointer, even outside the card. */
   protected down(e: PointerEvent, kind: number) {
-    if (e.button) return;
+    if (e.button || this.readonly()) return;
     const el = e.currentTarget as HTMLElement;
     e.preventDefault();
     el.setPointerCapture?.(e.pointerId);
@@ -336,6 +339,7 @@ class UiColorCard {
   }
 
   protected key(e: KeyboardEvent, kind: number) {
+    if (this.readonly()) return;
     const c = this.hsva();
     const n = e.shiftKey ? 10 : 1;
     const d: Record<string, [number, number]> = {
@@ -378,11 +382,13 @@ class UiColorCard {
   }
 
   protected choose(i: number) {
+    if (this.readonly()) return;
     const p = this.items()[i];
     if (p) this.apply(p.hex);
   }
 
   protected presetKey(e: KeyboardEvent) {
+    if (this.readonly()) return;
     const group = e.currentTarget as HTMLElement;
     const total = this.items().length;
     const back = group.ownerDocument.defaultView?.getComputedStyle(group).direction === 'rtl' ? -1 : 1;
@@ -407,9 +413,12 @@ export abstract class UiColorControl implements ControlValueAccessor {
   /** Words read out by screen readers, to translate them. */
   readonly labels = input<Partial<ColorPickerLabels>>({});
   readonly disabled = input(false, { transform: booleanAttribute });
+  /** Shows the color without letting it change: the button won't open, the panel won't take input. Signal forms set it from the schema. */
+  readonly readonly = input(false, { transform: booleanAttribute });
 
   protected readonly formDisabled = signal(false);
   readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
+  protected readonly locked = computed(() => this.isDisabled() || this.readonly());
   private readonly current = linkedSignal(() => this.value());
   protected readonly hsva = linkedSignal<{ text: string; alpha: boolean }, ColorHsva>({
     source: () => ({ text: this.current(), alpha: this.alpha() }),
@@ -421,6 +430,7 @@ export abstract class UiColorControl implements ControlValueAccessor {
   protected onTouched: () => void = () => {};
 
   protected pick(next: ColorHsva) {
+    if (this.readonly()) return;
     this.hsva.set(next);
     const hex = toHex(next, this.alpha());
     if (hex === this.current()) return;
@@ -508,8 +518,9 @@ let nextId = 0;
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => UiColorPicker), multi: true }],
   host: {
     type: 'button',
-    'aria-haspopup': 'dialog',
-    '[attr.aria-expanded]': 'open()',
+    '[attr.aria-haspopup]': "readonly() ? null : 'dialog'",
+    '[attr.aria-expanded]': 'readonly() ? null : open()',
+    '[attr.data-readonly]': 'readonly() || null',
     '[attr.aria-controls]': 'open() ? cardId : null',
     '[attr.aria-label]': 'ariaLabel() ?? (showValue() ? null : label() + ": " + face())',
     '[attr.name]': 'null',
@@ -553,6 +564,7 @@ let nextId = 0;
     @media (hover: hover) { :host(:hover) { --_e: var(--ui-text-field-edge-hover, color-mix(in srgb, var(--ui-text) 18%, transparent)); } }
     :host(:focus-visible) { outline: var(--ui-focus-width) solid var(--ui-focus-ring); outline-offset: var(--ui-focus-offset); }
     :host(:disabled) { --_e: var(--ui-hairline); opacity: var(--ui-disabled-opacity); cursor: not-allowed; }
+    :host([data-readonly]) { --_e: var(--ui-text-field-edge, var(--ui-hairline)); cursor: default; }
     :host([data-size='sm']) { --_h: calc(var(--ui-control-h-sm) - 4px + 4px * var(--_t)); --_s: calc(14px + 2px * var(--_t)); padding-inline: calc(4px + 2px * var(--_t)) calc(7px + 2px * var(--_t)); }
     :host([data-bare]) { justify-content: center; inline-size: var(--_h); padding: 0; }
     .sw { flex: none; inline-size: var(--_s); block-size: var(--_s); border-radius: calc(4px + 2px * var(--_t)); background: var(--_c); box-shadow: inset 0 0 0 var(--_w) var(--ui-hairline); forced-color-adjust: none; }
@@ -595,7 +607,7 @@ export class UiColorPicker extends UiColorControl {
     super();
     const destroy = inject(DestroyRef);
     afterRenderEffect(() => {
-      const on = this.open() && !this.isDisabled();
+      const on = this.open() && !this.locked();
       untracked(() => this.sync(on));
     });
     afterRenderEffect(() => {
@@ -604,7 +616,7 @@ export class UiColorPicker extends UiColorControl {
       untracked(() => this.overlay?.place());
     });
     effect(() => {
-      if (this.isDisabled() && untracked(this.open)) this.open.set(false);
+      if (this.locked() && untracked(this.open)) this.open.set(false);
     });
     afterNextRender(() => {
       this.initial = this.hex();
@@ -620,13 +632,13 @@ export class UiColorPicker extends UiColorControl {
   }
 
   toggle() {
-    if (this.isDisabled()) return;
+    if (this.locked()) return;
     if (this.open()) this.dismiss('trigger');
     else this.open.set(true);
   }
 
   protected arrow(e: Event) {
-    if (this.open() || this.isDisabled()) return;
+    if (this.open() || this.locked()) return;
     e.preventDefault();
     this.open.set(true);
   }
@@ -697,10 +709,11 @@ export class UiColorPicker extends UiColorControl {
   host: {
     role: 'group',
     '[attr.aria-disabled]': 'isDisabled() || null',
+    '[attr.data-readonly]': 'readonly() || null',
     '[inert]': 'isDisabled()',
     '(focusout)': 'left($event)',
   },
-  template: `<ui-color-card [hsva]="hsva()" [alpha]="alpha()" [presets]="presets()" [labels]="labels()" (pick)="pick($event)" />`,
+  template: `<ui-color-card [hsva]="hsva()" [alpha]="alpha()" [presets]="presets()" [labels]="labels()" [readonly]="readonly()" (pick)="pick($event)" />`,
   styles: `
     :host {
       --_t: var(--ui-look-tray, 0);

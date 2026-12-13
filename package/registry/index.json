@@ -1,5 +1,5 @@
 {
-  "version": "0.0.13",
+  "version": "0.0.14",
   "items": [
     {
       "name": "tokens",
@@ -119,6 +119,9 @@
         },
         {
           "name": "skill/references/dialog.md"
+        },
+        {
+          "name": "skill/references/drawer.md"
         },
         {
           "name": "skill/references/dropdown-menu.md"
@@ -263,6 +266,9 @@
         },
         {
           "name": "skill/references/tab-overload.md"
+        },
+        {
+          "name": "skill/references/tabs.md"
         },
         {
           "name": "skill/references/tag-input.md"
@@ -712,6 +718,32 @@
       ]
     },
     {
+      "name": "tabs",
+      "type": "component",
+      "exports": [
+        "UiTabs",
+        "UiTab",
+        "UiTabPanel",
+        "UiTabIcon",
+        "TabsVariant",
+        "TabsSize",
+        "TabsActivation",
+        "TabsLabels"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "Tabs",
+      "description": "Switch between views that share one space: a classic tab bar with a sliding underline, or a browser-like strip of raised chips that close, add, narrow and scroll. Lazy panels, roving focus and Delete to close.",
+      "pro": false,
+      "files": [
+        {
+          "name": "tabs.ts"
+        }
+      ]
+    },
+    {
       "name": "otp-input",
       "type": "component",
       "exports": [
@@ -936,6 +968,31 @@
       "files": [
         {
           "name": "dialog.ts"
+        }
+      ]
+    },
+    {
+      "name": "drawer",
+      "type": "component",
+      "exports": [
+        "UiDrawer",
+        "UiDrawerTrigger",
+        "UiDrawerClose",
+        "DrawerSide",
+        "DrawerCloseReason",
+        "DrawerLabels"
+      ],
+      "dependencies": [
+        "tokens",
+        "overlay"
+      ],
+      "angular": 22,
+      "title": "Drawer",
+      "description": "A panel that slides in from the start or end edge, or up from the bottom as a sheet, over a dimmed page: focus kept inside, page scroll locked, and focus back on the trigger when it closes.",
+      "pro": false,
+      "files": [
+        {
+          "name": "drawer.ts"
         }
       ]
     },
@@ -2325,6 +2382,15 @@
       "description": "An invoice and its credit note as two sheets of paper in a stack: tick the lines to credit, lower the amounts, issue, and the invoice shows the balance, with tax to the exact cent.",
       "pro": true,
       "plan": "complete",
+      "files": []
+    },
+    {
+      "name": "app-shell",
+      "type": "component",
+      "title": "App Shell",
+      "description": "The frame of an app screen: a sidebar that folds to an icon rail, the page as the only scroll area and a tabbed work area on the right, both edges resizable, and drawers on small screens.",
+      "pro": true,
+      "plan": "pro",
       "files": []
     }
   ]
