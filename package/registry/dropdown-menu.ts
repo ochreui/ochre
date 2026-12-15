@@ -518,8 +518,12 @@ export class UiMenu {
     this.sync(true);
   }
 
-  /** Opens it and moves focus: `first` (the checked row, else the first), `last`, `menu` or `none`. */
-  openWith(how: MenuFocus = 'first') {
+  /** Opens it and moves focus: `first` (the checked row, else the first), `last`, `menu` or `none`. Give `trigger` when one menu serves many buttons: it opens against that one. */
+  openWith(how: MenuFocus = 'first', trigger?: HTMLElement) {
+    if (trigger && trigger !== this.trigger()) {
+      this.close('trigger', false);
+      this.registerTrigger(trigger);
+    }
     this.how = how;
     if (this.open()) return this.focusStart(how);
     this.first = false;
@@ -839,9 +843,9 @@ export class UiMenu {
   host: {
     'aria-haspopup': 'menu',
     '[id]': 'id()',
-    '[attr.aria-expanded]': 'uiMenuTrigger().open()',
-    '[attr.aria-controls]': 'uiMenuTrigger().open() ? uiMenuTrigger().listId() : null',
-    '(click)': 'uiMenuTrigger().toggle($event.detail === 0 ? "first" : "menu")',
+    '[attr.aria-expanded]': 'mine()',
+    '[attr.aria-controls]': 'mine() ? uiMenuTrigger().listId() : null',
+    '(click)': 'claim(); uiMenuTrigger().toggle($event.detail === 0 ? "first" : "menu")',
     '(keydown)': 'key($event)',
   },
 })
@@ -849,18 +853,26 @@ export class UiMenuTrigger {
   readonly uiMenuTrigger = input.required<UiMenu>();
   readonly id = input(`ui-menu-trigger-${nextId++}`);
   private readonly el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  protected readonly mine = computed(() => this.uiMenuTrigger().open() && this.uiMenuTrigger().trigger() === this.el);
 
   constructor() {
     effect((onCleanup) => {
       const menu = this.uiMenuTrigger();
       menu.registerTrigger(this.el);
-      onCleanup(() => menu.registerTrigger(null));
+      onCleanup(() => menu.trigger() === this.el && menu.registerTrigger(null));
     });
+  }
+
+  /** One menu can serve many triggers (a ⋯ per row): the one that opens it is its anchor. */
+  protected claim() {
+    const menu = this.uiMenuTrigger();
+    if (!menu.open()) menu.registerTrigger(this.el);
   }
 
   protected key(e: KeyboardEvent) {
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
     e.preventDefault();
+    this.claim();
     this.uiMenuTrigger().openWith(e.key === 'ArrowUp' ? 'last' : 'first');
   }
 }

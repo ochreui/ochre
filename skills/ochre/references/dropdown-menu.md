@@ -58,6 +58,7 @@ export class ReportActions {
 
 ## Rules
 - Write <ui-menu> right after its trigger; a submenu is another <ui-menu> referenced with [uiSubmenu].
+- One menu can serve many triggers (a ⋯ on each row): the one that opens it is its anchor; from code, call openWith(how, trigger).
 - Rows are your own <button> or <a> with uiMenuItem; checkbox and radio rows are <button> only.
 - Put radio rows in <ui-menu-group [(value)]>; mark row icons with uiMenuIcon.
 - Give the trigger a name (text or aria-label), or give the menu a title or aria-label.

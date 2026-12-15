@@ -18,11 +18,13 @@ import {
   Component,
   DOCUMENT,
   DestroyRef,
+  Directive,
   ElementRef,
   afterNextRender,
   afterRenderEffect,
   booleanAttribute,
   computed,
+  contentChild,
   contentChildren,
   effect,
   inject,
@@ -278,6 +280,10 @@ class ToolCallSection {
   }
 }
 
+/** Your own mark in place of the icon, such as a brand logo: `<svg uiToolCallIcon viewBox="0 0 24 24">…</svg>`. */
+@Directive({ selector: '[uiToolCallIcon]', host: { 'aria-hidden': 'true', style: 'display: block; flex: none; inline-size: calc(16px - 2px * var(--_t)); block-size: calc(16px - 2px * var(--_t))' } })
+export class UiToolCallIcon {}
+
 @Component({
   selector: 'ui-tool-call-card',
   imports: [ToolCallSection],
@@ -293,7 +299,8 @@ class ToolCallSection {
       <button #head type="button" class="head" [attr.aria-expanded]="open()" [attr.aria-controls]="uid" (click)="toggle()"
         style="display: flex; align-items: center; gap: var(--_g); box-sizing: border-box; inline-size: 100%; min-block-size: var(--_hh); margin: 0; padding: calc(8px * var(--_t)) calc(var(--_px) * var(--_f) + 10px * var(--_t)) calc(8px * var(--_t)) calc(var(--_px) * var(--_f) + 9px * var(--_t)); border: 0; color: inherit; font: inherit; text-align: start; cursor: pointer; -webkit-tap-highlight-color: transparent">
         <span aria-hidden="true" style="display: grid; place-items: center; flex: none; inline-size: calc(16px + 10px * var(--_t)); aspect-ratio: 1; border-radius: 7px; background: color-mix(in srgb, var(--ui-bg-subtle) calc(100% * var(--_t)), transparent); box-shadow: inset 0 0 0 calc(1px * var(--_t)) var(--ui-hairline); color: color-mix(in srgb, var(--ui-text) calc(45% + 55% * var(--_t)), var(--ui-text-muted))">
-          <svg viewBox="0 0 24 24" [style]="svg + '; inline-size: calc(16px - 2px * var(--_t)); stroke-width: 2.1'"><path [attr.d]="iconPath()" /></svg>
+<ng-content select="[uiToolCallIcon]" />
+          @if (!customIcon()) {<svg viewBox="0 0 24 24" [style]="svg + '; inline-size: calc(16px - 2px * var(--_t)); stroke-width: 2.1'"><path [attr.d]="iconPath()" /></svg>}
         </span>
         <span style="display: flex; align-items: baseline; gap: 8px; flex: 1; min-inline-size: 0">
           <code dir="ltr" [title]="name()" [style]="clip + '; flex: none; max-inline-size: 100%; font: var(--ui-weight-medium) calc(12px + .5px * var(--_t)) / calc(20px - 2.5px * var(--_t)) var(--ui-font-mono)'">{{ name() }}</code>
@@ -420,6 +427,7 @@ export class UiToolCallCard {
   protected readonly l = computed(() => ({ ...LABELS, ...this.labels() }));
   /** The path of the icon, for the group's tiles. */
   readonly iconPath = computed(() => toolCallIconPath(this.icon()));
+  protected readonly customIcon = contentChild(UiToolCallIcon);
   private readonly now = signal(Date.now());
   /** On screen in a visible tab: the live timer only ticks then. */
   private readonly awake = signal(true);

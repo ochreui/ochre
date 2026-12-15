@@ -3,7 +3,7 @@
 One line per agent tool call, with a live timer and its status, that folds open to the highlighted arguments and result with copy buttons, Retry on errors, and a group that sums up the turn.
 
 Add: `npx ochreui@latest add tool-call-card`
-Import: `import { UiToolCallCard, UiToolCallGroup } from './ui/tool-call-card';`
+Import: `import { UiToolCallCard, UiToolCallIcon, UiToolCallGroup } from './ui/tool-call-card';`
 Selector: `<ui-tool-call-card, ui-tool-call-group>`
 Docs: /components/tool-call-card
 
@@ -127,6 +127,12 @@ export class AgentTurn {
 | `used` | `(count: number) => string` | Used N tools |
 | `failed` | `(count: number) => string` | N failed |
 | `duration` | `(ms: number) => string` | Total time format. |
+
+## UiToolCallIcon
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `[uiToolCallIcon]` | `directive` | Your own mark in place of the icon, such as a brand logo: <svg uiToolCallIcon viewBox="0 0 24 24"> inside the card. Sized 16px, hidden from screen readers. |
 
 ## CSS variables
 

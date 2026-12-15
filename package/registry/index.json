@@ -1,5 +1,5 @@
 {
-  "version": "0.0.14",
+  "version": "0.0.15",
   "items": [
     {
       "name": "tokens",
@@ -1452,6 +1452,7 @@
         "toolCallIconPath",
         "formatToolCallValue",
         "UiToolCallCard",
+        "UiToolCallIcon",
         "UiToolCallGroup"
       ],
       "dependencies": [
@@ -2389,6 +2390,15 @@
       "type": "component",
       "title": "App Shell",
       "description": "The frame of an app screen: a sidebar that folds to an icon rail, the page as the only scroll area and a tabbed work area on the right, both edges resizable, and drawers on small screens.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
+      "name": "ai-chat",
+      "type": "component",
+      "title": "AI Chat",
+      "description": "A chat where the assistant works through a task with tools: the thread and composer in a reading column, and a Progress panel with its steps, outputs and the apps it used.",
       "pro": true,
       "plan": "pro",
       "files": []

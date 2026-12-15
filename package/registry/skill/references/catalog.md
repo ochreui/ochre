@@ -126,6 +126,7 @@ These need a Pro licence (/pricing). With one, create an access key on your acco
 - **agent-cursors** (Pro): A shared document where AI agents work like teammates: live pointers with name flags, suggestions typed letter by letter, comment pins in the margin and faces you can follow.
 - **agent-plan** (Pro): A step-by-step plan people check before an agent runs it: rename, drag, remove or add steps, then watch each one run with live times, stop it, or retry from the step that failed.
 - **ai-answer** (Pro): A sourced answer from question to next question: source cards, text that streams in with citations that preview their source, stop, copy, regenerate, thumbs with reasons, and related questions.
+- **ai-chat** (Pro): A chat where the assistant works through a task with tools: the thread and composer in a reading column, and a Progress panel with its steps, outputs and the apps it used.
 - **app-shell** (Pro): The frame of an app screen: a sidebar that folds to an icon rail, the page as the only scroll area and a tabbed work area on the right, both edges resizable, and drawers on small screens.
 - **approval-card** (Pro): An agent asks before it acts: the action, a risk badge, a preview, Approve and Deny with ⌘↵ and Esc, an optional countdown, and a smooth fold into a one-line record.
 - **approval-gates** (Pro): Every approval an agent run waits for, as a stack of cards: who asks, the diff or arguments, which steps it holds, approve, edit or reject, and a list of what was decided.
