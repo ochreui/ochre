@@ -63,7 +63,7 @@ const HOST = `
   --_t: var(--ui-look-tray, 0);
   --_h: calc(var(--ui-control-h-sm) + 4px * var(--_t));
   --_px: calc(var(--ui-space-2) - 1px + 1px * var(--_t));
-  --_g: calc(var(--ui-space-0-5) + 2px * var(--_t));
+  --_g: var(--_tg, calc(var(--ui-space-0-5) + 2px * var(--_t)));
   --_r: calc(var(--ui-radius-sm) + 4px * var(--_t));
   --_slot: max(var(--_h), calc(var(--_d) * 1ch + 2 * var(--_px)));
   --_need: calc(2 * var(--_h) + var(--_n) * var(--_slot) + (var(--_n) + 1) * var(--_g));
@@ -158,13 +158,13 @@ const CHEVRON = '<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" sty
         </div>
         <ul style="gap: var(--_g); margin: 0; margin-inline-start: auto; padding: 0; list-style: none">
           <li class="prev">
-            <button type="button" class="arr" style="${ARROW}" [attr.aria-label]="t().previous" [attr.aria-disabled]="disabled() || current() <= 1 || null" (click)="go(current() - 1)">${CHEVRON}</button>
+            <button type="button" class="arr ui-hit" style="${ARROW}" [attr.aria-label]="t().previous" [attr.aria-disabled]="disabled() || current() <= 1 || null" (click)="go(current() - 1)">${CHEVRON}</button>
           </li>
           @if (!compact()) {
             @for (s of slots(); track s) {
               <li [attr.data-num]="s > 0 || null" [attr.data-gap]="s < 0 || null" [attr.aria-hidden]="s < 0 || null" style="place-items: center; min-inline-size: var(--_slot); font-weight: var(--ui-weight-medium)">
                 @if (s > 0) {
-                  <button type="button" class="num" style="${NUM}" [attr.data-page]="s" [attr.aria-label]="fill(t().page, { page: s })"
+                  <button type="button" class="num ui-hit" style="${NUM}" [attr.data-page]="s" [attr.aria-label]="fill(t().page, { page: s })"
                     [attr.aria-current]="s === current() ? 'page' : null" [attr.aria-disabled]="disabled() || null" (click)="go(s)">{{ fmt().format(s) }}</button>
                 } @else {
                   <span style="color: rgb(from var(--ui-text-muted) r g b / calc(0.45 + var(--_t) * (0.265 - 0.32 * r / 255))); font-weight: var(--ui-weight-regular)">…</span>
@@ -173,7 +173,7 @@ const CHEVRON = '<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" sty
             }
           }
           <li class="next">
-            <button type="button" class="arr" style="${ARROW}" [attr.aria-label]="t().next" [attr.aria-disabled]="disabled() || current() >= last() || null" (click)="go(current() + 1)">${CHEVRON}</button>
+            <button type="button" class="arr ui-hit" style="${ARROW}" [attr.aria-label]="t().next" [attr.aria-disabled]="disabled() || current() >= last() || null" (click)="go(current() + 1)">${CHEVRON}</button>
           </li>
         </ul>
       </div>
@@ -182,6 +182,7 @@ const CHEVRON = '<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" sty
   styles: `
     :host::before { content: 'x x x x x x x x' / ''; display: block; block-size: 0; overflow: hidden; font-size: 0; word-spacing: calc(var(--_need) / 7); }
     :host {
+      --_tg: calc(var(--ui-space-0-5) + 2px * var(--_t));
       display: block;
       overflow: clip;
       overflow-clip-margin: var(--ui-space-1);
@@ -229,7 +230,7 @@ const CHEVRON = '<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" sty
       .next { order: 3; }
     }
     @media (pointer: coarse) {
-      :host { font-size: 15px; }
+      :host { font-size: 15px; --_tg: calc(var(--ui-control-h-touch-min) - var(--_h)); }
     }
     @media (forced-colors: active) {
       [aria-current]:not(:focus-visible) { outline: 1px solid CanvasText; outline-offset: -1px; }

@@ -121,7 +121,7 @@ const S = {
   clear: `flex: none; block-size: ${tray('var(--ui-control-h-sm)', '-1.4px')}; padding-inline: ${tray('var(--ui-space-2)', '-2px')}; border-radius: ${tray('var(--ui-radius-sm)', '2px')}; font-weight: ${tray('var(--ui-weight-medium)', '-100')}; transition: ${ms('160ms')} var(--ui-ease-out); transition-property: color, background-color, opacity`,
   chips: `display: grid; grid-template-rows: var(--_g); transition: grid-template-rows ${ms('320ms')} var(--ui-ease-out)`,
   clip: 'min-inline-size: 0; min-block-size: 0; overflow: clip',
-  line: `position: relative; display: flex; flex-wrap: var(--_fw); gap: ${tray('var(--ui-space-1)', '2px')}; padding: ${tray('0px', 'var(--ui-space-3)')} ${tray('var(--ui-space-4)', '-16px')} ${tray('var(--ui-space-3)', '-12px')}`,
+  line: `position: relative; display: flex; flex-wrap: var(--_fw); gap: var(--_lg); padding: ${tray('0px', 'var(--ui-space-3)')} ${tray('var(--ui-space-4)', '-16px')} ${tray('var(--ui-space-3)', '-12px')}`,
   chip: CHIP,
   more: `${CHIP}; padding-inline: var(--ui-space-2)`,
   text: `${CLIP}; max-inline-size: 180px`,
@@ -235,6 +235,7 @@ const S = {
       --_bs: calc(14px + 6px * var(--_t));
       --_ch: calc(var(--ui-space-6) + 6px * var(--_t));
       --_xs: calc(18px + 4px * var(--_t));
+      --_lg: calc(var(--ui-space-1) + 2px * var(--_t));
       --_cb: color-mix(in srgb, var(--ui-text) 8%, var(--ui-bg-surface));
       --_dir: 1;
       --_k: 1;
@@ -271,7 +272,7 @@ const S = {
     [aria-checked='true'] path { transition: stroke-dashoffset calc(240ms * var(--_m)) var(--ui-ease-out) calc(40ms * var(--_m)); }
     :host([data-tray]) .ht::first-letter { text-transform: uppercase; }
     @media (pointer: coarse) {
-      :host { --_bs: calc(18px + 2px * var(--_t)); --_ch: var(--ui-space-8); --_xs: 26px; --_hn: none; }
+      :host { --_bs: calc(18px + 2px * var(--_t)); --_ch: var(--ui-space-8); --_xs: 26px; --_lg: var(--ui-space-2); --_hn: none; }
     }
     @media (forced-colors: active) {
       :host { --_e: CanvasText; --_bx: Canvas; --_on: Highlight; --_ck: HighlightText; }

@@ -225,7 +225,7 @@ const WHEEL_PX = 170;
     }
     .tick[aria-current]::before { inline-size: 14px; background: var(--ui-text); }
     @media (hover: hover) { .tick:not([aria-current]):hover::before { background: var(--ui-text-muted); } }
-    @media (pointer: coarse) { .nav { inline-size: 40px; block-size: 40px; } }
+    @media (pointer: coarse) { .nav { inline-size: 40px; block-size: 40px; } .tick { pointer-events: none; } }
     @media (forced-colors: active) {
       .card { border: 1px solid CanvasText; outline-width: 0; }
       .stage:focus-visible [data-active] .card { outline: 2px solid Highlight; }

@@ -382,7 +382,7 @@ const SIZES: Record<NumberInputSize, Record<string, string>> = {
       @if (unit()) {<span class="aff" aria-hidden="true" style="margin-inline-start: var(--ui-space-1-5)">{{ unit() }}</span>}
       <span class="steps" style="--ui-icon: color-mix(in srgb, var(--ui-text-muted) 75%, var(--ui-bg-surface))">
         @for (b of buttons; track b.dir) {
-          <button type="button" class="ui-btn-icon" tabindex="-1" [attr.aria-label]="t()[b.label]" [attr.aria-controls]="control()?.id()"
+          <button type="button" class="ui-btn-icon ui-hit-y" tabindex="-1" [attr.aria-label]="t()[b.label]" [attr.aria-controls]="control()?.id()"
             [attr.aria-disabled]="(b.dir < 0 ? control()?.atMin() : control()?.atMax()) || null" [disabled]="!editable()"
             (pointerdown)="hold($event, b.dir)" (pointerup)="release()" (pointerleave)="release()" (pointercancel)="release()" (click)="tap($event, b.dir)">
             <svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true" style="stroke-width: calc(var(--ui-icon-stroke) * 0.8)"><path [attr.d]="b.dir < 0 ? 'M2 8h12' : 'M2 8h12M8 2v12'" /></svg>
@@ -455,7 +455,7 @@ const SIZES: Record<NumberInputSize, Record<string, string>> = {
     @media (pointer: coarse) {
       :host { --_h: calc(var(--_ht) + var(--ui-space-1) * var(--_t)); }
       .box { font-size: var(--ui-text-field-touch); }
-      .steps button { touch-action: manipulation; user-select: none; }
+      .steps button { inline-size: var(--ui-control-h-touch-min); touch-action: manipulation; user-select: none; }
     }
     @media (forced-colors: active) {
       .box { border-color: CanvasText; }

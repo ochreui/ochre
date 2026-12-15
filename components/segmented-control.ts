@@ -50,8 +50,9 @@ export type SegmentedKind = 'radio' | 'tabs';
   selector: 'button[uiSegment]',
   host: {
     type: 'button',
+    class: 'ui-hit-y',
     style:
-      'position: relative; display: inline-flex; flex: none; align-items: center; justify-content: center; gap: var(--ui-space-1-5); box-sizing: border-box; block-size: max(var(--_oh), var(--_min)); margin: 0; padding: 0 var(--_px); border: 0; border-radius: var(--_rad); font: inherit; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color var(--ui-duration-1), background-color var(--ui-duration-1)',
+      'position: relative; display: inline-flex; flex: none; align-items: center; justify-content: center; gap: var(--ui-space-1-5); box-sizing: border-box; block-size: max(var(--_oh), var(--_min)); min-inline-size: var(--_mw); margin: 0; padding: 0 var(--_px); border: 0; border-radius: var(--_rad); font: inherit; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color var(--ui-duration-1), background-color var(--ui-duration-1)',
     '[attr.role]': 'group.kind() === "tabs" ? "tab" : "radio"',
     '[attr.aria-checked]': 'group.kind() === "radio" ? active() : null',
     '[attr.aria-selected]': 'group.kind() === "tabs" ? active() : null',
@@ -130,7 +131,7 @@ const SIZES: Record<SegmentedSize, Record<string, string>> = {
       --_lead: calc((150ms + 120ms * var(--_t)) * var(--ui-motion-scale));
       --_trail: calc((220ms + 180ms * var(--_t)) * var(--ui-motion-scale));
       --_wash: color-mix(in srgb, var(--ui-text) calc(5% - 5% * var(--_t)), transparent);
-      --_p: 0; --_g: 0; --_bg: none; --_base: none; --_fl: 0px; --_fr: 0px; --_rd: flex; --_it: 0; --_ih: auto; --_im: 0; --_ir: var(--_rad); --_is: none; --_ib: none; --_oh: var(--_H); --_min: 0px; --_px: calc(var(--_sp) + 2px * var(--_t)); --_dl: var(--ui-duration-3); --_dr: var(--ui-duration-3); --_fo: var(--ui-focus-offset-inset); --_do: var(--ui-disabled-opacity);
+      --_p: 0; --_g: 0; --_bg: none; --_base: none; --_fl: 0px; --_fr: 0px; --_rd: flex; --_it: 0; --_ih: auto; --_im: 0; --_ir: var(--_rad); --_is: none; --_ib: none; --_oh: var(--_H); --_min: 0px; --_mw: 0px; --_px: calc(var(--_sp) + 2px * var(--_t)); --_dl: var(--ui-duration-3); --_dr: var(--ui-duration-3); --_fo: var(--ui-focus-offset-inset); --_do: var(--ui-disabled-opacity);
       display: block;
       inline-size: fit-content;
       min-inline-size: 0;
@@ -185,7 +186,7 @@ const SIZES: Record<SegmentedSize, Record<string, string>> = {
       :host ::ng-deep [uiSegment]:not(:disabled, [data-active]):hover { color: var(--ui-text); background: var(--_wash); }
     }
     @media (pointer: coarse) {
-      :host { --_min: var(--ui-space-10); }
+      :host { --_min: var(--ui-space-10); --_mw: var(--ui-control-h-touch-min); }
     }
     @media (forced-colors: active) {
       :host([data-variant]) { --_ib: Highlight; --_is: none; }

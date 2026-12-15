@@ -246,7 +246,9 @@ abstract class Group<T> implements ControlValueAccessor {
       .g { transform: none !important; }
     }
     @media (pointer: coarse) {
-      :host(:not([data-readonly])) { --_gap: 0px; --_b: max(var(--_g) + 6px, var(--ui-space-8)); }
+      :host(:not([data-readonly])) { --_gap: max(0px, var(--ui-control-h-touch-min) - var(--_b)); --_b: max(var(--_g) + 6px, var(--ui-space-8)); }
+      button.s { position: relative; }
+      button.s::after { content: ''; position: absolute; inset: min(0px, 50% - var(--ui-control-h-touch-min) / 2); }
     }
     @media (prefers-contrast: more) {
       :host { --_e: var(--ui-rating-empty, var(--ui-border-input)); }
@@ -378,7 +380,7 @@ export class UiRating extends Group<number | null> implements FormValueControl<n
   },
   template: `
     @for (k of kinds; track k) {
-      <button type="button" role="radio" class="ui-btn-icon b" [attr.aria-checked]="state() === k" [attr.aria-label]="t()[k]"
+      <button type="button" role="radio" class="ui-btn-icon ui-hit b" [attr.aria-checked]="state() === k" [attr.aria-label]="t()[k]"
         [tabindex]="k === stop() ? 0 : -1" [disabled]="off()" (focus)="focused.set(k)" (click)="press(k)">
         <span class="g" aria-hidden="true">
           <svg class="ui-icon" viewBox="0 0 24 24" focusable="false" [attr.data-down]="k === 'down' || null"><path [attr.d]="thumb" /></svg>
@@ -411,8 +413,8 @@ export class UiRating extends Group<number | null> implements FormValueControl<n
     path { transition: fill var(--ui-duration-2) var(--ui-ease-out); }
     [data-down] { rotate: 180deg; }
     @media (pointer: coarse) {
-      :host { gap: 0; }
-      .b { --_s: max(var(--_bs) + 4px * var(--_t), var(--ui-space-8)); }
+      :host { --_hs: max(var(--_bs) + 4px * var(--_t), var(--ui-space-8)); gap: max(0px, var(--ui-control-h-touch-min) - var(--_hs)); }
+      .b { --_s: var(--_hs); }
     }
     @media (forced-colors: active) {
       .b[aria-checked='true'] { color: Highlight; }

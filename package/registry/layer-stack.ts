@@ -83,6 +83,7 @@ let uid = 0;
     '(pointerenter)': 'hover($event, true)',
     '(pointerleave)': 'hover($event, false)',
     '(pointercancel)': 'hover($event, false)',
+    '[style.--_lh]': '"calc(" + list().length + " * var(--ui-control-h-touch-min) + var(--ui-space-3))"',
   },
   template: `
     <div style="position: absolute; inset: 0; container-type: inline-size">
@@ -130,6 +131,7 @@ let uid = 0;
       --_m: var(--ui-motion-scale, 1);
       --_a: var(--ui-layer-stack-accent, var(--ui-accent));
       --_io: cubic-bezier(0.65, 0, 0.25, 1);
+      --_rh: 8.667cqi;
       box-sizing: border-box;
       color: var(--ui-text);
       font-family: var(--ui-font-sans);
@@ -167,14 +169,12 @@ let uid = 0;
     .l { background: var(--ui-layer-stack-tray, light-dark(var(--ui-bg-subtle), color-mix(in srgb, var(--ui-bg-canvas) 65%, var(--ui-gray-1050)))); }
     .c {
       position: absolute;
-      top: 1.333cqi;
-      left: 1.333cqi;
-      right: 1.333cqi;
-      block-size: 8.667cqi;
+      inset: 1.333cqi 1.333cqi auto;
+      block-size: var(--_rh);
       border-radius: 2cqi;
       background: var(--ui-layer-stack-card, var(--ui-bg-surface));
       box-shadow: var(--ui-shadow-sm);
-      translate: 0 calc(var(--i) * 8.667cqi);
+      translate: 0 calc(var(--i) * var(--_rh));
       transition: translate calc(460ms * var(--_m)) var(--_io);
     }
     .r {
@@ -185,7 +185,7 @@ let uid = 0;
       gap: 1.667cqi;
       box-sizing: border-box;
       inline-size: 100%;
-      block-size: 8.667cqi;
+      block-size: var(--_rh);
       margin: 0;
       padding: 0 2.333cqi;
       border: 0;
@@ -216,6 +216,9 @@ let uid = 0;
     }
     [aria-selected='true'] .t { color: var(--_a); transition-delay: calc(160ms * var(--_m)); }
     .h { flex: none; font-size: 2cqi; color: var(--ui-text-muted); }
+    @media (pointer: coarse) {
+      :host { --_rh: max(8.667cqi, var(--ui-control-h-touch-min)); min-block-size: var(--_lh); }
+    }
     @media (forced-colors: active) {
       .c { outline: 1px solid CanvasText; }
       .l { outline: 1px solid transparent; }

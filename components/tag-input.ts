@@ -432,6 +432,7 @@ export class UiTag implements ControlValueAccessor {
       --_pd: 0%;
       --_h: calc(var(--ui-control-h-md) + var(--ui-space-1) * var(--_t));
       --_row: var(--ui-space-6);
+      --_cg: var(--ui-space-1);
       --_e: var(--ui-text-field-edge, var(--ui-hairline));
       --_w: calc(0.5px + 0.5px * var(--_t));
       --_d: calc(140ms * var(--ui-motion-scale));
@@ -464,7 +465,7 @@ export class UiTag implements ControlValueAccessor {
     :host([data-readonly]) .box { --_fill: var(--ui-bg-subtle); --_pd: 10%; }
     :host([data-disabled]) .box { cursor: not-allowed; --_e: var(--ui-hairline); }
     @media (pointer: coarse) {
-      :host { --_h: calc(var(--ui-space-8) + var(--ui-space-1-5) + var(--ui-space-1) * var(--_t)); --_row: calc(var(--ui-space-6) + var(--ui-space-1-5)); }
+      :host { --_h: calc(var(--ui-space-8) + var(--ui-space-1-5) + var(--ui-space-1) * var(--_t)); --_row: calc(var(--ui-space-6) + var(--ui-space-1-5)); --_cg: var(--ui-space-2-5) var(--ui-space-1); }
       .box { font-size: var(--ui-text-field-touch); }
     }
     @media (forced-colors: active) {
@@ -505,7 +506,7 @@ export class UiTagInput {
     return `${this.avatar() ? tight : roomy} ${this.editable() ? tight : roomy}`;
   });
   protected readonly BOX =
-    'display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-1); box-sizing: border-box; min-block-size: var(--_h); max-block-size: var(--ui-tag-input-max-height, calc(var(--ui-space-6) * (6.5 + 0.5 * var(--_t)))); overflow-y: auto; scrollbar-width: thin; padding: calc(var(--ui-space-1) - 1px + 2px * var(--_t)) calc(var(--ui-space-1) + 2px * var(--_t)); border-radius: var(--ui-text-field-radius, calc(var(--ui-radius-sm) + 1px + 3px * var(--_t)))';
+    'display: flex; flex-wrap: wrap; align-items: center; gap: var(--_cg); box-sizing: border-box; min-block-size: var(--_h); max-block-size: var(--ui-tag-input-max-height, calc(var(--ui-space-6) * (6.5 + 0.5 * var(--_t)))); overflow-y: auto; scrollbar-width: thin; padding: calc(var(--ui-space-1) - 1px + 2px * var(--_t)) calc(var(--ui-space-1) + 2px * var(--_t)); border-radius: var(--ui-text-field-radius, calc(var(--ui-radius-sm) + 1px + 3px * var(--_t)))';
   protected readonly SMALL =
     'color: color-mix(in srgb, var(--ui-text-muted) 90%, var(--_fill)); font-size: calc(var(--ui-text-sm) + 0.5px * var(--_t)); line-height: calc(var(--ui-leading-xs) + 1px * var(--_t))';
   protected readonly AV =

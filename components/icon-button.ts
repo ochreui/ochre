@@ -31,7 +31,6 @@ export type IconButtonSize = 'sm' | 'md';
       --_s: calc(var(--ui-space-6) + var(--ui-space-1) + var(--ui-space-3) * var(--_t));
       --_i: calc(var(--ui-icon-md) - 1px + 3px * var(--_t));
       --_rx: var(--ui-space-1-5);
-      --_hit: calc(var(--ui-space-8) + var(--ui-space-1) + var(--ui-space-1-5) * var(--_t));
       --_f0: var(--ui-icon);
       --_f1: var(--ui-icon-active);
       --_b0: transparent;
@@ -93,7 +92,7 @@ export type IconButtonSize = 'sm' | 'md';
       :host(:active) { transform: none; }
     }
     @media (pointer: coarse) {
-      :host::after { content: ''; position: absolute; inset: min(0px, (var(--_s) - var(--_hit)) / 2 - 1px); }
+      :host::after { content: ''; position: absolute; inset: min(0px, (var(--_s) - var(--ui-control-h-touch-min)) / 2 - 1px); }
     }
     :host(:focus-visible) { outline: var(--ui-focus-width) solid var(--ui-focus-ring); outline-offset: var(--ui-focus-offset); }
     :host(:disabled) { opacity: var(--ui-disabled-opacity); cursor: default; }

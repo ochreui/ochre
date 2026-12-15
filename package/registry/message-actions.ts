@@ -462,12 +462,12 @@ export class UiMessageFeedback {
   },
   template: `
     <div class="bar" role="group" [attr.aria-label]="name()" [attr.data-warm]="warm() || null" (pointerover)="warmUp()" (pointerleave)="coolDown()"
-      style="display: flex; align-items: center; gap: 2px; padding-block: calc(4px*var(--_t)); padding-inline: calc(6px*var(--_t)) calc(4px*var(--_t)); transition: opacity calc(240ms*var(--_m)) var(--_e)">
+      style="display: flex; align-items: center; gap: var(--_bg); padding-block: calc(4px*var(--_t)); padding-inline: calc(6px*var(--_t)) calc(4px*var(--_t)); transition: opacity calc(240ms*var(--_m)) var(--_e)">
       @for (key of actions(); track key) {
         @switch (key) {
           @case ('copy') {
             <span class="slot" style="position: relative; display: grid">
-              <button type="button" class="b" [attr.aria-label]="t().copy" (click)="copy()">
+              <button type="button" class="b ui-hit" [attr.aria-label]="t().copy" (click)="copy()">
                 <span class="sw" [class.on]="copyState() === 'ok'" style="display: grid; scale: var(--_z); transition: scale var(--_d) var(--_e)">
                   <svg viewBox="0 0 16 16" aria-hidden="true" style="grid-area: 1 / 1; opacity: var(--_a); scale: calc(0.6 + 0.4*var(--_a)); filter: blur(calc(2px - 2px*var(--_a))); transition: var(--_x)">
                     <g style="fill: currentColor; stroke: none; opacity: calc(1 - var(--_t))">
@@ -494,7 +494,7 @@ export class UiMessageFeedback {
           }
           @case ('regenerate') {
             <span class="slot" style="position: relative; display: grid">
-              <button type="button" class="b" [attr.aria-label]="t().regenerate" [attr.data-spin]="busy() || null" (click)="regen()">
+              <button type="button" class="b ui-hit" [attr.aria-label]="t().regenerate" [attr.data-spin]="busy() || null" (click)="regen()">
                 <svg viewBox="0 0 16 16" aria-hidden="true" style="animation: var(--_spin, none) calc(900ms*var(--_m)) linear infinite">
                   <path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M12.2 1.6v2.9H9.3" />
                 </svg>
@@ -505,13 +505,13 @@ export class UiMessageFeedback {
           }
           @case ('feedback') {
             <span class="slot" style="position: relative; display: grid">
-              <button type="button" class="b v" [attr.aria-label]="t().good" [attr.aria-pressed]="vote() === 'up'" (click)="cast('up')">
+              <button type="button" class="b v ui-hit" [attr.aria-label]="t().good" [attr.aria-pressed]="vote() === 'up'" (click)="cast('up')">
                 <svg viewBox="0 0 16 16" aria-hidden="true"><g [style]="solid"><rect x="1.5" y="7" width="3.3" height="7.5" rx=".9" /><path [attr.d]="thumb" /></g></svg>
               </button>
               <ui-message-tip [text]="vote() === 'up' ? t().thanks : t().good" />
             </span>
             <span class="slot" style="position: relative; display: grid">
-              <button #down type="button" class="b v" [attr.aria-label]="t().bad" [attr.aria-pressed]="vote() === 'down'" [attr.aria-expanded]="open()"
+              <button #down type="button" class="b v ui-hit" [attr.aria-label]="t().bad" [attr.aria-pressed]="vote() === 'down'" [attr.aria-expanded]="open()"
                 [attr.aria-controls]="rowId" (click)="cast('down')" (keydown.escape)="open() && closeRow(true)">
                 <svg viewBox="0 0 16 16" aria-hidden="true"><g [style]="solid" transform="matrix(1 0 0 -1 0 16)"><rect x="1.5" y="7" width="3.3" height="7.5" rx=".9" /><path [attr.d]="thumb" /></g></svg>
               </button>
@@ -520,7 +520,7 @@ export class UiMessageFeedback {
           }
           @case ('speak') {
             <span class="slot" style="position: relative; display: grid">
-              <button type="button" class="b sp" [attr.aria-label]="playing() ? t().stop : t().read" [attr.aria-pressed]="playing()" (click)="speak()">
+              <button type="button" class="b sp ui-hit" [attr.aria-label]="playing() ? t().stop : t().read" [attr.aria-pressed]="playing()" (click)="speak()">
                 <span class="sw" [class.on]="playing()" style="display: grid; scale: var(--_z); transition: scale var(--_d) var(--_e)">
                   <svg viewBox="0 0 16 16" aria-hidden="true" style="grid-area: 1 / 1; opacity: var(--_a); scale: calc(0.6 + 0.4*var(--_a)); filter: blur(calc(2px - 2px*var(--_a))); transition: var(--_x)">
                     <path [style]="solid" d="M2.5 5.8h2L8 3v10l-3.5-2.8h-2a1 1 0 0 1-1-1V6.8a1 1 0 0 1 1-1Z" />
@@ -553,6 +553,7 @@ export class UiMessageFeedback {
       --_d: calc(160ms*var(--_m));
       --_x: opacity calc(200ms*var(--_m)) var(--_e), scale calc(300ms*var(--_m)) var(--_e), filter calc(300ms*var(--_m)) var(--_e);
       --_s: var(--ui-message-actions-size, calc(28px + 2px*var(--_t)));
+      --_bg: 2px;
       --_z: 1;
       --_a: 1;
       --_on: 0;
@@ -612,7 +613,7 @@ export class UiMessageFeedback {
     }
     .slot:has(:focus-visible) > ui-message-tip, [data-show] { --_o: 1; --_w: 0s; }
     @media (pointer: coarse) {
-      :host { --_s: var(--ui-message-actions-size, 36px); }
+      :host { --_s: var(--ui-message-actions-size, 36px); --_bg: max(2px, var(--ui-control-h-touch-min) - var(--_s)); }
       .bar { opacity: 1; }
     }
     @media (forced-colors: active) {

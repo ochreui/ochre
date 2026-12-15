@@ -245,6 +245,7 @@ export class UiTab implements OnInit {
   styles: `
     :host {
       --_t: var(--ui-look-tray, 0);
+      --_xd: 0px;
       --_h: calc(var(--ui-space-8) + 4px * var(--_t));
       --_ps: var(--ui-space-3);
       --_pe: var(--ui-space-3);
@@ -294,7 +295,8 @@ export class UiTab implements OnInit {
     .panel { padding-block-start: var(--ui-tabs-panel-gap, var(--ui-space-3)); }
     .panel:focus-visible { outline: var(--ui-focus-width) solid var(--ui-focus-ring); outline-offset: var(--ui-focus-offset); border-radius: var(--ui-radius-sm); }
     @media (pointer: coarse) {
-      :host { --_ab: 36px; }
+      :host { --_ab: 36px; --_xd: -5px; }
+      :host(:dir(rtl)) { --_xd: 5px; }
       .x { opacity: 1; pointer-events: auto; }
     }
     @media (forced-colors: active) {
@@ -332,7 +334,7 @@ export class UiTabs {
   protected readonly indStyle =
     'position: absolute; inset-block-end: 0; left: 0; inline-size: 0; block-size: 2px; border-radius: 2px 2px 0 0; background: var(--ui-tabs-indicator, var(--ui-text)); pointer-events: none';
   private readonly btn = 'box-sizing: border-box; display: grid; place-items: center; margin: 0; padding: 0; border: 0; background: none; color: var(--ui-text-muted); cursor: pointer; -webkit-tap-highlight-color: transparent';
-  protected readonly xStyle = `${this.btn}; position: absolute; top: 50%; translate: 0 -50%; inline-size: 16px; block-size: 16px; border-radius: 4px`;
+  protected readonly xStyle = `${this.btn}; position: absolute; top: 50%; translate: var(--_xd, 0px) -50%; inline-size: 16px; block-size: 16px; border-radius: 4px`;
   protected readonly addStyle = `${this.btn}; flex: none; inline-size: var(--_ab); block-size: var(--_ab); border-radius: var(--_ar)`;
   protected readonly l = computed(() => ({ ...LABELS, ...this.labels() }));
   private readonly found = contentChildren(UiTab, { descendants: true });

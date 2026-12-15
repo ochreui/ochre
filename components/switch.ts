@@ -26,7 +26,7 @@ let nextId = 0;
   selector: 'input[type=checkbox][uiSwitch]',
   host: {
     role: 'switch',
-    style: 'position: absolute; inset: calc(var(--ui-space-1-5) * -1); z-index: 1; margin: 0; opacity: 0; cursor: inherit',
+    style: 'position: absolute; inset: min(var(--ui-space-1-5) * -1, (max(var(--_lh), var(--_h)) - var(--ui-control-h-md)) / 2) calc(var(--ui-space-1-5) * -1); z-index: 1; margin: 0; opacity: 0; cursor: inherit',
     '[id]': 'id()',
     '[attr.aria-labelledby]': 'labelledBy',
     '[attr.aria-describedby]': 'describedBy()',

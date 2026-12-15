@@ -234,6 +234,9 @@ export class UiToggleIcon {}
       scrollbar-width: none;
       scroll-snap-type: x proximity;
     }
+    @media (pointer: coarse) {
+      :host([data-variant='track']) ::ng-deep [uiToggle] { block-size: var(--ui-space-10); min-inline-size: var(--ui-control-h-touch-min); }
+    }
     @media (forced-colors: active) {
       :host([data-variant='track']) { border: 1px solid; }
     }

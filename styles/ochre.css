@@ -609,6 +609,23 @@ svg.ui-tf-affix {
   white-space: nowrap;
 }
 
+/* On touch screens, an invisible 44 px tap area centred on a smaller control; -y reaches only up and down. */
+@media (pointer: coarse) {
+  .ui-hit,
+  .ui-hit-y {
+    position: relative;
+  }
+  .ui-hit::after,
+  .ui-hit-y::after {
+    content: '';
+    position: absolute;
+    inset: min(0px, 50% - var(--ui-control-h-touch-min) / 2);
+  }
+  .ui-hit-y::after {
+    inset-inline: 0;
+  }
+}
+
 .ui-enter {
   animation: ui-blur-in var(--ui-duration-4) var(--ui-ease-out);
 }
