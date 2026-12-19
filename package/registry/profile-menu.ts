@@ -127,7 +127,7 @@ export class UiProfileMenuItem {
   selector: 'ui-profile-menu',
   template: `
     <div style="${PANEL}">
-      <div style="${HEAD}">
+      <div style="${HEAD}" [style.border-block-end-style]="items().length ? null : 'none'">
         <span style="${AVATAR}">
           <ng-content select="[uiProfileAvatar]">
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="inline-size: 56%; block-size: 56%"><circle cx="12" cy="8" r="4.25" /><path d="M4 20.25c0-3.6 3.6-6 8-6s8 2.4 8 6c0 .7-.5 1-1.2 1H5.2c-.7 0-1.2-.3-1.2-1z" /></svg>

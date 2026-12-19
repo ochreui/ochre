@@ -3,7 +3,7 @@
 Short messages any code can raise at the edge of the screen: a small deck that fans out on hover, promise toasts that turn from spinner to check, Undo, swipe to dismiss, F8 to reach them, and each read out once.
 
 Add: `npx ochreui@latest add toaster`
-Import: `import { UiToasts, UiToaster, UiToast, UiToastRef, UiToastOptions, UiToastAction, UiToastContext, UiToastText, UiToastMessage, UiToastKind, UiToastPosition, UiToastDismissReason } from 'ochreui/toaster';`
+Import: `import { UiToasts, UiToaster, UiToast, UiToastRef, UiToastOptions, UiToastAction, UiToastContext, UiToastText, UiToastMessage, UiToastKind, UiToastPosition, UiToastDismissReason } from './ui/toaster';`
 Selector: `<ui-toaster>`
 Docs: /components/toaster
 
