@@ -53,6 +53,7 @@ Every component you can add today, by category. Read `<name>.md` in this folder 
 - **progress-tracker**: An onboarding checklist card with a title, a done/total count and a thin progress bar. Ticking a step pops its dot, draws the tick, strikes the label and fills the bar; auto play can run the list by itself.
 - **skeleton**: Gray shapes sized like the content they stand in for, with a soft sheen across all of them at once. A Loading wrapper gives the area one busy status and fades in late, so fast loads never flash.
 - **spinner**: A small turning arc for work that is running now. A faint ring in the text color, any size, inside a button or a status row, announced only when it has a label.
+- **toaster**: Short messages any code can raise at the edge of the screen: a small deck that fans out on hover, promise toasts that turn from spinner to check, Undo, swipe to dismiss, F8 to reach them, and each read out once.
 - **tooltip**: A small dark label for one control. It shows on hover after a short wait and at once under keyboard focus, neighbours follow without the wait, a shortcut can sit inside, and it flips to stay on screen.
 
 ## Illustrations
@@ -139,5 +140,4 @@ These need a Pro licence (/pricing). With one, create an access key on your acco
 - **invoice-credit** (Complete): An invoice and its credit note as two sheets of paper in a stack: tick the lines to credit, lower the amounts, issue, and the invoice shows the balance, with tax to the exact cent.
 - **response-stream** (Pro): One agent answer through its whole life: words blur in behind a breathing caret, stop and continue from the exact word, retry after a failure, copy and regenerate when done, with steer and queued messages above it.
 - **stat-card** (Pro): One number in a card: a quiet label, the value counting up, how it changed against the last period in green or red (lower can be better), and a sparkline under or beside it. The whole card can be a link, a button or a tab.
-- **toaster** (Pro): Short messages any code can raise at the edge of the screen: a small deck that fans out on hover, promise toasts that turn from spinner to check, Undo, swipe to dismiss, F8 to reach them, and each read out once.
 - **trend-chart** (Pro): The chart on its own, for your card, tile or table row: a line, an area, bars or a sparkline from the same data, with a tooltip, this period against the last, and one highlighted day that several charts share.

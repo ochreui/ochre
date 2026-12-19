@@ -1,5 +1,5 @@
 {
-  "version": "0.0.16",
+  "version": "0.0.17",
   "items": [
     {
       "name": "tokens",
@@ -296,6 +296,9 @@
         },
         {
           "name": "skill/references/tips-panel.md"
+        },
+        {
+          "name": "skill/references/toaster.md"
         },
         {
           "name": "skill/references/toggle-group.md"
@@ -2224,6 +2227,37 @@
       ]
     },
     {
+      "name": "toaster",
+      "type": "component",
+      "exports": [
+        "UiToasts",
+        "UiToaster",
+        "UiToast",
+        "UiToastRef",
+        "UiToastOptions",
+        "UiToastAction",
+        "UiToastContext",
+        "UiToastText",
+        "UiToastMessage",
+        "UiToastKind",
+        "UiToastPosition",
+        "UiToastDismissReason",
+        "ToasterLabels"
+      ],
+      "dependencies": [
+        "tokens"
+      ],
+      "angular": 22,
+      "title": "Toaster",
+      "description": "Short messages any code can raise at the edge of the screen: a small deck that fans out on hover, promise toasts that turn from spinner to check, Undo, swipe to dismiss, F8 to reach them, and each read out once.",
+      "pro": false,
+      "files": [
+        {
+          "name": "toaster.ts"
+        }
+      ]
+    },
+    {
       "name": "combobox",
       "type": "component",
       "title": "Combobox",
@@ -2336,15 +2370,6 @@
       "type": "component",
       "title": "Stat Card",
       "description": "One number in a card: a quiet label, the value counting up, how it changed against the last period in green or red (lower can be better), and a sparkline under or beside it. The whole card can be a link, a button or a tab.",
-      "pro": true,
-      "plan": "pro",
-      "files": []
-    },
-    {
-      "name": "toaster",
-      "type": "component",
-      "title": "Toaster",
-      "description": "Short messages any code can raise at the edge of the screen: a small deck that fans out on hover, promise toasts that turn from spinner to check, Undo, swipe to dismiss, F8 to reach them, and each read out once.",
       "pro": true,
       "plan": "pro",
       "files": []
