@@ -1,5 +1,5 @@
 {
-  "version": "0.0.18",
+  "version": "0.0.19",
   "items": [
     {
       "name": "tokens",
@@ -2424,6 +2424,321 @@
       "type": "component",
       "title": "AI Chat",
       "description": "A chat where the assistant works through a task with tools: the thread and composer in a reading column, and a Progress panel with its steps, outputs and the apps it used.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
+      "name": "agent-activity-log",
+      "type": "component",
+      "title": "Agent Activity Log",
+      "description": "The story of an agent run as a log you read top to bottom: one sentence per entry with the agent's mark, a chip for the file or tool, results as badges and quotes, sub-agents on their own lanes that merge back, and questions answered in place.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
+      "name": "agent-board",
+      "type": "component",
+      "title": "Agent Board",
+      "description": "Every agent you run, the projects it works in and what comes out of them, on rows joined by one coloured line per agent. Each new update runs a spark down its line into the project and on into the output; a project waiting for a person turns red with Review.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
+      "name": "agent-branches",
+      "type": "component",
+      "title": "Agent Branches",
+      "description": "A live git-graph of one agent run: the lead forks into coloured sub-agent lanes, waits on a dashed line and joins them back, while a tray shows how full each context window is.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
+      "name": "agent-consensus",
+      "type": "component",
+      "title": "Agent Consensus",
+      "description": "A vote board for several agents answering one question: a curve from each agent to its pick swings when it changes its mind, and once more than the quorum agrees the answer wins and the agents who disagree say why.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
+      "name": "agent-group",
+      "type": "component",
+      "title": "Agent Group",
+      "description": "A lead agent and its subagents as a small pill of logos that unfolds in place into a card: each subagent's task and state on a tree line, who is at work, and the last message between them.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
+      "name": "agent-island",
+      "type": "component",
+      "title": "Agent Island",
+      "description": "A pill that says what one background agent is doing now, with its pixel mark, the time and a progress ring, springing to each new step's width and growing in place into a panel with the last three steps and Pause and Stop.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
+      "name": "agent-mailroom",
+      "type": "component",
+      "title": "Agent Mailroom",
+      "description": "A live sorting board for incoming mail, chats and tickets: a dispatcher agent reads each request and sends it down a line to the team column that takes it, or to you when it isn't sure, and any request opens its details.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
+      "name": "agent-roadmap",
+      "type": "component",
+      "title": "Agent Roadmap",
+      "description": "Long-running agent work as lanes on a calendar: progress in each bar, milestones, how late it will land, what waits on what, and a card with the pace and what needs you.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
+      "name": "agent-task-card",
+      "type": "component",
+      "title": "Agent Task Card",
+      "description": "One task that agents work on, as a two-line card that unfolds into its live subtasks on a branching line, with what each agent is doing, every retry, the priority, the runtime and the agents.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
+      "name": "agent-task-queue",
+      "type": "component",
+      "title": "Agent Task Queue",
+      "description": "One agent's job queue: the running job in front with a progress ring and timer, the next two peeking out behind it, and a list where people move a job up or take it out.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
+      "name": "belief-trail",
+      "type": "component",
+      "title": "Belief Trail",
+      "description": "One agent answers a yes/no question source by source: a trail on a No to Yes scale bends with each source it reads, every row shows the shift, and the run ends in a verdict with how sure the agent is.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
+      "name": "blocked-on-you",
+      "type": "component",
+      "title": "Blocked on You",
+      "description": "A day timeline of how long your agents waited on you: one lane per agent with its work in the agent's colour and every wait as a pink hatched stretch that grows until you answer, with the time lost and a card to approve.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
+      "name": "cache-flow",
+      "type": "component",
+      "title": "Cache Flow",
+      "description": "Where an assistant's requests go: from each source through a semantic cache, straight to an answer or on to a model, drawn as bands of blocks as tall as their traffic, with the hit rate, a period switch and sources you can follow.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
+      "name": "calendar",
+      "type": "component",
+      "title": "Calendar",
+      "description": "A meeting calendar with Week, Day, Month and Year views: soft tinted cards with a colour bar, people and a Join link, a line for now, and a day panel with a mini month and the picked meeting.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
+      "name": "case-model",
+      "type": "component",
+      "title": "Case Model",
+      "description": "A live case board: stages side by side, task cards for agents, people and tools that start once everything they wait for is in, optional tasks someone plans, milestones and the case file along the top.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
+      "name": "computer-use",
+      "type": "component",
+      "title": "Computer Use",
+      "description": "Watch an agent drive a browser: its pointer glides over your page, the current step shimmers below, and Take over hands you the screen.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
+      "name": "confidence-gate",
+      "type": "component",
+      "title": "Confidence Gate",
+      "description": "Where an AI decides alone and where a person checks: each recent decision of one model is a square on a score scale, a threshold you drag splits them into on-its-own and human review, and three numbers show what that line costs and buys.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
+      "name": "context-relay",
+      "type": "component",
+      "title": "Context Relay",
+      "description": "An agent works through its task queue until its context window runs full, then hands the open tasks to a fresh instance: a lane per instance, a context bar that turns orange, a handoff note and the tasks arcing across.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
+      "name": "decision-pipeline",
+      "type": "component",
+      "title": "Decision Pipeline",
+      "description": "One request through a chain of small typed model calls: an input card, one card per step and the action it ends in, joined by lines that carry the value each step hands on, with per-step and total time and cost; runs play one after another and every card opens what it got and handed on.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
+      "name": "extraction-review",
+      "type": "component",
+      "title": "Extraction Review",
+      "description": "A review desk for what an agent extracted from documents: the input with each phrase marked, the typed output joined to it by lines, where every value came from, Looks right or Mark as wrong, and the failure cases the agent learns from.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
+      "name": "feedback-memory",
+      "type": "component",
+      "title": "Feedback Memory",
+      "description": "People's corrections on one side and the rules an agent learned from them on the other, joined by lines in each rule's colour. A correction still being learned shimmers, and every new rule waits for Keep or Forget.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
+      "name": "handoff-request",
+      "type": "component",
+      "title": "Handoff Request",
+      "description": "A conversation the agents passed to a person: who is waiting and for how long, which agents tried, and one button to take it over and hand it back.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
+      "name": "inference-trace",
+      "type": "component",
+      "title": "Inference Trace",
+      "description": "One request to a local model as a live waterfall: load, tokenize, prefill, KV cache, decode and stream on one time axis, a dashed first-token line, a Generating or Done badge, and first token, tokens per second and the token count.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
+      "name": "mail-compose",
+      "type": "component",
+      "title": "Mail Compose",
+      "description": "An email an agent writes while you watch: the subject first, then the message line by line, with variables as tinted pills, links as chips with their logo, and recipients picked from your contacts, ready to edit and send.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
+      "name": "model-cascade",
+      "type": "component",
+      "title": "Model Cascade",
+      "description": "A live view of a model cascade: a fast model answers first, a larger one takes what it isn’t sure of and a person the rest. Each request is a square in the tier where it stopped, with each tier’s time, cost and share, and what the cascade saves against one model alone.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
+      "name": "model-fit",
+      "type": "component",
+      "title": "Model Fit",
+      "description": "A card that shows which local open-weight models fit in a machine's free memory: a quantization switch, one bar per model against a dashed free mark, coloured by how well it runs, and a summary of how many fit.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
+      "name": "model-pull",
+      "type": "component",
+      "title": "Model Pull",
+      "description": "A local model download that stays calm: one row per layer with its own bar and sizes, a status badge, and Pull, Verify, Load and Ready below with the speed, the digest checks, the load and a Run button.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
+      "name": "prompt-history",
+      "type": "component",
+      "title": "Prompt History",
+      "description": "A chat's prompts on a git-like rail. Editing one branches a new version right there, and the version you left fades but stays.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
+      "name": "rerank-list",
+      "type": "component",
+      "title": "Rerank List",
+      "description": "What a vector search found for a question and what a reranker kept: chunks arrive by similarity, get scored one by one, then glide to their relevance rank above and below an \"Into the prompt\" line.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
+      "name": "rewind-branches",
+      "type": "component",
+      "title": "Rewind Branches",
+      "description": "A git-graph of one agent run that fails and is rewound: the playhead sweeps back to a checkpoint, the old future turns gray and a retry steps down onto its own lane, with a tray of restored, own and dropped context.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
+      "name": "self-review-loop",
+      "type": "component",
+      "title": "Self-Review Loop",
+      "description": "A writer-critic loop drawn as a spiral that winds inwards, one turn per round, with each round's critique, gain and score beside it until the score reaches the pass mark.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
+      "name": "taint-flow",
+      "type": "component",
+      "title": "Taint Flow",
+      "description": "A sequence diagram of one agent run that shows how untrusted content spreads: everything a tainted agent touches turns red until a guardrail blocks the call, and each message opens a card with the full text and the verdict.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
+      "name": "token-forecast",
+      "type": "component",
+      "title": "Token Forecast",
+      "description": "Weekly token use in a card: a line marked with the logo of each model or agent added, a fan of where it is heading, and this week, the forecast and the growth since the latest change.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
+      "name": "tool-call-lens",
+      "type": "component",
+      "title": "Tool Call Lens",
+      "description": "Every tool call an agent made as a tick by time and latency: drag to mark a window and see its p95 against the usual, its results, calls and errors, and one line from the agent about what happened.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
+      "name": "workflow-run-timeline",
+      "type": "component",
+      "title": "Workflow Run Timeline",
+      "description": "Automation runs on a time axis: one track per run with coloured phases, a now line, the approvals still waiting on a person, and a card with every phase on hover or focus.",
       "pro": true,
       "plan": "pro",
       "files": []
