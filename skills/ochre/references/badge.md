@@ -63,6 +63,7 @@ export class DeployRow {
 - Keep one colored badge per row.
 - Icons go in as <svg uiBadgeIcon>; with dot or live the dot wins.
 - Give counts a label when nearby text doesn't say what is counted.
+- Use dotOnly only where the word does not fit, keep the text as content, and say the state in words elsewhere on the screen.
 
 ## Inputs
 
@@ -73,6 +74,7 @@ export class DeployRow {
 | `size` | `'sm' \| 'md'` | 'sm' | sm 18px / 11px text; md 20px / 12px text. |
 | `dot` | `boolean` | false | A dot in the tone color before the text. |
 | `live` | `boolean` | false | The dot pulses softly; implies dot. |
+| `dotOnly` | `boolean` | false | Only the dot, on a round tint as tall as the badge, for narrow places. The text is hidden but still read by screen readers. Works with live; a count stays a count. |
 | `count` | `number` | none | Round count instead of text; locale-formatted, clamped at 0. NaN with nothing else renders nothing. |
 | `max` | `number` | 99 | Above it the count reads max+. |
 | `label` | `string` | none | What a count means, read instead of the number; or the state of a dot or icon with no text. |
@@ -88,5 +90,6 @@ export class DeployRow {
 - Plain text, no role; dot and icon are aria-hidden.
 - Color is never the only signal: the word carries the state.
 - label gives a count a spoken meaning (the visible number is aria-hidden), or names a dot or icon that has no text.
+- dotOnly hides the text visually only; screen readers still read it.
 - Every tone's text is ≥ 4.5:1 on its tint in light and dark, over the canvas, surface and tray backgrounds.
 - Forced colors: an outline and a visible dot.

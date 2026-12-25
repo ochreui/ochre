@@ -51,6 +51,7 @@ export class UiBadgeIcon {}
     '[attr.data-count]': 'countText() === null ? null : ""',
     '[attr.data-lead]': 'countText() === null && (dotted() || icon()) ? "" : null',
     '[attr.data-empty]': 'empty() ? "" : null',
+    '[attr.data-dot-only]': 'dotOnly() && countText() === null ? "" : null',
   },
   template: `
     @if (countText() !== null) {
@@ -64,7 +65,7 @@ export class UiBadgeIcon {}
       } @else {
         <ng-content select="[uiBadgeIcon]" />
       }
-      <span #text class="label"><ng-content /></span>
+      <span #text class="label" [class.sr]="dotOnly()"><ng-content /></span>
       @if (label()) {
         <span class="sr">{{ label() }}</span>
       }
@@ -120,6 +121,7 @@ export class UiBadgeIcon {}
       border-radius: var(--ui-radius-full);
     }
     :host([data-empty]) { display: none; }
+    :host([data-dot-only]) { position: relative; justify-content: center; inline-size: var(--_h); padding: 0; border-radius: var(--ui-radius-full); }
     .label { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
     .dot {
       position: relative;
@@ -174,6 +176,8 @@ export class UiBadge {
   readonly dot = input(false, { transform: booleanAttribute });
   /** The dot pulses softly, for something running right now. Shows the dot. */
   readonly live = input(false, { transform: booleanAttribute });
+  /** Only the dot, on a round tint as tall as the badge, for narrow places. The text is still read by screen readers. A count stays a count. */
+  readonly dotOnly = input(false, { transform: booleanAttribute });
   /** Makes it a round count instead of text. Never below 0; above `max` it reads "99+". */
   readonly count = input<number | undefined, number | string | null | undefined>(undefined, { transform: toCount });
   /** Highest count shown in full. */
@@ -183,7 +187,7 @@ export class UiBadge {
 
   private readonly format = formatFor(inject(LOCALE_ID));
   protected readonly icon = contentChild(UiBadgeIcon);
-  protected readonly dotted = computed(() => this.dot() || this.live());
+  protected readonly dotted = computed(() => this.dot() || this.live() || this.dotOnly());
   protected readonly countText = computed(() => {
     const n = this.count();
     if (n === undefined || Number.isNaN(n)) return null;

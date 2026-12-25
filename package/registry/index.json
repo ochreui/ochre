@@ -1,5 +1,5 @@
 {
-  "version": "0.0.19",
+  "version": "0.0.20",
   "items": [
     {
       "name": "tokens",
@@ -2321,6 +2321,15 @@
       "files": []
     },
     {
+      "name": "run-controls",
+      "type": "component",
+      "title": "Run Controls",
+      "description": "The current turn of an agent with its composer below: stop it and resume from the same word, steer it with a note that lands inside the answer, queue the next message, and choose what the agent may do.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
       "name": "agent-crew",
       "type": "component",
       "title": "Agent Crew",
@@ -2424,6 +2433,15 @@
       "type": "component",
       "title": "AI Chat",
       "description": "A chat where the assistant works through a task with tools: the thread and composer in a reading column, and a Progress panel with its steps, outputs and the apps it used.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
+      "name": "agent-run",
+      "type": "component",
+      "title": "Agent Run",
+      "description": "The page of one agent run: its plan with live times, each step on a rail with the tools it used, what it needs you to approve, and the files it wrote. Stop it, approve, deny or retry from any step.",
       "pro": true,
       "plan": "pro",
       "files": []
@@ -2591,6 +2609,15 @@
       "files": []
     },
     {
+      "name": "context-window",
+      "type": "component",
+      "title": "Context Window",
+      "description": "What fills a model's context window, as a field of small cells: hover a part to light it up, remove files, and compact the conversation while its cells pulse and clear.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
       "name": "decision-pipeline",
       "type": "component",
       "title": "Decision Pipeline",
@@ -2631,6 +2658,15 @@
       "type": "component",
       "title": "Inference Trace",
       "description": "One request to a local model as a live waterfall: load, tokenize, prefill, KV cache, decode and stream on one time axis, a dashed first-token line, a Generating or Done badge, and first token, tokens per second and the token count.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
+      "name": "inline-diff",
+      "type": "component",
+      "title": "Inline Diff",
+      "description": "An AI rewrite shown inside the text it changes: removed words struck in red, new words in green, each accepted or rejected from a small popover, with Y and N, or all at once from the toolbar.",
       "pro": true,
       "plan": "pro",
       "files": []
@@ -2717,6 +2753,15 @@
       "files": []
     },
     {
+      "name": "usage-meter",
+      "type": "component",
+      "title": "Usage Meter",
+      "description": "A plan-usage card: what was used of the total, a bar split by category, usage per day, limits such as seats and storage, and a button that asks for a top-up when it is time.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
       "name": "token-forecast",
       "type": "component",
       "title": "Token Forecast",
@@ -2739,6 +2784,24 @@
       "type": "component",
       "title": "Workflow Run Timeline",
       "description": "Automation runs on a time axis: one track per run with coloured phases, a now line, the approvals still waiting on a person, and a card with every phase on hover or focus.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
+      "name": "permission-request",
+      "type": "component",
+      "title": "Permission Request",
+      "description": "An agent asks for one right: who, where, how risky and exactly what will happen. Deny it, or allow it once, for a while or always, and the card folds into one line with the time left and Revoke.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
+      "name": "trace-waterfall",
+      "type": "component",
+      "title": "Trace Waterfall",
+      "description": "One agent run as a waterfall: the tree of agents, LLM calls and tool calls beside a shared timeline, with live bars, totals, folding, the slowest call and a details window per span.",
       "pro": true,
       "plan": "pro",
       "files": []
