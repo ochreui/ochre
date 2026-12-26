@@ -65,7 +65,7 @@ export class IssueFilters {
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| `groups` | `FilterGroup[]` | required | Groups top to bottom: { id, label, options: { id, label }[], chipPrefix? }. |
+| `groups` | `FilterGroup[]` | required | Groups top to bottom: { id, label, options: { id, label, color? }[], chipPrefix? }. |
 | `value` | `FilterValue` | {} | Picked option ids per group id; option order, empty groups left out, unknown ids kept. |
 | `open` | `string[] \| undefined` | the first group | Ids of the open groups; two-way with [(open)]. |
 | `heading` | `string` | 'Filters' | Title on top; names the menu. |
@@ -87,7 +87,7 @@ export class IssueFilters {
 | --- | --- | --- |
 | `id` | `string` | Key in the value. |
 | `label` | `string` | Header text. |
-| `options` | `FilterOption[]` | { id, label } rows. |
+| `options` | `FilterOption[]` | { id, label, color? } rows. color is any CSS color, drawn as a small square before the label. |
 | `chipPrefix` | `string` | Optional text before this group's chips. |
 
 ## FilterValue

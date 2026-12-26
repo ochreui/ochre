@@ -13,7 +13,7 @@
  * Public styling hooks (set them on the element or any ancestor):
  *   --ui-segmented-track   tray track (default: ink at 6% over the page)
  *   --ui-segmented-pill    tray pill (default: the surface; lighter than the track in dark mode)
- *   --ui-segmented-fill    buttons indicator (default: ink at 8%)
+ *   --ui-segmented-fill    buttons and ghost indicator (default: ink at 8%, ghost 5%)
  *   --ui-segmented-line    underline indicator (default: ink)
  */
 import {
@@ -41,7 +41,7 @@ import {
 import { ControlValueAccessor, NG_VALUE_ACCESSOR, NgControl } from '@angular/forms';
 import { FORM_FIELD, type FormValueControl } from '@angular/forms/signals';
 
-export type SegmentedVariant = 'tray' | 'buttons' | 'underline';
+export type SegmentedVariant = 'tray' | 'buttons' | 'underline' | 'ghost';
 export type SegmentedSize = 'sm' | 'md' | 'lg';
 export type SegmentedKind = 'radio' | 'tabs';
 
@@ -82,11 +82,15 @@ export class UiSegment<T = string> implements OnInit {
   selector: '[uiSegmentCount]',
   host: {
     class: 'ui-seg-n',
+    '[style]': 'group?.variant() === "ghost" ? plain : null',
     style:
       'display: inline-grid; place-items: center; box-sizing: border-box; min-inline-size: calc(16px + 2px * var(--ui-look-tray, 0)); block-size: calc(16px + 2px * var(--ui-look-tray, 0)); padding: 0 calc(4px + 1px * var(--ui-look-tray, 0)); border-radius: calc(5px + 4px * var(--ui-look-tray, 0)); font-size: var(--ui-text-xs); line-height: 1; font-weight: calc(500 + 100 * var(--ui-look-tray, 0)); font-variant-numeric: tabular-nums',
   },
 })
-export class UiSegmentCount {}
+export class UiSegmentCount {
+  protected readonly group = inject<UiSegmentedControl<unknown>>(forwardRef(() => UiSegmentedControl), { optional: true });
+  protected readonly plain = 'min-inline-size: 0; padding: 0; background: none; color: var(--ui-text-muted); font-size: var(--ui-text-sm); font-weight: 400; letter-spacing: normal';
+}
 
 const space = (n: string) => `var(--ui-space-${n})`;
 const SIZES: Record<SegmentedSize, Record<string, string>> = {
@@ -94,6 +98,16 @@ const SIZES: Record<SegmentedSize, Record<string, string>> = {
   md: { '--_z': `calc(${space('6')} + ${space('1')})`, '--_zt': '2px', '--_sp': space('2-5'), '--_fs': 'var(--ui-text-base)', '--_lh': 'var(--ui-leading-base)', '--_ic': 'var(--ui-icon-md)' },
   lg: { '--_z': space('8'), '--_zt': '4px', '--_sp': space('3'), '--_fs': 'var(--ui-text-base)', '--_lh': 'var(--ui-leading-base)', '--_ic': 'var(--ui-icon-md)' },
 };
+
+/** The ghost look and icon-only squares, kept inline so the stylesheet stays small. Tighter letters keep the heavier picked label (--_aw) as wide as before. */
+const GHOST = {
+  '--_t': '0', '--_p': '2px', '--_g': '4px', '--_rad': 'var(--ui-radius-md)', '--_wash': 'none', '--_f': 'color-mix(in srgb, var(--ui-text) 5%, transparent)', 'font-weight': '400', '--_aw': '500', '--_al': '-0.0085em',
+  '--ui-duration-1': 'var(--ui-duration-3)', '--_l': 'calc(380ms * var(--ui-motion-scale))', '--_r': 'var(--_l)',
+};
+const GHOST_EASE = 'cubic-bezier(0.32, 0.72, 0, 1)';
+const FLUSH = { 'margin-inline': '-2px', 'max-inline-size': 'calc(100% + 4px)' };
+const ICONS = { '--_px': 'calc((var(--_oh) - var(--_ic)) / 2)' };
+const GHOST_ICONS = { '--_g': '2px', '--_ic': '15px', '--_rad': 'calc(var(--ui-radius-md) - 1px)' };
 
 @Component({
   selector: 'ui-segmented-control',
@@ -103,9 +117,8 @@ const SIZES: Record<SegmentedSize, Record<string, string>> = {
     '[attr.aria-disabled]': 'off() || null',
     '[attr.data-variant]': 'variant()',
     '[attr.data-size]': 'size()',
-    '[attr.data-full]': 'fullWidth() || null',
-    '[attr.data-pressed]': 'pressed() || null',
-    '[style]': 'sizes[size()]',
+    '[attr.data-full]': 'fullWidth() || null',    '[attr.data-pressed]': 'pressed() || null',
+    '[style]': 'look()',
     '(keydown)': 'key($event)',
     '(click)': 'clicked($event)',
     '(pointerdown)': 'down($event)',
@@ -117,7 +130,7 @@ const SIZES: Record<SegmentedSize, Record<string, string>> = {
   template: `
     <div class="sc" #sc (scroll)="fade()" [style]="scStyle">
       <div class="row" #row [style]="rowStyle">
-        <span class="ind" #ind aria-hidden="true" [style]="indStyle"></span>
+        <span class="ind" #ind aria-hidden="true" [style]="indStyle" [style.transition-timing-function]="ghostEase()" [style.scale]="ghostEase() && 'none'"></span>
         <ng-content />
       </div>
     </div>
@@ -128,10 +141,10 @@ const SIZES: Record<SegmentedSize, Record<string, string>> = {
       --_t: var(--ui-look-tray, 0);
       --_H: calc(var(--_z) + var(--_zt) * var(--_t));
       --_rad: calc(var(--ui-radius-sm) + 2px * var(--_t));
-      --_lead: calc((150ms + 120ms * var(--_t)) * var(--ui-motion-scale));
-      --_trail: calc((220ms + 180ms * var(--_t)) * var(--ui-motion-scale));
+      --_l: calc((150ms + 120ms * var(--_t)) * var(--ui-motion-scale));
+      --_r: calc((220ms + 180ms * var(--_t)) * var(--ui-motion-scale));
       --_wash: color-mix(in srgb, var(--ui-text) calc(5% - 5% * var(--_t)), transparent);
-      --_p: 0; --_g: 0; --_bg: none; --_base: none; --_fl: 0px; --_fr: 0px; --_rd: flex; --_it: 0; --_ih: auto; --_im: 0; --_ir: var(--_rad); --_is: none; --_ib: none; --_oh: var(--_H); --_min: 0px; --_mw: 0px; --_px: calc(var(--_sp) + 2px * var(--_t)); --_dl: var(--ui-duration-3); --_dr: var(--ui-duration-3); --_fo: var(--ui-focus-offset-inset); --_do: var(--ui-disabled-opacity);
+      --_p: 0; --_g: 0; --_bg: none; --_base: none; --_fl: 0px; --_fr: 0px; --_rd: flex; --_it: 0; --_ih: auto; --_im: 0; --_ir: var(--_rad); --_is: none; --_ib: var(--ui-segmented-fill, var(--_f)); --_oh: var(--_H); --_min: 0px; --_mw: 0px; --_px: calc(var(--_sp) + 2px * var(--_t)); --_dl: var(--ui-duration-3); --_dr: var(--ui-duration-3); --_fo: var(--ui-focus-offset-inset); --_do: var(--ui-disabled-opacity);
       display: block;
       inline-size: fit-content;
       min-inline-size: 0;
@@ -145,8 +158,8 @@ const SIZES: Record<SegmentedSize, Record<string, string>> = {
       transition: left var(--_dl) var(--ui-ease-out), right var(--_dr) var(--ui-ease-out),
         scale var(--ui-duration-1), opacity var(--ui-duration-1);
     }
-    .ind[data-dir='r'] { --_dl: var(--_trail); --_dr: var(--_lead); }
-    .ind[data-dir='l'] { --_dl: var(--_lead); --_dr: var(--_trail); }
+    .ind[data-dir='r'] { --_dl: var(--_r); --_dr: var(--_l); }
+    .ind[data-dir='l'] { --_dl: var(--_l); --_dr: var(--_r); }
     :host([data-pressed]) .ind { scale: calc(1 - 0.03 * var(--ui-motion-scale)); }
     :host([data-variant='buttons']) {
       --_p: var(--ui-space-1);
@@ -177,7 +190,7 @@ const SIZES: Record<SegmentedSize, Record<string, string>> = {
     :host ::ng-deep [uiSegment] { background: none; color: var(--ui-text-muted); }
     :host ::ng-deep [uiSegment] > svg { inline-size: var(--_ic); block-size: var(--_ic); }
     :host([data-variant='buttons']) ::ng-deep [uiSegment] { box-shadow: inset 0 0 0 0.5px var(--ui-hairline); }
-    :host ::ng-deep [data-active] { color: var(--ui-text); }
+    :host ::ng-deep [data-active] { color: var(--ui-text); font-weight: var(--_aw, inherit) !important; letter-spacing: var(--_al, normal); }
     :host ::ng-deep .ui-seg-n { background: color-mix(in srgb, var(--ui-text) 6%, transparent); }
     :host ::ng-deep :focus-visible { outline: var(--ui-focus-width) solid var(--ui-focus-ring); outline-offset: var(--_fo); }
     :host ::ng-deep :disabled { opacity: var(--_do); cursor: not-allowed; }
@@ -193,7 +206,7 @@ const SIZES: Record<SegmentedSize, Record<string, string>> = {
       :host([data-variant='underline']) { --_base: inset 0 -1px CanvasText; }
       :host([data-variant='tray']) .sc { outline: 1px solid CanvasText; outline-offset: -1px; }
       .ind { forced-color-adjust: none; }
-      :host(:not([data-variant='underline'])) ::ng-deep [data-active] { forced-color-adjust: none; color: HighlightText; }
+      :host(:not([data-variant='underline'])) ::ng-deep [data-active] { forced-color-adjust: none; --ui-text-muted: HighlightText; color: HighlightText; }
     }
   `,
 })
@@ -202,12 +215,14 @@ export class UiSegmentedControl<T = string> implements ControlValueAccessor, For
   readonly value = model<T | null>(null);
   /** The picked value now. Form writes land here without emitting `valueChange`. */
   readonly current = linkedSignal(() => this.value());
-  /** `tray`: a track with a raised pill. `buttons`: separate chips with a sliding fill. `underline`: text tabs with a sliding line. */
+  /** `tray`: a track with a raised pill. `buttons`: separate chips with a sliding fill. `underline`: text tabs with a sliding line. `ghost`: `buttons` without edges, with counts in plain text. */
   readonly variant = input<SegmentedVariant>('tray');
   /** 24, 28 or 32px tall; Classic 26, 30 or 36px. At least 40px on touch screens. */
   readonly size = input<SegmentedSize>('md');
   /** Fills its container with equal options, each as wide as the widest needs. */
   readonly fullWidth = input(false, { transform: booleanAttribute });
+  /** Every option is only an icon, with an `aria-label`: they become squares, 28px at `md`. */
+  readonly iconOnly = input(false, { transform: booleanAttribute });
   /** `radio` picks a value (a radiogroup). `tabs` switches panels (a tablist): add `aria-controls` to each option. */
   readonly kind = input<SegmentedKind>('radio');
   /** Disables every option. Forms set it too. */
@@ -215,7 +230,13 @@ export class UiSegmentedControl<T = string> implements ControlValueAccessor, For
   /** Submits the value with a native form, through a hidden input. Signal forms set it from the field. */
   readonly name = input('');
 
-  protected readonly sizes = SIZES;
+  protected readonly ghostEase = computed(() => (this.variant() === 'ghost' ? GHOST_EASE : null));
+  protected readonly look = computed(() => {
+    const ghost = this.variant() === 'ghost';
+    const icons = this.iconOnly();
+    if (!ghost && !icons) return SIZES[this.size()];
+    return { ...SIZES[this.size()], ...(ghost && GHOST), ...(ghost && !this.fullWidth() && FLUSH), ...(icons && ICONS), ...(ghost && icons && GHOST_ICONS) };
+  });
   protected readonly scStyle =
     'display: flex; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; touch-action: pan-x; padding: var(--_p); border-radius: calc(var(--ui-radius-md) + 3px * var(--_t)); background: var(--_bg); box-shadow: var(--_base); mask: linear-gradient(to right, #0000, #000 var(--_fl), #000 calc(100% - var(--_fr)), #0000)';
   protected readonly rowStyle = 'position: relative; display: var(--_rd); flex: none; gap: var(--_g); min-inline-size: 100%; user-select: none';

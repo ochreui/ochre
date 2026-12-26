@@ -38,6 +38,8 @@ import { FormValueControl } from '@angular/forms/signals';
 export interface FilterOption {
   readonly id: string;
   readonly label: string;
+  /** A small square before the label, any CSS color, such as `var(--ui-hue-green)`. */
+  readonly color?: string;
 }
 
 export interface FilterGroup {
@@ -200,6 +202,7 @@ const S = {
                   <button type="button" role="checkbox" class="row" [style]="S.option" [attr.data-key]="o.key" [tabindex]="stop() === o.key ? 0 : -1" [disabled]="off()"
                     [attr.aria-checked]="o.on" (click)="toggle(g.group, o.option)">
                     <span class="box" aria-hidden="true" [style]="S.box"><svg viewBox="0 0 16 16" [style]="S.check"><path pathLength="1" d="M4.2 8.3l2.5 2.5 5.1-5.6" /></svg></span>
+                    @if (o.option.color; as c) {<span class="sw" aria-hidden="true" [style.background]="c"></span>}
                     <span dir="auto" [title]="o.option.label" [style]="S.name">{{ o.option.label }}</span>
                   </button>
                 }
@@ -264,6 +267,7 @@ const S = {
     @media (hover: hover) { .row:hover:not(:disabled), .clear:hover:not(:disabled), .more:hover, .x:hover:not(:disabled) { --_hd: calc(90ms + 70ms * var(--_t)); --_cb: color-mix(in srgb, var(--ui-text) 13%, var(--ui-bg-surface)); background: color-mix(in srgb, var(--ui-text) 6%, transparent); color: var(--ui-text); } }
     .on, [data-open] { --_g: 1fr; --_rot: 0deg; --_o: 1; --_pb: calc(2px * var(--_t)) calc(var(--ui-space-1) + 2px * var(--_t)); }
     section + section { margin-block-start: calc(2px * var(--_t)); }
+    .sw { flex: none; inline-size: 8px; block-size: 8px; border-radius: 2px; forced-color-adjust: none; }
     .wrap { --_fw: wrap; }
     .off { position: absolute; visibility: hidden; }
     .x { color: color-mix(in srgb, var(--ui-text-muted) 80%, transparent); }

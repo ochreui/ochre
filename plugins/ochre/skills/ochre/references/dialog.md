@@ -130,6 +130,14 @@ Rich heading or description instead of the string inputs. Context: `none`.
 <span uiDialogHeading>Delete <b>3 reports</b>?</span>
 ```
 
+## Template: uiDialogMark
+
+An icon tile, a logo or an avatar before the title and description, centred on them. Not part of the name: add aria-hidden when it only decorates. Context: `none`.
+
+```html
+<ui-avatar uiDialogMark kind="agent" size="36" seed="assistant_new" aria-hidden="true" />
+```
+
 ## CSS variables
 
 | Variable | Default | Description |

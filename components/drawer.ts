@@ -79,7 +79,7 @@ const LABELS: DrawerLabels = { close: 'Close' };
 const LAYER =
   '--_t: var(--ui-look-tray, 0); --_m: min(1, var(--ui-motion-scale) * 100); --_i: var(--ui-drawer-inset, 8px); ' +
   '--_r: var(--ui-drawer-radius, var(--ui-radius-xl)); --_e: min(var(--_r), var(--_i) * 3); inset: 0; z-index: var(--ui-z-modal); box-sizing: border-box; width: auto; height: auto; ' +
-  'max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; overscroll-behavior: contain; ' +
+  'max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overscroll-behavior: contain; ' +
   'container-type: inline-size; forced-color-adjust: none; ' +
   'background: var(--ui-drawer-scrim, color-mix(in srgb, var(--ui-bg-scrim) 75%, transparent)); ' +
   'color: var(--ui-text); font: var(--ui-text-base) / var(--ui-leading-base) var(--ui-font-sans); text-align: start';
@@ -110,7 +110,8 @@ let nextId = 0;
   exportAs: 'uiDrawer',
   host: { '[attr.id]': 'null', '[attr.title]': 'null', '[attr.aria-label]': 'null' },
   template: `
-    <dialog #dlg class="layer" style="${LAYER}" [style.position]="contained() ? 'absolute' : 'fixed'" [id]="id()" [attr.data-side]="side()"
+    <!-- clip: focus in a panel still past the edge would scroll its slide away -->
+    <dialog #dlg class="layer" style="${LAYER}" [style.position]="contained() ? 'absolute' : 'fixed'" [style.overflow]="contained() ? 'hidden' : 'clip'" [id]="id()" [attr.data-side]="side()"
       [attr.aria-labelledby]="title() ? id() + '-title' : null" [attr.aria-label]="title() ? null : ariaLabel() || null"
       [attr.aria-describedby]="described() ? id() + '-desc' : null" [attr.aria-modal]="contained() || null"
       (cancel)="onCancel($event)" (close)="onNativeClose()" (pointerdown)="down = backdrop($event)" (pointerup)="up = backdrop($event)"
@@ -150,7 +151,7 @@ let nextId = 0;
     .layer:dir(rtl), [data-side='start'] { --_x: -1; }
     [data-side='start']:dir(rtl) { --_x: 1; }
     .layer::backdrop { background: none; }
-    .layer[data-leaving] { animation: dim calc(var(--ui-duration-4) * var(--ui-duration-exit-factor) + 100ms * (1 - var(--_m))) var(--ui-ease-in) reverse forwards; }
+    .layer[data-leaving] { animation: undim calc(var(--ui-duration-4) * var(--ui-duration-exit-factor) + 100ms * (1 - var(--_m))) var(--ui-ease-in) forwards; }
     .panel {
       --_o: var(--_r);
       --_g: var(--_e);
@@ -191,6 +192,7 @@ let nextId = 0;
     .foot { display: flex; }
     .foot ::ng-deep > [uiDrawerFooter]:not(button) { display: contents; }
     @keyframes dim { from { background-color: transparent; } }
+    @keyframes undim { to { background-color: transparent; } }
     @keyframes in { from { transform: var(--_from); opacity: var(--_m); } }
     @keyframes out { to { transform: var(--_from); opacity: var(--_m); } }
     @container (max-width: 600px) {
@@ -429,10 +431,12 @@ export class UiDrawer {
       return target === dlg || target === panel;
     });
     if (!motion.length) return this.finish();
-    const timer = setTimeout(() => this.finish(), 800);
+    const length = Math.max(...motion.map((a) => Number(a.effect?.getComputedTiming?.().endTime) || 0));
+    const timer = setTimeout(() => this.finish(), length + 400);
     Promise.all(motion.map((a) => a.finished)).then(
       () => (clearTimeout(timer), this.finish()),
-      () => undefined,
+      // cancelled: reopened, or hidden with its parent
+      () => (clearTimeout(timer), dlg.checkVisibility?.() === false && this.finish()),
     );
   }
 

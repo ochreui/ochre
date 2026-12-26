@@ -1,5 +1,5 @@
 {
-  "version": "0.0.20",
+  "version": "0.0.21",
   "items": [
     {
       "name": "tokens",
@@ -2442,6 +2442,24 @@
       "type": "component",
       "title": "Agent Run",
       "description": "The page of one agent run: its plan with live times, each step on a rail with the tools it used, what it needs you to approve, and the files it wrote. Stop it, approve, deny or retry from any step.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
+      "name": "agents",
+      "type": "component",
+      "title": "Agents",
+      "description": "The team page of your agents: each one as a card or a row with its mark, its job, its apps, its model and whether it works right now, and one of them open beside it with its runs, instructions and last tasks. Filter by status, pause, or add a new one.",
+      "pro": true,
+      "plan": "pro",
+      "files": []
+    },
+    {
+      "name": "agent-hq",
+      "type": "component",
+      "title": "Agent HQ",
+      "description": "The home of a team’s agents: four live numbers, a board that shows who works where and what comes out of it, and the latest updates. What waits for you turns red, and every card opens a window to sign off, pause or read on.",
       "pro": true,
       "plan": "pro",
       "files": []

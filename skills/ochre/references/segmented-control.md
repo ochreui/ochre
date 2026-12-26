@@ -54,7 +54,8 @@ export class AgentSections {
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
 | `value` | `T \| null (model)` | null | Picked value; null until chosen (first enabled option takes Tab). |
-| `variant` | `'tray' \| 'buttons' \| 'underline'` | 'tray' | Track with a pill; chips with a sliding fill; tabs with a sliding line. |
+| `variant` | `'tray' \| 'buttons' \| 'underline' \| 'ghost'` | 'tray' | Track with a pill; chips with a sliding fill; tabs with a sliding line; ghost: chips without edges, counts in plain muted text, for toolbars. |
+| `iconOnly` | `boolean` | false | Every option is only an icon with an aria-label: squares, 28px at md. |
 | `size` | `'sm' \| 'md' \| 'lg'` | 'md' | 24/28/32px; Classic 26/30/36; options ≥ 40px on touch. |
 | `fullWidth` | `boolean` | false | Fills the container with equal options. |
 | `kind` | `'radio' \| 'tabs'` | 'radio' | radiogroup, or tablist (aria-controls on each option). |
@@ -75,7 +76,7 @@ export class AgentSections {
 | --- | --- | --- |
 | `--ui-segmented-track` | `ink at 6%` | Tray track. |
 | `--ui-segmented-pill` | `light-dark(var(--ui-bg-surface), var(--ui-bg-muted))` | Tray pill, lighter than the track in dark. |
-| `--ui-segmented-fill` | `ink at 8%` | buttons indicator. |
+| `--ui-segmented-fill` | `ink at 8% (ghost 5%)` | buttons and ghost indicator. |
 | `--ui-segmented-line` | `var(--ui-text)` | underline indicator. |
 
 ## Keyboard

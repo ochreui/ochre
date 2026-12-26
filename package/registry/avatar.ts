@@ -25,7 +25,7 @@ import {
   viewChild,
 } from '@angular/core';
 
-export type AvatarSize = 20 | 24 | 32 | 40;
+export type AvatarSize = 20 | 22 | 24 | 32 | 36 | 40;
 export type AvatarShape = 'circle' | 'square';
 export type AvatarStatus = 'online' | 'away' | 'busy';
 export type AvatarKind = 'person' | 'agent';
@@ -40,7 +40,7 @@ const toCount = (v: number | string | undefined): number | undefined => {
   return Number.isNaN(n) ? undefined : Math.max(0, n);
 };
 const toSize = (v: AvatarSize | `${AvatarSize}` | number | string | undefined): AvatarSize | undefined =>
-  v === undefined || v === '' ? undefined : ([20, 24, 32, 40].includes(+v) ? (+v as AvatarSize) : 32);
+  v === undefined || v === '' ? undefined : ([20, 22, 24, 32, 36, 40].includes(+v) ? (+v as AvatarSize) : 32);
 
 function hash(text: string): number {
   let h = 0x811c9dc5;
@@ -103,7 +103,7 @@ export function initialsOf(name: string, locale?: string): string {
     }
     .alone { margin-inline-start: 0; }
     :host([data-size='20']) .more { font-size: calc(var(--_s) * 9 / 20); }
-    :host([data-size='24']) .more { font-size: calc(var(--_s) * 5 / 12); }
+    :host(:is([data-size='22'], [data-size='24'])) .more { font-size: calc(var(--_s) * 5 / 12); }
   `,
 })
 export class UiAvatarGroup {
@@ -135,6 +135,7 @@ export class UiAvatarGroup {
     '[attr.data-grouped]': 'index() >= 0 ? "" : null',
     '[attr.data-anon]': 'cleanName() ? null : ""',
     '[attr.data-overlap]': 'index() > 0 ? "" : null',
+    '[attr.data-bare]': 'alone() ? "" : null',
     '[style.--_s.px]': 'sizeOf()',
     '[style.--_hue]': '"var(--ui-hue-" + hue() + ")"',
     '[style.--_mark]': 'color() || null',
@@ -176,7 +177,7 @@ export class UiAvatarGroup {
       font-weight: calc(var(--ui-weight-medium) + 100 * var(--_t));
     }
     :host([data-size='20']) { font-size: calc(var(--_s) * 9 / 20); }
-    :host([data-size='24']) { font-size: calc(var(--_s) * 5 / 12); }
+    :host(:is([data-size='22'], [data-size='24'])) { font-size: calc(var(--_s) * 5 / 12); }
     :host([hidden]) { display: none; }
     :host([data-overlap]) { margin-inline-start: calc(var(--_s) * -0.25); }
     .face {
@@ -208,6 +209,11 @@ export class UiAvatarGroup {
     .mark i { border-radius: 25%; background: var(--_mark, var(--ui-hue-blue)); opacity: 0; }
     .mark i.on { opacity: 1; }
     .edge:has(.mark) { background: var(--ui-bg-surface); }
+    :host(:is([data-size='22'], [data-bare])) .mark { gap: 1.5px; inline-size: 12px; }
+    :host([data-size='36']) .mark { gap: 2px; inline-size: 16px; }
+    :host(:is([data-size='22'], [data-size='36'])[data-shape='square']) .face:has(.mark) { border-radius: 6px; }
+    :host([data-bare]) .face { border-radius: 4px; background: none; }
+    :host([data-bare]) .face::after { content: none; }
     @media (prefers-reduced-motion: no-preference) {
       .working i { opacity: 1; animation: ui-wave var(--ui-avatar-wave, 1200ms) ease-in-out calc(var(--_d) * 120ms) infinite both; }
     }
@@ -252,6 +258,8 @@ export class UiAvatar {
   readonly color = input<string>();
   /** Agent only: the squares ripple while it works. */
   readonly working = input(false, { transform: booleanAttribute });
+  /** Agent only: the mark alone, 16px, without its tile, for a tight row. `size` then does nothing; inside a group it is ignored. */
+  readonly bare = input(false, { transform: booleanAttribute });
   /** Spoken words for each status. */
   readonly statusLabels = input<Record<AvatarStatus, string>>({ online: 'online', away: 'away', busy: 'busy' });
   /** Hide it from screen readers when the name is written next to it: `aria-hidden="true"` or `[aria-hidden]="…"`. */
@@ -264,7 +272,8 @@ export class UiAvatar {
   private readonly img = viewChild<ElementRef<HTMLImageElement>>('img');
 
   protected readonly index = computed(() => this.group?.position().get(this) ?? -1);
-  protected readonly sizeOf = computed(() => (this.index() >= 0 ? this.group!.size() : (this.size() ?? 32)));
+  protected readonly alone = computed(() => this.bare() && this.kind() === 'agent' && this.index() < 0);
+  protected readonly sizeOf = computed(() => (this.index() >= 0 ? this.group!.size() : this.alone() ? 16 : (this.size() ?? 32)));
   protected readonly shapeOf = computed(() => this.shape() ?? (this.kind() === 'agent' ? 'square' : 'circle'));
   protected readonly overflow = computed(() => this.index() >= 0 && this.index() >= this.group!.shown());
   protected readonly cleanName = computed(() => this.name()?.trim() ?? '');

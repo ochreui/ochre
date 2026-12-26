@@ -8,6 +8,7 @@
  *   your content
  *   <div uiDialogFooter><button uiButton variant="secondary" uiDialogClose>Cancel</button> …</div>
  * </ui-dialog>
+ * An element with `uiDialogMark` (an icon, a logo, an avatar) goes before the title and description.
  * <ui-alert-dialog heading="Delete it?" confirmLabel="Delete" danger [action]="remove" />
  *
  * A native <dialog> with a fixed header and footer around scrolling content. It traps focus, locks page scroll,
@@ -85,7 +86,7 @@ const WIDTHS: Record<DialogSize, string> = { sm: `calc(${space('10')} * 10)`, md
 /** Static layout, kept inline so the stylesheet stays small. */
 const LAYER =
   '--_t: var(--ui-look-tray, 0); inset: 0; z-index: var(--ui-z-modal); box-sizing: border-box; width: auto; height: auto; ' +
-  'max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; overscroll-behavior: contain; ' +
+  'max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overscroll-behavior: contain; ' +
   'container-type: inline-size; background: var(--ui-dialog-scrim, color-mix(in srgb, var(--ui-bg-scrim) 40%, transparent)); ' +
   'color: var(--ui-text); font: var(--ui-text-base) / var(--ui-leading-base) var(--ui-font-sans); text-align: start';
 const PANEL =
@@ -104,7 +105,8 @@ let nextId = 0;
   exportAs: 'uiDialog',
   host: { '[attr.id]': 'null', '[attr.role]': 'null', '[attr.title]': 'null' },
   template: `
-    <dialog #dlg class="layer" style="${LAYER}" [style.position]="contained() ? 'absolute' : 'fixed'" [id]="id()"
+    <!-- clip: focus in a sheet still below the edge would scroll its slide away -->
+    <dialog #dlg class="layer" style="${LAYER}" [style.position]="contained() ? 'absolute' : 'fixed'" [style.overflow]="contained() ? 'hidden' : 'clip'" [id]="id()"
       [attr.role]="role() === 'alertdialog' ? role() : null"
       [attr.aria-labelledby]="id() + '-title'" [attr.aria-describedby]="described() ? id() + '-desc' : null"
       [attr.aria-modal]="contained() || null" [attr.aria-busy]="busy() || null"
@@ -114,6 +116,7 @@ let nextId = 0;
         <div #card class="card" tabindex="-1" [style.--_dlg-w]="w()">
           <div style="${PANEL}">
             <div class="head" [class.plain]="!closeButton()" [style.box-shadow]="top() ? '0 1px var(--ui-hairline)' : null">
+              <ng-content select="[uiDialogMark]" />
               <div style="${TEXT}">
                 <h2 style="${TITLE}" [id]="id() + '-title'" dir="auto">{{ heading() }}<ng-content select="[uiDialogHeading]" /></h2>
                 <p #desc class="desc" style="${DESC}" [id]="id() + '-desc'" dir="auto">{{ description() }}<ng-content select="[uiDialogDescription]" /></p>
@@ -138,7 +141,7 @@ let nextId = 0;
     :host { display: contents; }
     .layer { animation: ui-fade-in calc(180ms * var(--ui-motion-scale)) var(--ui-ease-out); }
     .layer::backdrop { background: none; }
-    .layer[data-leaving] { animation: ui-fade-in var(--ui-duration-3) var(--ui-ease-in) reverse forwards; }
+    .layer[data-leaving] { animation: undim var(--ui-duration-3) var(--ui-ease-in) forwards; }
     .frame { display: flex; align-items: center; justify-content: center; box-sizing: border-box; height: 100%; padding: var(--ui-space-6) var(--ui-space-4); }
     .card {
       --_dlg-p: calc(var(--ui-space-1) * var(--_t));
@@ -167,6 +170,8 @@ let nextId = 0;
       padding-inline: var(--ui-space-5) calc(var(--ui-space-3) + 1px * var(--_t));
     }
     .plain { padding: var(--ui-space-5) var(--ui-space-5) 0; }
+    .head ::ng-deep > [uiDialogMark] { flex: none; }
+    .head ::ng-deep > [uiDialogMark], .head ::ng-deep > [uiDialogMark] + div { align-self: center; }
     .desc:empty { display: none; }
     .x { --_s: calc(var(--ui-space-6) + 4px + 4px * var(--_t)); margin-top: calc(-3px - 2px * var(--_t)); border-radius: calc(var(--ui-radius-sm) + 4px * var(--_t)); }
     .x:focus-visible { outline-offset: var(--ui-focus-offset); }
@@ -186,11 +191,13 @@ let nextId = 0;
     @keyframes in { from { opacity: 0; transform: translateY(var(--ui-rise-distance)) scale(0.97); } }
     @keyframes out { to { opacity: 0; transform: scale(0.98); } }
     @keyframes pulse { 40% { transform: scale(1.015); } }
+    @keyframes undim { to { opacity: 0; } }
     @keyframes up { from { transform: translateY(100%); } }
+    @keyframes down { to { transform: translateY(100%); } }
     @container (max-width: 552px) {
       .frame { align-items: flex-end; padding: var(--ui-space-6) 0 0; }
       .card { width: 100%; border-end-start-radius: 0; border-end-end-radius: 0; animation: up var(--ui-duration-4) var(--ui-ease-out); }
-      [data-leaving] .card { animation: up var(--ui-duration-3) var(--ui-ease-in) reverse forwards; }
+      [data-leaving] .card { animation: down var(--ui-duration-3) var(--ui-ease-in) forwards; }
       .foot { padding-bottom: max(var(--_dlg-f), env(safe-area-inset-bottom)); }
     }
     @media (pointer: coarse) {
@@ -402,10 +409,12 @@ export class UiDialog {
       return target === dlg || target === card;
     });
     if (!motion.length) return this.finish();
-    const timer = setTimeout(() => this.finish(), 600);
+    const length = Math.max(...motion.map((a) => Number(a.effect?.getComputedTiming?.().endTime) || 0));
+    const timer = setTimeout(() => this.finish(), length + 400);
     Promise.all(motion.map((a) => a.finished)).then(
       () => (clearTimeout(timer), this.finish()),
-      () => undefined,
+      // cancelled: reopened, or hidden with its parent
+      () => (clearTimeout(timer), dlg.checkVisibility?.() === false && this.finish()),
     );
   }
 

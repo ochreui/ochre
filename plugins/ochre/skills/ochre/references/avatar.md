@@ -60,13 +60,14 @@ export class Reviewers {
 | --- | --- | --- | --- |
 | `name` | `string` | none | UiAvatar. Initials, spoken name and (without seed) the color. Without it: gray outline, aria-hidden. |
 | `src` | `string` | none | UiAvatar. Picture URL; initials show while loading and stay on failure. |
-| `size` | `20 \| 24 \| 32 \| 40` | 32 | UiAvatar / UiAvatarGroup. The group's size wins inside a group. |
+| `size` | `20 \| 22 \| 24 \| 32 \| 36 \| 40` | 32 | UiAvatar / UiAvatarGroup. The group's size wins inside a group. |
 | `shape` | `'circle' \| 'square'` | circle (square for agents) | UiAvatar. |
 | `status` | `'online' \| 'away' \| 'busy'` | none | UiAvatar. Corner dot, appended to the spoken name. |
 | `kind` | `'person' \| 'agent'` | 'person' | UiAvatar. agent draws a 3x3 pixel mark; src still wins. |
 | `seed` | `string` | name | UiAvatar. Source of color and pattern; pass a stable id. |
 | `color` | `string` | --ui-hue-blue | UiAvatar, agent only. Mark color. |
 | `working` | `boolean` | false | UiAvatar, agent only. Squares ripple. |
+| `bare` | `boolean` | false | UiAvatar, agent only. The mark alone, 16px, without its tile, for tight rows; size then does nothing. Ignored inside a group. |
 | `statusLabels` | `Record<AvatarStatus, string>` | online/away/busy | UiAvatar. Spoken status words. |
 | `aria-hidden` | `boolean` | false | UiAvatar. Hide it next to a visible name; static or bound with [aria-hidden]. |
 | `aria-label` | `string` | none | UiAvatar. Replaces the spoken name and status. |
