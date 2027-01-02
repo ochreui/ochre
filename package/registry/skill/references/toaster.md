@@ -3,7 +3,7 @@
 Short messages any code can raise at the edge of the screen: a small deck that fans out on hover, promise toasts that turn from spinner to check, Undo, swipe to dismiss, F8 to reach them, and each read out once.
 
 Add: `npx ochreui@latest add toaster`
-Import: `import { UiToasts, UiToaster, UiToast, UiToastRef, UiToastOptions, UiToastAction, UiToastContext, UiToastText, UiToastMessage, UiToastKind, UiToastPosition, UiToastDismissReason } from './ui/toaster';`
+Import: `import { UiToasts, UiToaster, UiToast, UiToastRef, UiToastOptions, UiToastAction, UiToastContext, UiToastText, UiToastMessage, UiToastKind, UiToastPosition, UiToasterLook, UiToastDismissReason } from './ui/toaster';`
 Selector: `<ui-toaster>`
 Docs: /components/toaster
 
@@ -68,6 +68,7 @@ export class App {
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
 | `position` | `'top-start' \| 'top-center' \| 'top-end' \| 'bottom-start' \| 'bottom-center' \| 'bottom-end'` | 'bottom-end' | Corner or edge of the stack. Start and end follow the page's direction. |
+| `look` | `'card' \| 'pill'` | 'card' | pill shows one short dark line at a time, for messages such as "Saved": a new toast takes the place of the last. No ×, hairline or deck; an action still works. |
 | `inline` | `boolean` | false | In the nearest positioned parent instead of the screen. |
 | `name` | `string` | none | Shows only the toasts sent with this toaster name. |
 | `duration` | `number` | 4000 | Default time on screen in ms. |

@@ -132,7 +132,7 @@ export class UiTreeIcon {
         <li role="treeitem" style="list-style: none; outline: 0" [attr.data-id]="node.id" [attr.aria-level]="depth" [attr.aria-posinset]="i + 1" [attr.aria-setsize]="count"
           [attr.aria-selected]="selected" [attr.aria-expanded]="node.children ? open : null" [attr.aria-disabled]="node.disabled || null"
           [attr.aria-labelledby]="n + 'l'" [attr.aria-describedby]="node.meta ? n + 'm' : null" [tabIndex]="node.id === stop() ? 0 : -1">
-          <div class="row" [style.--_d]="depth - 1" (click)="pick(node)" (mousedown)="node.disabled && $event.preventDefault()" (pointerenter)="tip($event, node)"
+          <div class="row" [style.--_d]="depth - 1" (click)="pick(node)" (mousedown)="node.disabled ? $event.preventDefault() : undefined" (pointerenter)="tip($event, node)"
             style="display: flex; align-items: center; gap: var(--_g); box-sizing: border-box; block-size: var(--_h); padding-inline: var(--_x) var(--_p); border-radius: calc(var(--ui-radius-sm) + 2px * var(--_t)); background: var(--_tsel, var(--_thov, #0000)); cursor: var(--_tcur, pointer); user-select: none; -webkit-tap-highlight-color: transparent; scroll-margin-block: var(--ui-space-1-5); transition: background-color var(--_k)">
             <span class="chev" aria-hidden="true" (click)="chevron($event, node)" style="color: var(--_tfg, var(--_f)); transition: color var(--_k)">
               @if (node.children) {

@@ -578,8 +578,8 @@ class UiSiteSearchList {
         }
       </button>
     }
-    <dialog #dlg class="dialog" [attr.aria-label]="t().dialog" (close)="onClose()" (cancel)="composing && $event.preventDefault()" (pointerdown)="downOnBackdrop = $event.target === dlg" (click)="onBackdrop($event)">
-      <div class="box">
+    <dialog #dlg class="dialog" [attr.aria-label]="t().dialog" (close)="onClose()" (cancel)="composing ? $event.preventDefault() : undefined" (pointerdown)="onDown($event)" (click)="onBackdrop($event)">
+      <div class="box" (mousedown)="keepField($event)">
         <div class="field">
           ${SEARCH_ICON}
           <input #input class="ui-input" type="search" role="combobox" aria-autocomplete="list" [attr.aria-controls]="uid + '-list'"
@@ -781,7 +781,7 @@ export class UiSiteSearch<V = unknown> {
   private readonly listed = computed(() => this.rows().filter((r) => r.kind === 'hit').length);
 
   protected composing = false;
-  protected downOnBackdrop = false;
+  private downOnBackdrop = false;
   private returnTo: HTMLElement | null = null;
   private picked = false;
   private shown = false;
@@ -934,6 +934,15 @@ export class UiSiteSearch<V = unknown> {
     e.preventDefault();
     this.active.set(next);
     this.dlg().nativeElement.querySelector<HTMLElement>(`#${this.uid}-o${next}`)?.scrollIntoView?.({ block: 'nearest' });
+  }
+
+  protected onDown(e: PointerEvent): void {
+    this.downOnBackdrop = e.target === this.dlg().nativeElement;
+  }
+
+  /** A press on the results keeps the focus in the field, so typing goes on. */
+  protected keepField(e: MouseEvent): void {
+    if (e.target !== this.input().nativeElement) e.preventDefault();
   }
 
   /** Closes on a click that both started and ended on the backdrop, never at the end of a text selection drag. */

@@ -3,7 +3,7 @@
  * Button, from Ochre (https://ochreui.dev).
  * Needs ochre.css (tokens and the ui-spin / ui-shimmer keyframes), added once by `npx ochreui init`.
  *
- * <button uiButton> is a native button in four variants and three sizes, with an icon before the label
+ * <button uiButton> is a native button in six variants and three sizes, with an icon before the label
  * (<svg uiButtonIcon>) or after it (<svg uiButtonIconEnd>), and a loading state that stays focusable.
  *
  * Public styling hooks (set them on the element or any ancestor):
@@ -18,12 +18,13 @@ import {
   ElementRef,
   afterNextRender,
   booleanAttribute,
+  computed,
   inject,
   input,
   isDevMode,
 } from '@angular/core';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'destructive';
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'destructive' | 'danger-outline' | 'danger';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 const space = (n: string) => `var(--ui-space-${n})`;
@@ -42,13 +43,22 @@ const SIZES: Record<ButtonSize, Record<string, string>> = {
     '--_i0': 'var(--ui-icon-md)', '--_rx': space('2'), '--_fs': 'var(--ui-text-base)', '--_fx': '2px', '--_lh': 'var(--ui-leading-base)',
   },
 };
+const RED = (share: number) => `light-dark(color-mix(in srgb, var(--ui-hue-red) ${share}%, var(--ui-danger)), color-mix(in srgb, var(--ui-hue-red) ${share}%, var(--ui-gray-1000)))`;
+/** Two reds set as variables on the button itself, so the stylesheet stays in its budget. White on the solid one is at least 4.5:1. */
+const REDS: Partial<Record<ButtonVariant, Record<string, string>>> = {
+  'danger-outline': {
+    '--_f0': 'var(--ui-danger)', '--_b0': 'var(--ui-bg-surface)', '--_b1': 'color-mix(in srgb, var(--ui-danger) 5%, var(--ui-bg-surface))',
+    '--_edge': 'color-mix(in srgb, var(--ui-danger) calc(var(--_hi) * 2), transparent)',
+  },
+  danger: { '--_f0': 'var(--ui-gray-0)', '--_b0': RED(65), '--_b1': RED(50) },
+};
 
 @Component({
   selector: 'button[uiButton]',
   host: {
     '[attr.data-variant]': 'variant()',
     '[attr.data-size]': 'size()',
-    '[style]': 'sizes[size()]',
+    '[style]': 'look()',
     '[attr.aria-busy]': 'loading() || null',
     '[attr.aria-disabled]': 'loading() || null',
   },
@@ -157,14 +167,14 @@ const SIZES: Record<ButtonSize, Record<string, string>> = {
   `,
 })
 export class UiButton {
-  /** Primary for the main action, secondary next to it, ghost for quiet ones, destructive for deleting. */
+  /** Primary for the main action, secondary next to it, ghost for quiet ones, destructive for deleting. `danger-outline` opens a confirmation, `danger` is its last step. */
   readonly variant = input<ButtonVariant>('primary');
   /** 24, 28 or 32px tall; Classic 32, 40 or 48px. Taller on touch screens. */
   readonly size = input<ButtonSize>('md');
   /** Shows a spinner in place of the leading icon, shimmers the label and ignores clicks. Stays focusable. */
   readonly loading = input(false, { transform: booleanAttribute });
 
-  protected readonly sizes = SIZES;
+  protected readonly look = computed(() => ({ ...SIZES[this.size()], ...REDS[this.variant()] }));
 
   constructor() {
     const el = inject<ElementRef<HTMLButtonElement>>(ElementRef).nativeElement;

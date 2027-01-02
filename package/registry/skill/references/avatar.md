@@ -3,7 +3,7 @@
 A person's picture or initials on their own soft color, a rounded square for workspaces, an agent's pixel mark, a status dot, and a group that overlaps and ends in +N.
 
 Add: `npx ochreui@latest add avatar`
-Import: `import { UiAvatar, UiAvatarGroup } from './ui/avatar';`
+Import: `import { UiAvatar, UiAvatarGroup, UiAvatarIcon } from './ui/avatar';`
 Selector: `<ui-avatar, ui-avatar-group>`
 Docs: /components/avatar
 
@@ -52,6 +52,7 @@ export class Reviewers {
 - Agents use kind="agent" with the agent's id as seed, never initials or a robot icon.
 - Always pass a stable id as seed.
 - Hide avatars that sit next to a visible name (aria-hidden="true").
+- Someone invited who has no name yet: <ui-avatar [seed]="id"> with an <svg uiAvatarIcon> envelope inside, instead of initials.
 - Avatars must sit in the group's own content (plain wrappers like <a> are fine), not inside another component's template.
 
 ## Inputs
@@ -60,7 +61,7 @@ export class Reviewers {
 | --- | --- | --- | --- |
 | `name` | `string` | none | UiAvatar. Initials, spoken name and (without seed) the color. Without it: gray outline, aria-hidden. |
 | `src` | `string` | none | UiAvatar. Picture URL; initials show while loading and stay on failure. |
-| `size` | `20 \| 22 \| 24 \| 32 \| 36 \| 40` | 32 | UiAvatar / UiAvatarGroup. The group's size wins inside a group. |
+| `size` | `20 \| 22 \| 24 \| 28 \| 32 \| 36 \| 40` | 32 | UiAvatar / UiAvatarGroup. The group's size wins inside a group. |
 | `shape` | `'circle' \| 'square'` | circle (square for agents) | UiAvatar. |
 | `status` | `'online' \| 'away' \| 'busy'` | none | UiAvatar. Corner dot, appended to the spoken name. |
 | `kind` | `'person' \| 'agent'` | 'person' | UiAvatar. agent draws a 3x3 pixel mark; src still wins. |

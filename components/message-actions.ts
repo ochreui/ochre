@@ -512,7 +512,7 @@ export class UiMessageFeedback {
             </span>
             <span class="slot" style="position: relative; display: grid">
               <button #down type="button" class="b v ui-hit" [attr.aria-label]="t().bad" [attr.aria-pressed]="vote() === 'down'" [attr.aria-expanded]="open()"
-                [attr.aria-controls]="rowId" (click)="cast('down')" (keydown.escape)="open() && closeRow(true)">
+                [attr.aria-controls]="rowId" (click)="cast('down')" (keydown.escape)="open() ? closeRow(true) : undefined">
                 <svg viewBox="0 0 16 16" aria-hidden="true"><g [style]="solid" transform="matrix(1 0 0 -1 0 16)"><rect x="1.5" y="7" width="3.3" height="7.5" rx=".9" /><path [attr.d]="thumb" /></g></svg>
               </button>
               <ui-message-tip [text]="t().bad" />

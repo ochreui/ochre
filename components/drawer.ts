@@ -114,7 +114,7 @@ let nextId = 0;
     <dialog #dlg class="layer" style="${LAYER}" [style.position]="contained() ? 'absolute' : 'fixed'" [style.overflow]="contained() ? 'hidden' : 'clip'" [id]="id()" [attr.data-side]="side()"
       [attr.aria-labelledby]="title() ? id() + '-title' : null" [attr.aria-label]="title() ? null : ariaLabel() || null"
       [attr.aria-describedby]="described() ? id() + '-desc' : null" [attr.aria-modal]="contained() || null"
-      (cancel)="onCancel($event)" (close)="onNativeClose()" (pointerdown)="down = backdrop($event)" (pointerup)="up = backdrop($event)"
+      (cancel)="onCancel($event)" (close)="onNativeClose()" (pointerdown)="press($event)" (pointerup)="press($event)"
       (mousedown)="hold($event)" (click)="onClick($event)" (keydown)="onKey($event)">
       <div #panel class="panel" style="${PANEL}" tabindex="-1" [style.--_w]="w()">
         <div class="card" style="${CARD}">
@@ -239,9 +239,9 @@ export class UiDrawer {
   });
   protected readonly edge = signal([false, false]);
   protected readonly described = signal(false);
-  protected down = false;
-  protected up = false;
 
+  private down = false;
+  private up = false;
   private readonly dlg = viewChild.required<ElementRef<HTMLDialogElement>>('dlg');
   private readonly panel = viewChild.required<ElementRef<HTMLElement>>('panel');
   private readonly body = viewChild.required<ElementRef<HTMLElement>>('body');
@@ -298,12 +298,19 @@ export class UiDrawer {
     if (this.dismissible()) this.close(reason);
   }
 
-  protected backdrop(event: Event) {
+  private backdrop(event: Event) {
     return event.target === this.dlg().nativeElement;
   }
 
+  protected press(event: PointerEvent) {
+    const on = this.backdrop(event);
+    if (event.type === 'pointerdown') this.down = on;
+    else this.up = on;
+  }
+
+  /** Keeps the focus on a scrim press, and a sheet's drag from selecting its title. */
   protected hold(event: MouseEvent) {
-    if (this.backdrop(event)) event.preventDefault();
+    if (this.backdrop(event) || this.drag) event.preventDefault();
   }
 
   protected onClick(event: MouseEvent) {

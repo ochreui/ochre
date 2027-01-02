@@ -7,9 +7,10 @@
  * inject(UiToasts).success('Invoice sent', { description: 'Northwind Studio gets it by email' });
  * Short messages at the edge of the screen that go away by themselves. They stack like a small deck, fan out on hover
  * or focus, pause while someone reads them, and can be swiped away. F8 jumps to the newest one. Screen readers hear each once.
+ * `look="pill"` shows one short dark line instead, for messages such as "Saved".
  *
  * Public styling hooks (set them on the element or any ancestor):
- *   --ui-toaster-width    widest a toast gets (default 356px; never closer than 12px to the sides)
+ *   --ui-toaster-width    widest a toast gets (default 356px, a pill 480px; never closer than 12px to the sides)
  *   --ui-toaster-radius   corners of a toast (default 10px; Classic 14px)
  *   --ui-toaster-offset   distance from the edges (default 24px, inline 20px; always 12px under 600px)
  */
@@ -34,13 +35,16 @@ import {
   isDevMode,
   linkedSignal,
   numberAttribute,
+  output,
   signal,
   untracked,
 } from '@angular/core';
 
 export type UiToastKind = 'default' | 'success' | 'error' | 'info' | 'warning' | 'loading';
 export type UiToastPosition = 'top-start' | 'top-center' | 'top-end' | 'bottom-start' | 'bottom-center' | 'bottom-end';
-export type UiToastDismissReason = 'timeout' | 'close' | 'swipe' | 'escape' | 'action' | 'api';
+/** `card`: a title, a description and a deck. `pill`: one short dark line at a time, for "Saved". */
+export type UiToasterLook = 'card' | 'pill';
+export type UiToastDismissReason ='timeout' | 'close' | 'swipe' | 'escape' | 'action' | 'api';
 
 export interface UiToastText {
   title: string;
@@ -499,10 +503,58 @@ interface Drag {
   w: number;
 }
 
+const PILL_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
+
+/** The pill look: one line that rises in, stays, and sinks away. */
+@Component({
+  selector: 'ui-toast-pill',
+  imports: [NgTemplateOutlet],
+  host: { class: 'body', '[attr.data-out]': "out() ? '' : null" },
+  template: `
+    @if (toast().icon; as i) {<span class="ic" aria-hidden="true"><ng-container [ngTemplateOutlet]="i" /></span>}
+    @else if (toast().icon !== null) {
+      @switch (toast().kind) {
+        @case ('default') {}
+        @case ('success') {<svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" /></svg>}
+        @case ('loading') {<svg class="ui-icon spin" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" pathLength="4" stroke-dasharray="1 3" /></svg>}
+        @case ('info') {<svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" /><path d="M8 7.4v3.4M8 5.1v.1" /></svg>}
+        @default {<svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" /><path d="M8 5v3.6M8 11v.1" /></svg>}
+      }
+    }
+    <span class="tx" dir="auto"><span class="tt">{{ toast().title }}</span>@if (toast().description; as d) {&ngsp;<span class="ds">{{ d }}</span>}</span>
+    @if (toast().action; as a) {<button type="button" class="act" (click)="act.emit($event)"><span dir="auto">{{ a.label }}</span></button>}
+  `,
+  styles: `
+    :host { display: flex; align-items: center; gap: 8px; box-sizing: border-box; max-inline-size: 100%; min-block-size: 36px; padding: 8px 14px 8px 12px; border: 1px solid transparent; border-radius: 18px; background: var(--ui-bg-neutral-solid); box-shadow: var(--ui-shadow-md); color: var(--ui-text-on-neutral); font: 13px / 18.6px var(--ui-font-sans); pointer-events: auto; animation: rise calc(264ms * var(--ui-motion-scale)) ${PILL_EASE}; }
+    :host(:has(.act)) { padding-inline-end: 6px; }
+    :host([data-out]) { animation: sink calc(319ms * var(--ui-motion-scale)) ${PILL_EASE} forwards; }
+    :host-context(li:focus-visible) { outline: var(--ui-focus-width) solid var(--ui-focus-ring); outline-offset: var(--ui-focus-offset); }
+    svg, .ic { flex: none; inline-size: 14px; block-size: 14px; }
+    .tx { min-inline-size: 0; overflow-wrap: anywhere; }
+    .ds { opacity: 0.75; }
+    .act { position: relative; flex: none; box-sizing: border-box; block-size: 24px; margin: -4px 0 -4px 4px; padding: 0 9px; border: 1px solid transparent; border-radius: 12px; background: color-mix(in srgb, currentColor 16%, transparent); color: inherit; font: var(--ui-weight-medium) 12px / 16px var(--ui-font-sans); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color calc(140ms * var(--ui-motion-scale)); }
+    .act:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
+    .spin { animation: ui-spin 760ms linear infinite var(--_ps); }
+    @keyframes rise { from { opacity: 0; translate: 0 12px; scale: 0.96; } }
+    @keyframes sink { to { opacity: 0; translate: 0 6px; } }
+    @media (hover: hover) { .act:hover { background: color-mix(in srgb, currentColor 26%, transparent); } }
+    @media (pointer: coarse) { .act::after { content: ''; position: absolute; inset: -11px -8px; } }
+    @media (prefers-reduced-motion: reduce) { :host, :host([data-out]) { animation: none; } }
+    @container style(--ui-motion-scale: 0) { :host, :host([data-out]) { animation: none; } .spin { animation-duration: 2280ms; } }
+    @media (forced-colors: active) { .act { border-color: ButtonText; } }
+  `,
+})
+class UiToastPill {
+  readonly toast = input.required<UiToast>();
+  /** It leaves. */
+  readonly out = input(false);
+  readonly act = output<MouseEvent>();
+}
+
 /** Shows the toasts raised with UiToasts: once in app.html, or `inline` inside a positioned panel. */
 @Component({
   selector: 'ui-toaster',
-  imports: [NgTemplateOutlet],
+  imports: [NgTemplateOutlet, UiToastPill],
   host: {
     class: 'ui-toaster',
     role: 'region',
@@ -514,6 +566,8 @@ interface Drag {
     '[attr.data-x]': 'pos().x',
     '[attr.data-y]': 'pos().y',
     '[attr.data-inline]': "inline() ? '' : null",
+    '[attr.data-look]': "pill() ? 'pill' : null",
+    '[style.pointer-events]': "pill() ? 'none' : null",
     '[attr.data-empty]': "regionH() ? null : 'true'",
     '[style.position]': "inline() ? 'absolute' : 'fixed'",
     '[style.z-index]': "inline() ? 1 : 'var(--ui-z-toast)'",
@@ -541,10 +595,11 @@ interface Drag {
     <ol style="position: relative; block-size: 100%; margin: 0; padding: 0; list-style: none">
       @for (v of items(); track v.t.id) {
         <li tabindex="0" [attr.data-id]="v.t.id" [attr.data-kind]="v.t.kind" [attr.data-out]="v.out ? '' : null" [attr.inert]="v.out || v.queued ? '' : null"
-          [style.--_tf]="v.tf" [style.--_op]="v.op" [style.--_c]="v.back ? 0 : 1" [style.z-index]="v.z" [style.inset-block]="dir() > 0 ? '0 auto' : 'auto 0'"
-          [style.transform-origin]="dir() > 0 ? '50% 100%' : '50% 0'" [style.transition]="v.out ? exitMotion : motion"
+          [style.--_tf]="pill() ? 'none' : v.tf" [style.--_op]="pill() ? (v.queued ? 0 : 1) : v.op" [style.--_c]="v.back ? 0 : 1" [style.z-index]="v.z" [style.inset-block]="dir() > 0 ? '0 auto' : 'auto 0'"
+          [style.transform-origin]="dir() > 0 ? '50% 100%' : '50% 0'" [style.transition]="pill() ? 'none' : v.out ? exitMotion : motion"
           style="position: absolute; inset-inline: 0; box-sizing: border-box; outline: none">
-          <div class="sw" (pointerdown)="grab($event, v)" style="position: relative; touch-action: pan-y">
+          <div class="sw" (pointerdown)="grab($event, v)" [style.display]="pill() ? 'grid' : null" [style.justify-items]="pill() ? pos().x : null" style="position: relative; touch-action: pan-y">
+            @if (pill()) {<ui-toast-pill [toast]="v.t" [out]="v.out" (act)="act(v.t, $event)" />} @else {
             <div class="card" [style.block-size.px]="v.h"
               style="position: relative; box-sizing: border-box; overflow: hidden; border-radius: var(--ui-toaster-radius, calc(var(--ui-radius-md) + 2px + 4px * var(--_t))); background: var(--ui-bg-surface); box-shadow: 0 0 0 calc(.5px + .5px * var(--_t)) color-mix(in srgb, var(--ui-border) calc(100% * var(--_t)), color-mix(in srgb, var(--ui-bg-muted) 88%, var(--ui-bg-surface))), 0 calc(1px * var(--_f)) calc(1px * var(--_f)) calc(-1px * var(--_f)) var(--_s), 0 1px 2px var(--_s), 0 calc(10px - 2px * var(--_t)) 24px calc(4px * var(--_t) - 10px) var(--_s); transition: block-size calc(380ms * var(--_ms)) var(--ui-ease-out)">
               <div class="body" [style.padding-inline-end]="v.t.action ? 'calc(12px - 2px * var(--_t))' : '14px'"
@@ -606,6 +661,7 @@ interface Drag {
                 <svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 5l6 6M11 5l-6 6" /></svg>
               </button>
             }
+            }
           </div>
         </li>
       }
@@ -619,6 +675,7 @@ interface Drag {
   styles: `
     :host { --_o: var(--_oi); --_w: min(var(--ui-toaster-width, 356px), 100% - 24px); }
     @media (max-width: 599.98px) { :host { --_o: 12px; --_w: calc(100% - 24px); } }
+    :host([data-look]) { --_w: min(var(--ui-toaster-width, 480px), 100% - 24px); }
     li { --_xo: 0; --_xs: 20px; --_xb: var(--ui-bg-surface); --_ap: calc(6% * var(--_t)); opacity: var(--_op); transform: var(--_tf); }
     @starting-style { li { opacity: 0; transform: translateY(calc(-100% * var(--_dir))); } }
     li:focus-within { --_xo: 1; }
@@ -648,6 +705,8 @@ export class UiToaster {
   readonly inline = input(false, { transform: booleanAttribute });
   /** Shows only toasts sent with this `toaster`, for a second, separate stack. */
   readonly name = input<string | undefined>(undefined);
+  /** `pill` shows one short line at a time: a new toast takes the place of the last. No ×, hairline or deck. */
+  readonly look = input<UiToasterLook>('card');
   /** Default time on screen in ms. Toasts with an action and errors get at least 6000; Infinity keeps them open. */
   readonly duration = input(4000, { transform: numberAttribute });
   /** Toasts shown at once. Older ones wait, with their time stopped, until there is room. */
@@ -702,7 +761,9 @@ export class UiToaster {
       x === 'end' ? side : x === 'center' ? '0' : 'auto',
     ];
   });
+  protected readonly pill = computed(() => this.look() === 'pill');
   private readonly cap = computed(() => {
+    if (this.pill()) return 1;
     const n = Math.floor(this.visible());
     return Number.isNaN(n) ? 3 : Math.max(1, n);
   });
@@ -830,6 +891,12 @@ export class UiToaster {
           if (t.politeness !== 'off') this.queue(t.id);
         }
       });
+    });
+
+    // One pill at a time: the new one takes the place of the last at once.
+    effect(() => {
+      const old = this.pill() ? this.live().slice(1) : [];
+      untracked(() => old.forEach((t) => this.svc.close(t.id, 'api')));
     });
 
     let count = 0;
@@ -1236,12 +1303,13 @@ export class UiToaster {
     let d = t.duration ?? this.duration();
     if (typeof d !== 'number' || Number.isNaN(d)) d = 4000;
     if (d === Infinity) return d;
-    if (d < 2000) {
+    const least = this.pill() ? 1800 : 2000;
+    if (d < least) {
       if (isDevMode() && !this.warnedShort) {
         this.warnedShort = true;
-        console.warn('ui-toaster: a toast needs at least 2000 ms to be read; shorter durations are raised to 2000.');
+        console.warn(`ui-toaster: a toast needs at least ${least} ms to be read; shorter durations are raised to ${least}.`);
       }
-      d = 2000;
+      d = least;
     }
     return t.action || t.kind === 'error' ? Math.max(d, 6000) : d;
   }

@@ -100,7 +100,7 @@ export class UiTabPanel implements OnInit {
     '[attr.data-enter]': 'enter || null',
     '(click)': 'tabs.choose(this)',
     '(auxclick)': 'middle($event)',
-    '(mousedown)': '$event.button === 1 && $event.preventDefault()',
+    '(mousedown)': '$event.button === 1 || disabled() ? $event.preventDefault() : undefined',
     '(pointerenter)': 'hover($event, true)',
     '(pointerleave)': 'hover($event, false)',
     '(focus)': 'focused.set(true)',
@@ -510,7 +510,8 @@ export class UiTabs {
   protected focusIn(e: FocusEvent) {
     this.inside = this.sc().nativeElement.contains(e.target as Node) || e.target === this.addBtn()?.nativeElement;
     const t = this.all().find((x) => x.el === e.target);
-    if (t) this.reveal(t.el);
+    // Not on a press: the tab would slide from under the pointer before the click.
+    if (t?.el.matches(':focus-visible')) this.reveal(t.el);
   }
 
   protected focusOut(e: FocusEvent) {

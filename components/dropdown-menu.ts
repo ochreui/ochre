@@ -331,7 +331,7 @@ export class UiMenuItemRadio extends MenuItem {
     '[attr.data-fade]': 'fade() ? "" : null',
     '[style.--_w]': 'size()',
     '(pointerenter)': 'owner()?.menu?.hold()',
-    '(contextmenu)': 'host && $event.preventDefault()',
+    '(contextmenu)': 'host ? $event.preventDefault() : undefined',
   },
   template: `
     @if (title()) {<span class="ui-menu-label" aria-hidden="true" [id]="id() + '-title'">{{ title() }}</span>}

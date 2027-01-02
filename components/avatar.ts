@@ -4,7 +4,7 @@
  * Needs ochre.css (the --ui-* tokens and the ui-wave keyframes), which `npx ochreui init` adds once.
  *
  * <ui-avatar> is a person's picture or initials on their own soft color, a square for a workspace,
- * or an agent's 3 x 3 pixel mark. <ui-avatar-group> overlaps avatars and ends in "+N".
+ * or an agent's 3 x 3 pixel mark. `<svg uiAvatarIcon>` inside replaces the initials. <ui-avatar-group> overlaps avatars and ends in "+N".
  *
  * Public styling hooks (set them on the element or any ancestor):
  *   --ui-avatar-ring   gap around status dots and grouped avatars; match the background (default --ui-bg-surface)
@@ -12,11 +12,13 @@
  */
 import {
   Component,
+  Directive,
   ElementRef,
   LOCALE_ID,
   afterNextRender,
   booleanAttribute,
   computed,
+  contentChild,
   contentChildren,
   forwardRef,
   inject,
@@ -25,7 +27,7 @@ import {
   viewChild,
 } from '@angular/core';
 
-export type AvatarSize = 20 | 22 | 24 | 32 | 36 | 40;
+export type AvatarSize = 20 | 22 | 24 | 28 | 32 | 36 | 40;
 export type AvatarShape = 'circle' | 'square';
 export type AvatarStatus = 'online' | 'away' | 'busy';
 export type AvatarKind = 'person' | 'agent';
@@ -40,7 +42,7 @@ const toCount = (v: number | string | undefined): number | undefined => {
   return Number.isNaN(n) ? undefined : Math.max(0, n);
 };
 const toSize = (v: AvatarSize | `${AvatarSize}` | number | string | undefined): AvatarSize | undefined =>
-  v === undefined || v === '' ? undefined : ([20, 22, 24, 32, 36, 40].includes(+v) ? (+v as AvatarSize) : 32);
+  v === undefined || v === '' ? undefined : ([20, 22, 24, 28, 32, 36, 40].includes(+v) ? (+v as AvatarSize) : 32);
 
 function hash(text: string): number {
   let h = 0x811c9dc5;
@@ -123,6 +125,10 @@ export class UiAvatarGroup {
   protected readonly moreText = computed(() => (this.more() > 99 ? '99+' : `+${this.more()}`));
 }
 
+/** An icon in place of the initials, such as an envelope for someone invited: `<ui-avatar [seed]="id"><svg uiAvatarIcon …/></ui-avatar>`. */
+@Directive({ selector: 'svg[uiAvatarIcon]', host: { 'aria-hidden': 'true', style: 'inline-size: 50%; block-size: 50%' } })
+export class UiAvatarIcon {}
+
 @Component({
   selector: 'ui-avatar',
   host: {
@@ -133,10 +139,11 @@ export class UiAvatarGroup {
     '[attr.data-shape]': 'shapeOf()',
     '[attr.data-size]': 'sizeOf()',
     '[attr.data-grouped]': 'index() >= 0 ? "" : null',
-    '[attr.data-anon]': 'cleanName() ? null : ""',
+    '[attr.data-anon]': 'cleanName() || (icon() && seed()) ? null : ""',
     '[attr.data-overlap]': 'index() > 0 ? "" : null',
     '[attr.data-bare]': 'alone() ? "" : null',
     '[style.--_s.px]': 'sizeOf()',
+    '[style.font-size]': 'sizeOf() === 28 ? "11px" : null',
     '[style.--_hue]': '"var(--ui-hue-" + hue() + ")"',
     '[style.--_mark]': 'color() || null',
   },
@@ -148,6 +155,8 @@ export class UiAvatarGroup {
             <i [class.on]="cell" [style.--_d]="($index % 3) + ($index - ($index % 3)) / 3"></i>
           }
         </span>
+      } @else if (icon()) {
+        <ng-content select="svg[uiAvatarIcon]" />
       } @else if (initials()) {
         <span aria-hidden="true">{{ initials() }}</span>
       } @else {
@@ -269,6 +278,7 @@ export class UiAvatar {
 
   private readonly group = inject(UiAvatarGroup, { optional: true });
   private readonly locale = inject(LOCALE_ID);
+  protected readonly icon = contentChild(UiAvatarIcon);
   private readonly img = viewChild<ElementRef<HTMLImageElement>>('img');
 
   protected readonly index = computed(() => this.group?.position().get(this) ?? -1);

@@ -58,7 +58,7 @@ export class PublishFooter {
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| `variant` | `'primary' \| 'secondary' \| 'ghost' \| 'destructive'` | 'primary' | Dark chip, white with a hairline edge, text only, or light red for deleting. |
+| `variant` | `'primary' \| 'secondary' \| 'ghost' \| 'destructive' \| 'danger-outline' \| 'danger'` | 'primary' | Dark chip, white with a hairline edge, text only, or light red for deleting. danger-outline (red text and a faint red edge) opens a confirmation; danger (solid red) is its last step. |
 | `size` | `'sm' \| 'md' \| 'lg'` | 'md' | 24/28/32px (touch 32/34/36); Classic 32/40/48px. |
 | `loading` | `boolean` | false | Spinner in place of the leading icon, shimmering label, aria-busy; clicks and submits ignored; stays focusable. |
 
